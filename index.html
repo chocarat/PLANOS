@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#d81b7a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>PLANOS</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:system-ui,Arial,sans-serif;background:#fff;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+header{background:#d81b7a;color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px}
+header h1{font-size:18px;margin:0;flex:0 0 auto}
+header small{opacity:.85;font-size:11px}
+#name{flex:1;min-width:0;border:0;border-radius:6px;padding:6px 8px;font-size:15px}
+#info{padding:6px 12px;font-size:13px;background:#fde7f1;color:#5a0a33;min-height:32px}
+#info.warn{background:#fff3cd;color:#664d03}
+#info.ok{background:#e3f6e8;color:#14532d}
+#wrap{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:#fff}
+#hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#b0507f;font-size:17px;padding:30px;pointer-events:none}
+footer{display:flex;gap:6px;padding:8px;background:#f6f6f6;border-top:1px solid #ddd}
+footer button{flex:1;padding:12px 4px;font-size:14px;border:0;border-radius:8px;background:#d81b7a;color:#fff}
+footer button.sec{background:#6c757d}
+#sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 20px rgba(0,0,0,.3);padding:14px;display:none;z-index:10}
+#sheet h3{margin:0 0 8px;font-size:16px}
+#sheet .row{display:flex;gap:8px;margin-bottom:10px}
+#sheet input,#sheet select{font-size:20px;padding:10px;border:1px solid #bbb;border-radius:8px}
+#sheet input{flex:1;min-width:0}
+#sheet button{flex:1;padding:12px;font-size:15px;border:0;border-radius:8px;color:#fff;background:#d81b7a}
+#sheet button.g{background:#6c757d}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;display:none;z-index:20}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>PLANOS</h1><input id="name" placeholder="Nombre de la habitación" maxlength="40"><small>v0.1</small></header>
+<div id="info">Dibuja la habitación con el dedo</div>
+<div id="wrap"><canvas id="cv"></canvas><div id="hint">Dibuja con el dedo el contorno de la habitación.<br>Se rectificará solo.</div></div>
+<footer>
+<button id="bNew" class="sec">Borrar</button>
+<button id="bPdf">PDF</button>
+<button id="bSave" class="sec">Guardar</button>
+<button id="bOpen" class="sec">Abrir</button>
+</footer>
+</div>
+<div id="sheet">
+<h3 id="sTitle">Lado</h3>
+<div class="row"><input id="sVal" type="text" inputmode="decimal" placeholder="Medida"><select id="sUnit"><option value="m">m</option><option value="cm">cm</option></select></div>
+<div class="row"><button id="sOk">Aceptar</button><button id="sDel" class="g">Quitar medida</button><button id="sCancel" class="g">Cancelar</button></div>
+</div>
+<div id="toast"></div>
+<input type="file" id="file" accept=".json,application/json" style="display:none">
+<script>
+// ===== CORE =====
+const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function angDiff(a,b){return Math.abs((((a-b+Math.PI)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)-Math.PI)}
+function ptSegDist(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy;if(l2===0)return dist(p,a);let t=((p.x-a.x)*dx+(p.y-a.y)*dy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
+function rdp(pts,eps){
+  if(pts.length<3)return pts.slice();
+  const a=pts[0],b=pts[pts.length-1];let idx=-1,dmax=0;
+  for(let i=1;i<pts.length-1;i++){const d=ptSegDist(pts[i],a,b);if(d>dmax){dmax=d;idx=i}}
+  if(dmax>eps){const l=rdp(pts.slice(0,idx+1),eps),r=rdp(pts.slice(idx),eps);return l.slice(0,-1).concat(r)}
+  return [a,b];
+}
+function snap(a){const k=Math.round(a/SNAP_STEP),s=k*SNAP_STEP;return angDiff(a,s)<=SNAP_TOL?s:a}
+function rectify(stroke){
+  const xs=stroke.map(p=>p.x),ys=stroke.map(p=>p.y);
+  const diag=Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
+  if(diag<40)return null;
+  const eps=Math.max(10,0.035*diag);
+  let v=rdp(stroke,eps);
+  if(v.length>1&&dist(v[0],v[v.length-1])<eps*2)v.pop();
+  if(v.length<3)return null;
+  const ea=i=>{const a=v[i],b=v[(i+1)%v.length];return snap(Math.atan2(b.y-a.y,b.x-a.x))};
+  let ch=true;
+  while(ch&&v.length>3){ch=false;
+    for(let i=0;i<v.length;i++){const p=(i-1+v.length)%v.length;
+      if(angDiff(ea(p),ea(i))<MERGE_TOL){v.splice(i,1);ch=true;break}}}
+  const n=v.length,L=[];
+  for(let i=0;i<n;i++){const a=v[i],b=v[(i+1)%n];const ang=ea(i);
+    L.push({m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},d:{x:Math.cos(ang),y:Math.sin(ang)},ang});}
+  const nv=[];
+  for(let i=0;i<n;i++){const A=L[(i-1+n)%n],B=L[i];
+    const cr=A.d.x*B.d.y-A.d.y*B.d.x;
+    if(Math.abs(cr)<1e-6){nv.push(v[i]);continue}
+    const t=((B.m.x-A.m.x)*B.d.y-(B.m.y-A.m.y)*B.d.x)/cr;
+    nv.push({x:A.m.x+t*A.d.x,y:A.m.y+t*A.d.y});}
+  const edges=[];
+  for(let i=0;i<n;i++){const a=nv[i],b=nv[(i+1)%n];const raw=Math.atan2(b.y-a.y,b.x-a.x);
+    const ang=angDiff(raw,L[i].ang)<0.05?L[i].ang:raw;const len=dist(a,b);
+    if(len<3)return null;edges.push({ang,lenPx:len,cm:null});}
+  return {name:'',edges};
+}
+function compute(room){
+  const E=room.edges,n=E.length;
+  const meas=E.map(e=>e.cm!=null);
+  const mCount=meas.filter(Boolean).length;
+  let s=1;
+  if(mCount){let sc=0,sp=0;E.forEach(e=>{if(e.cm!=null){sc+=e.cm;sp+=e.lenPx}});s=sc/sp}
+  const d=E.map(e=>({x:Math.cos(e.ang),y:Math.sin(e.ang)}));
+  const L=E.map(e=>e.cm!=null?e.cm:e.lenPx*s);
+  const un=meas.map((m,i)=>m?-1:i).filter(i=>i>=0);
+  let solved=-1;
+  if(un.length===1&&mCount>0){const k=un[0];let sx=0,sy=0;
+    for(let i=0;i<n;i++)if(i!==k){sx+=L[i]*d[i].x;sy+=L[i]*d[i].y}
+    L[k]=Math.max(1,-(sx*d[k].x+sy*d[k].y));solved=k}
+  let ex=0,ey=0;for(let i=0;i<n;i++){ex+=L[i]*d[i].x;ey+=L[i]*d[i].y}
+  const tot=L.reduce((a,b)=>a+b,0);
+  const P=[];let x=0,y=0,cum=0;
+  for(let i=0;i<n;i++){P.push({x:x-ex*cum/tot,y:y-ey*cum/tot});x+=L[i]*d[i].x;y+=L[i]*d[i].y;cum+=L[i]}
+  let area=0;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];area+=a.x*b.y-b.x*a.y}
+  area=Math.abs(area)/2;
+  const lens=P.map((p,i)=>dist(p,P[(i+1)%n]));
+  const known=mCount>0&&un.length<=1;
+  return {P,L,lens,est:E.map((e,i)=>e.cm==null&&i!==solved),solved,err:Math.hypot(ex,ey),known,hasScale:mCount>0,area,perim:lens.reduce((a,b)=>a+b,0),s,n,mCount};
+}
+function fmtM(cm){return (cm/100).toFixed(2).replace('.',',')+' m'}
+function parseVal(txt,unit){const v=parseFloat(String(txt).trim().replace(',','.'));if(!isFinite(v)||v<=0)return null;return unit==='m'?v*100:v}
+// ===== END CORE =====
+
+if(typeof document!=='undefined'){
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let room=null,stroke=null,moved=false,startPt=null,sel=-1,tr=null,editing=-1;
+const KEY='planos_room_v1';
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.edges)room=r}catch(e){}
+function save(){try{room?localStorage.setItem(KEY,JSON.stringify(room)):localStorage.removeItem(KEY)}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2500)}
+function resize(){const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;ctx.setTransform(k,0,0,k,0,0);render()}
+window.addEventListener('resize',resize);
+function setTr(c){
+  const r=cv.getBoundingClientRect(),m=48;
+  let a=1e9,b=1e9,c2=-1e9,d=-1e9;c.P.forEach(p=>{a=Math.min(a,p.x);b=Math.min(b,p.y);c2=Math.max(c2,p.x);d=Math.max(d,p.y)});
+  const w=Math.max(c2-a,1),h=Math.max(d-b,1);
+  const k=Math.min((r.width-2*m)/w,(r.height-2*m)/h);
+  tr={k,ox:(r.width-w*k)/2-a*k,oy:(r.height-h*k)/2-b*k};
+}
+const S=p=>({x:p.x*tr.k+tr.ox,y:p.y*tr.k+tr.oy});
+function render(){
+  const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);
+  $('hint').style.display=(room||stroke)?'none':'flex';
+  if(room){
+    const c=compute(room);setTr(c);const Q=c.P.map(S);
+    ctx.beginPath();Q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+    ctx.fillStyle='#fde7f1';ctx.fill();
+    let cx=0,cy=0;Q.forEach(p=>{cx+=p.x;cy+=p.y});cx/=Q.length;cy/=Q.length;
+    for(let i=0;i<c.n;i++){const a=Q[i],b=Q[(i+1)%c.n];
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.lineWidth=i===sel?6:4;ctx.strokeStyle=room.edges[i].cm!=null?'#d81b7a':(c.est[i]?'#999':'#e08ab4');
+      ctx.setLineDash(c.est[i]&&c.hasScale?[8,6]:[]);ctx.stroke();ctx.setLineDash([]);
+      if(c.hasScale){
+        const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;let nx=-(b.y-a.y),ny=b.x-a.x;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+        if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny}
+        ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillStyle=c.est[i]?'#777':'#5a0a33';
+        ctx.fillText((c.est[i]?'~':'')+fmtM(c.lens[i]),mx+nx*18,my+ny*18);
+      }else{
+        const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;ctx.fillStyle='#b0507f';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('lado '+(i+1),mx,my-10);
+      }
+    }
+    Q.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fillStyle='#5a0a33';ctx.fill()});
+    info(c);
+  }else{$('info').className='';$('info').textContent='Dibuja la habitación con el dedo';}
+  if(stroke&&stroke.length>1){ctx.beginPath();stroke.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineWidth=3;ctx.strokeStyle='#d81b7a';ctx.stroke()}
+}
+function info(c){
+  const el=$('info');let t='',cl='';
+  if(!c.hasScale){t='Toca un lado para introducir su medida';}
+  else{
+    t='Superficie '+(c.area/1e4).toFixed(2).replace('.',',')+' m² · Perímetro '+fmtM(c.perim);
+    if(c.known){const e=c.err;t+=' · Cierre: '+e.toFixed(1).replace('.',',')+' cm';
+      if(c.solved>=0)t+=' (lado '+(c.solved+1)+' calculado)';
+      cl=e>5?'warn':'ok';if(e>5)t+=' ⚠ revisa medidas'}
+    else t+=' · faltan '+c.est.filter(Boolean).length+' lados';
+  }
+  el.textContent=t;el.className=cl;
+}
+function pos(e){const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+let pid=null;
+cv.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;cv.setPointerCapture(pid);startPt=pos(e);stroke=[startPt];moved=false;render()});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const p=pos(e),l=stroke[stroke.length-1];
+  if(dist(p,l)>2){stroke.push(p)}if(dist(p,startPt)>12)moved=true;if(moved)render()});
+cv.addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;const s=stroke;stroke=null;
+  if(!moved){tap(startPt);render();return}
+  if(room&&!confirm('¿Sustituir la habitación actual por este trazo?')){render();return}
+  const name=room?room.name:$('name').value;
+  const r=rectify(s);
+  if(!r){toast('Trazo no válido, inténtalo de nuevo');render();return}
+  r.name=$('name').value;room=r;sel=-1;save();render();toast('Habitación rectificada · toca los lados para medir')});
+cv.addEventListener('pointercancel',e=>{pid=null;stroke=null;render()});
+function tap(p){
+  if(!room||!tr)return;const c=compute(room);const Q=c.P.map(S);let best=-1,bd=28;
+  for(let i=0;i<c.n;i++){const d=ptSegDist(p,Q[i],Q[(i+1)%c.n]);if(d<bd){bd=d;best=i}}
+  if(best<0){sel=-1;return}
+  sel=best;openSheet(best,c);
+}
+function openSheet(i,c){
+  editing=i;$('sTitle').textContent='Lado '+(i+1)+(room.edges[i].cm==null?'':' · medido');
+  const cm=room.edges[i].cm;$('sVal').value=cm!=null?String(cm/100).replace('.',','):'';
+  $('sUnit').value='m';$('sheet').style.display='block';setTimeout(()=>{$('sVal').focus();$('sVal').select()},50);
+}
+function closeSheet(){$('sheet').style.display='none';editing=-1;sel=-1;render()}
+function applySheet(){
+  const v=parseVal($('sVal').value,$('sUnit').value);
+  if(v===null){toast('Medida no válida');return}
+  if(v>10000){toast('Medida demasiado grande');return}
+  room.edges[editing].cm=Math.round(v*10)/10;save();closeSheet();
+}
+$('sOk').onclick=applySheet;
+$('sVal').addEventListener('keydown',e=>{if(e.key==='Enter')applySheet()});
+$('sDel').onclick=()=>{room.edges[editing].cm=null;save();closeSheet()};
+$('sCancel').onclick=closeSheet;
+$('bNew').onclick=()=>{if(!room||confirm('¿Borrar la habitación actual?')){room=null;sel=-1;$('name').value='';save();render()}};
+$('name').addEventListener('input',()=>{if(room){room.name=$('name').value;save()}});
+$('bSave').onclick=()=>{
+  if(!room){toast('No hay habitación');return}
+  const o={app:'PLANOS',version:'0.1',room};
+  dl(new Blob([JSON.stringify(o)],{type:'application/json'}),fname('json'));
+};
+$('bOpen').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{try{const o=JSON.parse(t);if(o.app!=='PLANOS'||!o.room||!o.room.edges)throw 0;
+    room=o.room;$('name').value=room.name||'';sel=-1;save();render()}catch(x){toast('Este archivo no es de PLANOS')}});e.target.value=''};
+function fname(ext){const n=(room.name||'habitacion').normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,'')||'habitacion';
+  const d=new Date(),p=x=>String(x).padStart(2,'0');return 'PLANOS_'+n+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.'+ext}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+// ===== PDF =====
+function latin(s){return String(s).replace(/[\\()]/g,m=>'\\'+m).replace(/[^\x20-\xFF]/g,'?')}
+function exportPDF(){
+  if(!room){toast('No hay habitación');return}
+  const c=compute(room);if(!c.hasScale){toast('Mide al menos un lado');return}
+  const W=595,H=842,cmpt=28.3465;
+  let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;c.P.forEach(p=>{minx=Math.min(minx,p.x);miny=Math.min(miny,p.y);maxx=Math.max(maxx,p.x);maxy=Math.max(maxy,p.y)});
+  const aw=435,ah=470;let N=500;
+  for(const n of [10,20,25,50,75,100,125,150,200,250,300,400,500]){if((maxx-minx)*cmpt/n/ 1<=aw&&(maxy-miny)*cmpt/n<=ah){N=n;break}}
+  const k=cmpt/N;const ox=(W-(maxx-minx)*k)/2,oy=170+(ah-(maxy-miny)*k)/2;
+  const X=p=>ox+(p.x-minx)*k,Y=p=>H-(oy+(p.y-miny)*k);
+  let o='';
+  const T=(txt,x,y,size,bold,center)=>{const w=center?txt.length*size*0.5/2:0;o+=`BT /${bold?'F2':'F1'} ${size} Tf ${(x-w).toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
+  T('PLANOS - '+(room.name||'Habitación'),40,800,16,true);
+  const d=new Date();T('Fecha: '+d.toLocaleDateString('es-ES')+'    Escala 1:'+N+' (A4)',40,782,10);
+  T('Superficie: '+(c.area/1e4).toFixed(2).replace('.',',')+' m²   Perímetro: '+fmtM(c.perim)+(c.known?'   Error de cierre: '+c.err.toFixed(1).replace('.',',')+' cm':''),40,768,10);
+  o+='0.85 0.1 0.45 RG 1 w 40 758 m 555 758 l S\n';
+  o+='0.2 0.05 0.12 RG 2 w\n';
+  c.P.forEach((p,i)=>o+=`${X(p).toFixed(1)} ${Y(p).toFixed(1)} ${i?'l':'m'}\n`);o+='h S\n';
+  c.P.forEach(p=>o+=`${(X(p)-2).toFixed(1)} ${(Y(p)-2).toFixed(1)} 4 4 re f\n`);
+  let cx=0,cy=0;c.P.forEach(p=>{cx+=X(p);cy+=Y(p)});cx/=c.n;cy/=c.n;
+  for(let i=0;i<c.n;i++){const a=c.P[i],b=c.P[(i+1)%c.n];const ax=X(a),ay=Y(a),bx=X(b),by=Y(b);
+    const mx=(ax+bx)/2,my=(ay+by)/2;let nx=-(by-ay),ny=bx-ax;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+    if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny}
+    const txt=(c.est[i]?'~':'')+fmtM(c.lens[i]);
+    T(txt,mx+nx*16,my+ny*16-3,9,false,true);}
+  o+='0 g\n';
+  const bl=100*k;o+=`0.2 0.05 0.12 RG 1 w ${40} 70 m ${(40+bl).toFixed(1)} 70 l S\n`;T('1 m',40,74,8,false);
+  T('Croquis de campo. Medidas tomadas con distanciómetro láser.'+(c.est.some(Boolean)?' Lados con ~ estimados.':''),40,50,8,false);
+  T('Generado con PLANOS v0.1',40,38,8,false);
+  const objs=[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>`,
+    `<< /Length ${o.length} >>\nstream\n${o}endstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  let out='%PDF-1.4\n';const offs=[];
+  objs.forEach((s,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${s}\nendobj\n`});
+  const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const u8=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u8[i]=out.charCodeAt(i)&255;
+  dl(new Blob([u8],{type:'application/pdf'}),fname('pdf'));
+}
+$('bPdf').onclick=exportPDF;
+if(room)$('name').value=room.name||'';
+resize();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
