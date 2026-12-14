@@ -1,61 +1,42 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#d81b7a">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PLANOS</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#c9487f">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;font-family:system-ui,Arial,sans-serif;background:#fff;overflow:hidden}
-#app{display:flex;flex-direction:column;height:100%}
-header{background:#d81b7a;color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px}
-header h1{font-size:18px;margin:0;flex:0 0 auto}
-header small{opacity:.85;font-size:11px}
-#name{flex:1;min-width:0;border:0;border-radius:6px;padding:6px 8px;font-size:15px}
-#info{padding:6px 12px;font-size:13px;background:#fde7f1;color:#5a0a33;min-height:32px}
-#info.warn{background:#fff3cd;color:#664d03}
-#info.ok{background:#e3f6e8;color:#14532d}
-#wrap{flex:1;position:relative;min-height:0}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:#fff}
-#hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#b0507f;font-size:17px;padding:30px;pointer-events:none}
-footer{display:flex;gap:6px;padding:8px;background:#f6f6f6;border-top:1px solid #ddd}
-footer button{flex:1;padding:12px 4px;font-size:14px;border:0;border-radius:8px;background:#d81b7a;color:#fff}
-footer button.sec{background:#6c757d}
-#sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 20px rgba(0,0,0,.3);padding:14px;display:none;z-index:10}
-#sheet h3{margin:0 0 8px;font-size:16px}
-#sheet .row{display:flex;gap:8px;margin-bottom:10px}
-#sheet input,#sheet select{font-size:20px;padding:10px;border:1px solid #bbb;border-radius:8px}
-#sheet input{flex:1;min-width:0}
-#sheet button{flex:1;padding:12px;font-size:15px;border:0;border-radius:8px;color:#fff;background:#d81b7a}
-#sheet button.g{background:#6c757d}
-#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;display:none;z-index:20}
-</style>
-</head>
-<body>
-<div id="app">
-<header><h1>PLANOS</h1><input id="name" placeholder="Nombre de la habitación" maxlength="40"><small>v0.1</small></header>
-<div id="info">Dibuja la habitación con el dedo</div>
-<div id="wrap"><canvas id="cv"></canvas><div id="hint">Dibuja con el dedo el contorno de la habitación.<br>Se rectificará solo.</div></div>
-<footer>
-<button id="bNew" class="sec">Borrar</button>
-<button id="bPdf">PDF</button>
-<button id="bSave" class="sec">Guardar</button>
-<button id="bOpen" class="sec">Abrir</button>
-</footer>
-</div>
-<div id="sheet">
-<h3 id="sTitle">Lado</h3>
-<div class="row"><input id="sVal" type="text" inputmode="decimal" placeholder="Medida"><select id="sUnit"><option value="m">m</option><option value="cm">cm</option></select></div>
-<div class="row"><button id="sOk">Aceptar</button><button id="sDel" class="g">Quitar medida</button><button id="sCancel" class="g">Cancelar</button></div>
-</div>
-<div id="toast"></div>
-<input type="file" id="file" accept=".json,application/json" style="display:none">
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#f2f4f7;color:#222}
+header.top{background:#c9487f;color:#fff;text-shadow:0 1px 2px #0004;padding:12px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:5}
+header.top h1{font-size:18px;margin:0;flex:1}
+main{padding:12px;max-width:760px;margin:auto;padding-bottom:90px}
+.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+label{display:block;font-size:13px;color:#555;margin:10px 0 3px}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;padding:10px;font-size:16px;border:1px solid #bbb;border-radius:8px;background:#fff}
+textarea{min-height:110px}
+button{font-size:16px;padding:11px 14px;border:0;border-radius:8px;background:#c9487f;color:#fff;text-shadow:0 1px 2px #0004;margin:4px 4px 4px 0}
+button.sec{background:#e3e8ef;color:#7d1f4c;text-shadow:none}button.red{background:#b3261e}button.big{width:100%;padding:15px;font-size:18px}
+.chk{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eee}.chk input{width:22px;height:22px}
+h3{margin:6px 0}.mut{color:#666;font-size:14px}
+.ann{position:fixed;inset:0;background:#f2f4f7;z-index:50;display:flex;flex-direction:column}
+.ann .tb{display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:#c9487f;align-items:center}
+.ann .tb button{margin:0;padding:9px 11px;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sub{color:#7d1f4c;font-weight:600;margin:14px 0 2px;border-bottom:1px solid #eee}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px;box-shadow:0 -2px 6px #0003}
+#czi{padding:7px 12px;font-size:14px;background:#fbe4ee;color:#5a0a33;min-height:34px}
+#czi.warn{background:#fff3cd;color:#664d03}#czi.ok{background:#e3f6e8;color:#14532d}
+#czw{flex:1;position:relative;min-height:0;background:#fff}
+#czc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#czh{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#b0507f;font-size:17px;padding:30px;pointer-events:none}
+#czs{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 20px #0005;padding:14px;display:none;z-index:60}
+#czs .row{display:flex;gap:8px;margin-bottom:8px}#czs input,#czs select{font-size:20px;width:auto}#czs input{flex:1;min-width:0}
+</style></head><body>
+<header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
+<main id="app"></main>
 <script>
-// ===== CORE =====
+const VERSION='0.2',FECHA_V='14/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#7d1f4c';
+
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function angDiff(a,b){return Math.abs((((a-b+Math.PI)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)-Math.PI)}
@@ -121,162 +102,289 @@ function compute(room){
 }
 function fmtM(cm){return (cm/100).toFixed(2).replace('.',',')+' m'}
 function parseVal(txt,unit){const v=parseFloat(String(txt).trim().replace(',','.'));if(!isFinite(v)||v<=0)return null;return unit==='m'?v*100:v}
-// ===== END CORE =====
 
-if(typeof document!=='undefined'){
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-const $=id=>document.getElementById(id);
-let room=null,stroke=null,moved=false,startPt=null,sel=-1,tr=null,editing=-1;
-const KEY='planos_room_v1';
-try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.edges)room=r}catch(e){}
-function save(){try{room?localStorage.setItem(KEY,JSON.stringify(room)):localStorage.removeItem(KEY)}catch(e){}}
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2500)}
-function resize(){const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;ctx.setTransform(k,0,0,k,0,0);render()}
-window.addEventListener('resize',resize);
-function setTr(c){
-  const r=cv.getBoundingClientRect(),m=48;
-  let a=1e9,b=1e9,c2=-1e9,d=-1e9;c.P.forEach(p=>{a=Math.min(a,p.x);b=Math.min(b,p.y);c2=Math.max(c2,p.x);d=Math.max(d,p.y)});
-  const w=Math.max(c2-a,1),h=Math.max(d-b,1);
-  const k=Math.min((r.width-2*m)/w,(r.height-2*m)/h);
-  tr={k,ox:(r.width-w*k)/2-a*k,oy:(r.height-h*k)/2-b*k};
-}
-const S=p=>({x:p.x*tr.k+tr.ox,y:p.y*tr.k+tr.oy});
+let DIR=null;
+const hasDir=typeof window.showDirectoryPicker==='function';
+const FMT0={subcarpeta:true,intercambio:true};
+const L={via:['CL','AV','PZ','PS','CM','CR','UR','TR','RD','Otra'],elem:['Vivienda','Local','Oficina','Edificio','Nave','Terreno / solar','Otro']};
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const fmtF=f=>f?f.split('-').reverse().join('/'):'';
+let S,view={name:'home'},T;
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('planos',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const kvGet=async k=>{const db=await dbp;return new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result)})};
+const kvSet=async(k,v)=>{const db=await dbp;return new Promise(r=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>r()})};
+const kvDel=async k=>{const db=await dbp;return new Promise(r=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>r()})};
+const DIRTY=new Set();
+const save=()=>{xTouch();if(view.id)DIRTY.add(view.id);clearTimeout(T);T=setTimeout(persist,300);xSoon()};
+const STUBK=['id','nombre','tipoElem','titular','tipoVia','via','numero','piso','cp','poblacion','provincia','mod'];
+function stubOf(e){if(e.stub)return e;const s={stub:true,nF:(e.plantas||[]).length};STUBK.forEach(k=>{if(e[k]!==undefined)s[k]=e[k]});return s}
+const idxState=()=>({...S,exps:S.exps.map(stubOf)});
+let persBusy=Promise.resolve();
+function persist(){persBusy=persBusy.then(async()=>{for(const id of [...DIRTY]){const e=S.exps.find(x=>x.id===id);if(e&&!e.stub)await kvSet('e:'+id,e);DIRTY.delete(id)}await kvSet('state',idxState());autoCopia()}).catch(er=>console.error(er));return persBusy}
+async function fullOf(id){const e=S.exps.find(x=>x.id===id);if(e&&!e.stub)return e;const r=await kvGet('e:'+id);if(r){normE(r);return r}return null}
+async function cargar(id){const i=S.exps.findIndex(x=>x.id===id);if(i<0)return false;if(!S.exps[i].stub)return true;let r=await kvGet('e:'+id);
+  if(!r&&DIR){try{if(await xPerm()){const d=await xDir();const fh=await d.getFileHandle('plan-'+id+'.json');const o=JSON.parse(await(await fh.getFile()).text());r=o.plan}}catch(_){}}
+  if(!r){alert('No se encuentran en este dispositivo los datos de este expediente. Pulsa «Sincronizar con la carpeta» en Inicio para traerlos desde Intercambio.');return false}
+  normE(r);S.exps[i]=r;return true}
+async function descargar(){await persist();S.exps=S.exps.map(e=>(e.stub||e.id===view.id)?e:stubOf(e))}
+async function migrar(){let ch=false;for(let i=0;i<S.exps.length;i++){const e=S.exps[i];if(!e.stub){await kvSet('e:'+e.id,e);S.exps[i]=stubOf(e);ch=true}}if(ch)await kvSet('state',idxState())}
+async function adoptar(){const keep=[];let falta=0;for(const e of S.exps){if(!e.stub){await kvSet('e:'+e.id,e);keep.push(stubOf(e))}else if(await kvGet('e:'+e.id))keep.push(e);else falta++}S.exps=keep;DIRTY.clear();if(falta)alert(falta+' expediente(s) de esa copia no traen sus datos (es una copia automática). Pulsa «Sincronizar con la carpeta» para traerlos desde Intercambio.')}
+const C=()=>S.exps.find(x=>x.id===view.id);
+const PL=()=>C().plantas.find(p=>p.id===view.hid);
+const target=t=>t==='k'?PL():t==='s'?S.studio:t==='t'?S.studio.tec:t==='f'?S.fmt:C();
+function normE(e){e.plantas=e.plantas||[];e.plantas.forEach(p=>{p.rooms=p.rooms||[]});e.mod=e.mod||0}
+function norm(){S.fmt=Object.assign({},FMT0,S.fmt||{});S.studio=S.studio||{};S.studio.tec=S.studio.tec||{};S.exps=S.exps||[];S.exps.forEach(e=>{if(!e.stub)normE(e)})}
+
+const XDIR='Intercambio';let XT=null,xBusy=false;
+const xName=e=>'plan-'+e.id+'.json';
+const xDir=()=>DIR.getDirectoryHandle(XDIR,{create:true});
+const xOn=()=>!!DIR&&S.fmt.intercambio!==false;
+const xPerm=async()=>{try{return (await DIR.queryPermission({mode:'readwrite'}))==='granted'}catch(_){return false}};
+function xTouch(){if(!['exp','plantas','planta'].includes(view.name))return;const e=S.exps.find(x=>x.id===view.id);if(e)e.mod=Date.now()}
+async function xWriteObra(e){if(!e.mod)e.mod=Date.now();const d=await xDir();const fh=await d.getFileHandle(xName(e),{create:true});const w=await fh.createWritable();await w.write(JSON.stringify({tipo:'plan',version:1,plan:e}));await w.close()}
+async function xWriteCur(){if(!xOn()||xBusy)return;try{if(!await xPerm())return;const e=S.exps.find(x=>x.id===view.id);if(e&&e.mod&&['exp','plantas','planta'].includes(view.name))await xWriteObra(e)}catch(_){}}
+function xSoon(){clearTimeout(XT);XT=setTimeout(xWriteCur,5000)}
+async function sincronizar(silent){
+  if(!DIR){if(!silent)alert('Elige primero la carpeta de guardado en Ajustes.');return}
+  if(xBusy)return;
+  if(silent){if(!await xPerm())return}else if(!await permisoDir()){alert('No se pudo obtener permiso para la carpeta.');return}
+  xBusy=true;let nu=0,ac=0,su=0,ig=0;
+  try{const d=await xDir();const seen=new Set();
+    for await(const [n,h] of d.entries()){if(h.kind!=='file'||!/^plan-.+\.json$/.test(n))continue;
+      try{const o=JSON.parse(await(await h.getFile()).text());const r=o.plan;if(!r||!r.id)continue;seen.add(r.id);
+        const i=S.exps.findIndex(x=>x.id===r.id);
+        if(i<0){await kvSet('e:'+r.id,r);S.exps.push(stubOf(r));nu++}
+        else{const l=S.exps[i],rm=r.mod||0,lm=l.mod||0;const falta=l.stub&&!(await kvGet('e:'+l.id));
+          if(rm>lm||falta){if(view.id===r.id){normE(r);S.exps[i]=r;DIRTY.add(r.id)}else{await kvSet('e:'+r.id,r);S.exps[i]=stubOf(r)}ac++}
+          else if(rm<lm){const fl=await fullOf(l.id);if(fl){await xWriteObra(fl);su++}}
+          else ig++}}catch(_){}}
+    for(const e of [...S.exps])if(!seen.has(e.id)){const fl=await fullOf(e.id);if(fl){await xWriteObra(fl);su++}}
+    norm();await persist();
+    if(nu||ac||!silent){render();toast('🔄 Sincronizado · nuevos: '+nu+' · actualizados desde la carpeta: '+ac+' · enviados a la carpeta: '+su+' · sin cambios: '+ig)}}
+  catch(e){if(!silent)alert('Error al sincronizar: '+(e.message||e))}
+  xBusy=false}
+async function xBorrar(id){if(!xOn())return;try{if(!await xPerm())return;const d=await xDir();await d.removeEntry('plan-'+id+'.json')}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(XT);xWriteCur();persist()}else sincronizar(true)});
+function abrirGuia(){window.open('guia.pdf?v='+VERSION,'_blank')}
+function go(name,id,hid){
+  if(id&&name!=='home'){const e=S.exps.find(x=>x.id===id);if(e&&e.stub){cargar(id).then(ok=>{if(ok){view={name,id,hid};render();scrollTo(0,0)}});return}}
+  view={name,id,hid};render();scrollTo(0,0);if(name==='home')descargar()}
 function render(){
-  const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);
-  $('hint').style.display=(room||stroke)?'none':'flex';
-  if(room){
-    const c=compute(room);setTr(c);const Q=c.P.map(S);
-    ctx.beginPath();Q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
-    ctx.fillStyle='#fde7f1';ctx.fill();
-    let cx=0,cy=0;Q.forEach(p=>{cx+=p.x;cy+=p.y});cx/=Q.length;cy/=Q.length;
-    for(let i=0;i<c.n;i++){const a=Q[i],b=Q[(i+1)%c.n];
-      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-      ctx.lineWidth=i===sel?6:4;ctx.strokeStyle=room.edges[i].cm!=null?'#d81b7a':(c.est[i]?'#999':'#e08ab4');
-      ctx.setLineDash(c.est[i]&&c.hasScale?[8,6]:[]);ctx.stroke();ctx.setLineDash([]);
-      if(c.hasScale){
-        const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;let nx=-(b.y-a.y),ny=b.x-a.x;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
-        if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny}
-        ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-        ctx.fillStyle=c.est[i]?'#777':'#5a0a33';
-        ctx.fillText((c.est[i]?'~':'')+fmtM(c.lens[i]),mx+nx*18,my+ny*18);
-      }else{
-        const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;ctx.fillStyle='#b0507f';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('lado '+(i+1),mx,my-10);
-      }
-    }
-    Q.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fillStyle='#5a0a33';ctx.fill()});
-    info(c);
-  }else{$('info').className='';$('info').textContent='Dibuja la habitación con el dedo';}
-  if(stroke&&stroke.length>1){ctx.beginPath();stroke.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineWidth=3;ctx.strokeStyle='#d81b7a';ctx.stroke()}
+  $('#app').innerHTML=tabsHtml()+({home:vHome,exp:vExp,plantas:vPlantas,planta:vPlanta,ajustes:vAjustes,acerca:vAcerca})[view.name]();
+  $('#tt').textContent=({home:'PLANOS',exp:'Expediente · Datos generales',plantas:'Expediente · Plantas',planta:'Planta',ajustes:'Ajustes',acerca:'Acerca de'})[view.name];
+  document.querySelectorAll('[data-k]').forEach(el=>{const h=()=>{const o=target(el.dataset.t);o[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;save()};el.oninput=h;el.onchange=()=>{h();if(el.dataset.rr)render()}});
 }
-function info(c){
-  const el=$('info');let t='',cl='';
-  if(!c.hasScale){t='Toca un lado para introducir su medida';}
-  else{
-    t='Superficie '+(c.area/1e4).toFixed(2).replace('.',',')+' m² · Perímetro '+fmtM(c.perim);
-    if(c.known){const e=c.err;t+=' · Cierre: '+e.toFixed(1).replace('.',',')+' cm';
-      if(c.solved>=0)t+=' (lado '+(c.solved+1)+' calculado)';
-      cl=e>5?'warn':'ok';if(e>5)t+=' ⚠ revisa medidas'}
-    else t+=' · faltan '+c.est.filter(Boolean).length+' lados';
-  }
-  el.textContent=t;el.className=cl;
+const dirCorta=e=>[[e.tipoVia,e.via].filter(Boolean).join(' '),e.numero].filter(Boolean).join(', ');
+const dirLarga=e=>{const a=dirCorta(e)+(e.piso?' ('+e.piso+')':'');const b=[e.cp,e.poblacion].filter(Boolean).join(' ')+(e.provincia?' ('+e.provincia+')':'');return [a,b].filter(Boolean).join(' - ')};
+function tabsHtml(){if(view.name!=='exp'&&view.name!=='plantas')return '';const e=C();if(!e)return '';
+  const b=(n,t)=>`<button class="${view.name===n?'':'sec'}" onclick="go('${n}','${e.id}')">${t}</button>`;
+  return `<div style="display:flex;gap:6px;margin-bottom:10px">${b('exp','Datos generales')}${b('plantas','Plantas ('+(e.plantas||[]).length+')')}</div>`}
+const fl=(k,l,x={})=>{const t=x.t||'o',e=target(t),id=x.list?'dl_'+t+k:'';return `<div><label>${l}</label><input type="${x.type||'text'}" data-t="${t}" data-k="${k}" value="${esc(e[k])}" ${id?`list="${id}"`:''} ${x.ph?`placeholder="${esc(x.ph)}"`:''}>${id?`<datalist id="${id}">${x.list.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`:''}</div>`};
+function toast(t){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;background:#222;color:#fff;padding:10px 14px;border-radius:8px;z-index:90;text-align:center;font-size:15px';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>{d.style.display='none'},3800)}
+function dictar(id){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('Usa el micrófono del teclado del móvil.');return}
+  const r=new R();r.lang='es-ES';r.onresult=e=>{let t=e.results[0][0].transcript.trim();t=t.charAt(0).toUpperCase()+t.slice(1);const el=document.getElementById(id),pv=el.value.trim();el.value=pv?(/[.!?:]$/.test(pv)?pv+' ':pv+'. ')+t:t;el.dispatchEvent(new Event('input'))};r.start()}
+
+function vHome(){
+  let h=`<button class="big" onclick="nuevoExp()">+ Expediente</button><label style="display:block;text-align:center;background:#e3e8ef;color:${VTXT};padding:13px;border-radius:8px;margin:4px 0">📥 Importar expediente desde archivo<input type="file" accept=".json,application/json" multiple hidden onchange="importarExp(this)"></label>${DIR&&S.fmt.intercambio!==false?'<button class="sec" style="width:100%;padding:13px;margin:4px 0" onclick="sincronizar()">🔄 Sincronizar con la carpeta</button>':''}<div style="height:12px"></div>`;
+  if(!S.exps.length)h+='<p class="mut">Crea tu primer expediente y revisa antes los Ajustes (⚙): carpeta de guardado y estudio.</p>';
+  S.exps.forEach(e=>{
+    h+=`<div class="card" style="border-left:8px solid ${VERDE}"><h3>${esc(e.nombre)||'(sin nº de expediente)'}</h3><div class="mut">${esc(e.tipoElem)}${e.tipoElem&&dirLarga(e)?' · ':''}${esc(dirLarga(e))}</div><div class="mut">${esc(e.titular)}</div>
+    <button onclick="go('exp','${e.id}')">Datos generales</button><button onclick="go('plantas','${e.id}')">Plantas (${e.stub?(e.nF||0):(e.plantas||[]).length})</button><button class="sec" onclick="generarPDF('${e.id}',this)">📄 PDF</button></div>`});
+  return h}
+function vExp(){const e=C();
+  return `<div class="card"><h3>Expediente</h3>${fl('nombre','Nº de expediente / nombre de la obra')}${fl('tipoElem','Tipo de elemento',{list:L.elem})}</div>
+  <div class="card"><h3>Titular / promotor</h3>${fl('titular','Nombre / razón social')}<div class="grid2">${fl('ttel','Teléfono')}${fl('temail','Email')}</div></div>
+  <div class="card"><h3>Elemento croquizado</h3><div class="grid2">${fl('tipoVia','Tipo de vía',{list:L.via})}${fl('numero','Número')}</div>${fl('via','Vía')}
+  <div class="grid2">${fl('piso','Piso / puerta')}${fl('cp','Código postal')}</div><div class="grid2">${fl('poblacion','Población')}${fl('provincia','Provincia')}</div></div>
+  <div class="card"><h3>Observaciones</h3><textarea id="objeto" data-t="o" data-k="objeto" placeholder="Motivo del croquis, estado, accesos…">${esc(e.objeto)}</textarea><button class="sec" onclick="dictar('objeto')">🎤 Dictar</button></div>
+  <button class="sec" onclick="go('home')">Volver</button><button onclick="generarPDF('${e.id}',this)">📄 Generar PDF</button><button class="sec" onclick="exportarExp()">📤 Exportar expediente</button><button class="red" onclick="delExp()">Borrar expediente</button>`}
+function resumenPl(p){const n=p.rooms.length;let a=0,ok=0;p.rooms.forEach(r=>{const c=compute(r);if(c.hasScale&&c.known){a+=c.area;ok++}});return n?n+(n===1?' habitación':' habitaciones')+(ok?' · '+(a/1e4).toFixed(2).replace('.',',')+' m²':''):'Sin habitaciones todavía'}
+function vPlantas(){const e=C();
+  return `<div class="card"><b>${esc(e.nombre)||'(sin nº de expediente)'}</b><div class="mut">${esc(e.tipoElem)}${e.tipoElem&&dirLarga(e)?' · ':''}${esc(dirLarga(e))}</div><div class="mut">${esc(e.titular)}</div></div>
+  <button class="big" onclick="nuevaPlanta()">+ Planta</button><div style="height:10px"></div>
+  ${e.plantas.map(p=>`<div class="card" style="border-left:6px solid ${VERDE}"><b>${esc(p.nombre)||'(sin nombre)'}</b><div class="mut">${fmtF(p.fecha)} · ${resumenPl(p)}</div>
+  <button onclick="go('planta','${e.id}','${p.id}')">Abrir</button><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF</button><button class="red" onclick="delPlanta('${p.id}')">✕</button></div>`).join('')}
+  <button class="sec" onclick="go('home')">Volver</button><button onclick="generarPDF('${e.id}',this)">📄 PDF de todo</button>`}
+function nuevaPlanta(){const e=C(),p={id:uid(),nombre:'',fecha:hoy(),obs:'',rooms:[]};e.plantas.push(p);save();go('planta',e.id,p.id)}
+function delPlanta(id){const e=C(),p=e.plantas.find(x=>x.id===id);if(p&&confirm('¿Borrar la planta «'+(p.nombre||'sin nombre')+'» y sus habitaciones?')){e.plantas=e.plantas.filter(x=>x.id!==id);save();render()}}
+function vPlanta(){const e=C(),p=PL();
+  return `<div class="card"><b>${esc(e.nombre)||'(sin nº de expediente)'}</b>
+  ${fl('nombre','Nombre (Planta baja, Planta 1, Cubierta…)',{t:'k'})}
+  <div><label>Fecha</label><input type="date" data-t="k" data-k="fecha" value="${esc(p.fecha)}"></div></div>
+  <div class="card"><h3>Habitaciones</h3><button class="big" onclick="croquizar()">✏ + Habitación (croquizar)</button>
+  ${p.rooms.map((r,i)=>{const c=compute(r);const t=c.hasScale?(c.known?(c.area/1e4).toFixed(2).replace('.',',')+' m² · cierre '+c.err.toFixed(1).replace('.',',')+' cm':'medidas incompletas'):'sin medir';
+    return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}</div>
+    <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button><button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
+  <div class="card"><h3>Observaciones</h3><textarea id="obsl" data-t="k" data-k="obs">${esc(p.obs)}</textarea><button class="sec" onclick="dictar('obsl')">🎤 Dictar</button></div>
+  <div class="bar"><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF</button><button onclick="go('plantas','${e.id}')">✔ Hecho</button></div>`}
+function delHab(id){const p=PL(),r=p.rooms.find(x=>x.id===id);if(r&&confirm('¿Borrar la habitación «'+(r.nombre||'sin nombre')+'»?')){p.rooms=p.rooms.filter(x=>x.id!==id);save();render()}}
+function moveHab(i,d){const a=PL().rooms,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
+
+// ===== Croquizador =====
+let cz=null;
+function croquizar(rid){
+  const p=PL();let room=null,isNew=false;
+  if(rid){const r=p.rooms.find(x=>x.id===rid);room=JSON.parse(JSON.stringify(r))}else{isNew=true}
+  cz={planta:p,room,isNew,stroke:null,moved:false,start:null,sel:-1,editing:-1,tr:null,pid:null,dirty:false,nombre:room?room.nombre:'Habitación '+(p.rooms.length+1)};
+  const ov=document.createElement('div');ov.className='ann';ov.id='cz';
+  ov.innerHTML=`<div class="tb"><input id="czn" type="text" style="flex:1;min-width:120px;padding:8px;font-size:16px" placeholder="Nombre de la habitación" value="${esc(cz.nombre)}"><button class="sec" id="czb">Borrar</button><button class="sec" id="czx">✕</button><button id="czok" style="background:#fff;color:${VTXT};text-shadow:none">✔ Hecho</button></div>
+  <div id="czi">Dibuja la habitación con el dedo</div><div id="czw"><canvas id="czc"></canvas><div id="czh">Dibuja con el dedo el contorno de la habitación.<br>Se rectificará solo.</div></div>
+  <div id="czs"><h3 id="czt">Lado</h3><div class="row" style="display:flex;gap:8px;margin-bottom:8px"><input id="czv" type="text" inputmode="decimal" placeholder="Medida"><select id="czu"><option value="m">m</option><option value="cm">cm</option></select></div><div style="display:flex;gap:6px"><button id="czy" style="flex:1">Aceptar</button><button class="sec" id="czd" style="flex:1">Quitar</button><button class="sec" id="czk" style="flex:1">Cancelar</button></div></div>`;
+  document.body.appendChild(ov);
+  const cv=ov.querySelector('#czc'),ctx=cv.getContext('2d');
+  const q=id=>ov.querySelector(id);
+  const rect=()=>cv.getBoundingClientRect();
+  function resize(){const r=rect(),k=window.devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;ctx.setTransform(k,0,0,k,0,0);draw()}
+  function setTr(c){const r=rect(),m=52;let a=1e9,b=1e9,c2=-1e9,d=-1e9;c.P.forEach(p=>{a=Math.min(a,p.x);b=Math.min(b,p.y);c2=Math.max(c2,p.x);d=Math.max(d,p.y)});
+    const w=Math.max(c2-a,1),h=Math.max(d-b,1),k=Math.min((r.width-2*m)/w,(r.height-2*m)/h);cz.tr={k,ox:(r.width-w*k)/2-a*k,oy:(r.height-h*k)/2-b*k}}
+  const S2=p=>({x:p.x*cz.tr.k+cz.tr.ox,y:p.y*cz.tr.k+cz.tr.oy});
+  function info(c){const el=q('#czi');let t='',cl='';
+    if(!c.hasScale)t='Toca un lado para introducir su medida';
+    else{t='Superficie '+(c.area/1e4).toFixed(2).replace('.',',')+' m² · Perímetro '+fmtM(c.perim);
+      if(c.known){t+=' · Cierre: '+c.err.toFixed(1).replace('.',',')+' cm';if(c.solved>=0)t+=' (lado '+(c.solved+1)+' calculado)';cl=c.err>5?'warn':'ok';if(c.err>5)t+=' ⚠ revisa medidas'}
+      else t+=' · faltan '+c.est.filter(Boolean).length+' lados'}
+    el.textContent=t;el.className=cl}
+  function draw(){const r=rect();ctx.clearRect(0,0,r.width,r.height);q('#czh').style.display=(cz.room||cz.stroke)?'none':'flex';
+    if(cz.room){const c=compute(cz.room);setTr(c);const Q=c.P.map(S2);
+      ctx.beginPath();Q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle='#fbe4ee';ctx.fill();
+      let cx=0,cy=0;Q.forEach(p=>{cx+=p.x;cy+=p.y});cx/=Q.length;cy/=Q.length;
+      for(let i=0;i<c.n;i++){const a=Q[i],b=Q[(i+1)%c.n];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+        ctx.lineWidth=i===cz.sel?7:4;ctx.strokeStyle=cz.room.edges[i].cm!=null?VERDE:(c.est[i]?'#999':'#e08ab4');ctx.setLineDash(c.est[i]&&c.hasScale?[8,6]:[]);ctx.stroke();ctx.setLineDash([]);
+        const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;let nx=-(b.y-a.y),ny=b.x-a.x;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny}
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        if(c.hasScale){ctx.font='bold 14px system-ui';ctx.fillStyle=c.est[i]?'#777':'#5a0a33';ctx.fillText((c.est[i]?'~':'')+fmtM(c.lens[i]),mx+nx*18,my+ny*18)}
+        else{ctx.font='12px system-ui';ctx.fillStyle='#b0507f';ctx.fillText('lado '+(i+1),mx+nx*14,my+ny*14)}}
+      Q.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fillStyle='#5a0a33';ctx.fill()});info(c)}
+    else{q('#czi').className='';q('#czi').textContent='Dibuja la habitación con el dedo'}
+    if(cz.stroke&&cz.stroke.length>1){ctx.beginPath();cz.stroke.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineWidth=3;ctx.strokeStyle=VERDE;ctx.stroke()}}
+  const pos=e=>{const r=rect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  cv.addEventListener('pointerdown',e=>{if(cz.pid!==null)return;cz.pid=e.pointerId;cv.setPointerCapture(e.pointerId);cz.start=pos(e);cz.stroke=[cz.start];cz.moved=false;draw()});
+  cv.addEventListener('pointermove',e=>{if(e.pointerId!==cz.pid)return;const p=pos(e);if(dist(p,cz.stroke[cz.stroke.length-1])>2)cz.stroke.push(p);if(dist(p,cz.start)>12)cz.moved=true;if(cz.moved)draw()});
+  cv.addEventListener('pointerup',e=>{if(e.pointerId!==cz.pid)return;cz.pid=null;const s=cz.stroke;cz.stroke=null;
+    if(!cz.moved){tap(cz.start);draw();return}
+    if(cz.room&&!confirm('¿Sustituir la habitación actual por este trazo?')){draw();return}
+    const r=rectify(s);if(!r){toast('Trazo no válido, inténtalo de nuevo');draw();return}
+    r.id=cz.room?cz.room.id:uid();cz.room=r;cz.sel=-1;cz.dirty=true;draw();toast('Rectificada · toca los lados para medir')});
+  cv.addEventListener('pointercancel',()=>{cz.pid=null;cz.stroke=null;draw()});
+  function tap(p){if(!cz.room||!cz.tr)return;const c=compute(cz.room),Q=c.P.map(S2);let best=-1,bd=28;
+    for(let i=0;i<c.n;i++){const d=ptSegDist(p,Q[i],Q[(i+1)%c.n]);if(d<bd){bd=d;best=i}}
+    if(best<0){cz.sel=-1;return}cz.sel=best;cz.editing=best;
+    q('#czt').textContent='Lado '+(best+1);const cm=cz.room.edges[best].cm;q('#czv').value=cm!=null?String(cm/100).replace('.',','):'';q('#czu').value='m';
+    q('#czs').style.display='block';setTimeout(()=>{q('#czv').focus();q('#czv').select()},50)}
+  function closeSheet(){q('#czs').style.display='none';cz.editing=-1;cz.sel=-1;draw()}
+  function apply(){const v=parseVal(q('#czv').value,q('#czu').value);if(v===null){toast('Medida no válida');return}if(v>10000){toast('Medida demasiado grande');return}
+    cz.room.edges[cz.editing].cm=Math.round(v*10)/10;cz.dirty=true;closeSheet()}
+  q('#czy').onclick=apply;q('#czv').addEventListener('keydown',e=>{if(e.key==='Enter')apply()});
+  q('#czd').onclick=()=>{cz.room.edges[cz.editing].cm=null;cz.dirty=true;closeSheet()};q('#czk').onclick=closeSheet;
+  q('#czn').addEventListener('input',()=>{cz.nombre=q('#czn').value;cz.dirty=true});
+  q('#czb').onclick=()=>{if(!cz.room||confirm('¿Borrar el dibujo y empezar de nuevo?')){cz.room=null;cz.dirty=true;draw()}};
+  const cerrar=()=>{window.removeEventListener('resize',resize);ov.remove();cz=null;render()};
+  q('#czx').onclick=()=>{if(!cz.dirty||confirm('¿Salir sin guardar los cambios de esta habitación?'))cerrar()};
+  q('#czok').onclick=()=>{if(!cz.room){if(cz.isNew||confirm('No hay dibujo: se borrará la habitación.')){if(!cz.isNew){const p=cz.planta;p.rooms=p.rooms.filter(x=>x.id!==rid)}save();cerrar()}return}
+    const p=cz.planta,r=cz.room;r.nombre=cz.nombre.trim();const i=p.rooms.findIndex(x=>x.id===r.id);if(i>=0)p.rooms[i]=r;else p.rooms.push(r);save();cerrar()};
+  window.addEventListener('resize',resize);setTimeout(resize,30);
 }
-function pos(e){const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
-let pid=null;
-cv.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;cv.setPointerCapture(pid);startPt=pos(e);stroke=[startPt];moved=false;render()});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const p=pos(e),l=stroke[stroke.length-1];
-  if(dist(p,l)>2){stroke.push(p)}if(dist(p,startPt)>12)moved=true;if(moved)render()});
-cv.addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;const s=stroke;stroke=null;
-  if(!moved){tap(startPt);render();return}
-  if(room&&!confirm('¿Sustituir la habitación actual por este trazo?')){render();return}
-  const name=room?room.name:$('name').value;
-  const r=rectify(s);
-  if(!r){toast('Trazo no válido, inténtalo de nuevo');render();return}
-  r.name=$('name').value;room=r;sel=-1;save();render();toast('Habitación rectificada · toca los lados para medir')});
-cv.addEventListener('pointercancel',e=>{pid=null;stroke=null;render()});
-function tap(p){
-  if(!room||!tr)return;const c=compute(room);const Q=c.P.map(S);let best=-1,bd=28;
-  for(let i=0;i<c.n;i++){const d=ptSegDist(p,Q[i],Q[(i+1)%c.n]);if(d<bd){bd=d;best=i}}
-  if(best<0){sel=-1;return}
-  sel=best;openSheet(best,c);
-}
-function openSheet(i,c){
-  editing=i;$('sTitle').textContent='Lado '+(i+1)+(room.edges[i].cm==null?'':' · medido');
-  const cm=room.edges[i].cm;$('sVal').value=cm!=null?String(cm/100).replace('.',','):'';
-  $('sUnit').value='m';$('sheet').style.display='block';setTimeout(()=>{$('sVal').focus();$('sVal').select()},50);
-}
-function closeSheet(){$('sheet').style.display='none';editing=-1;sel=-1;render()}
-function applySheet(){
-  const v=parseVal($('sVal').value,$('sUnit').value);
-  if(v===null){toast('Medida no válida');return}
-  if(v>10000){toast('Medida demasiado grande');return}
-  room.edges[editing].cm=Math.round(v*10)/10;save();closeSheet();
-}
-$('sOk').onclick=applySheet;
-$('sVal').addEventListener('keydown',e=>{if(e.key==='Enter')applySheet()});
-$('sDel').onclick=()=>{room.edges[editing].cm=null;save();closeSheet()};
-$('sCancel').onclick=closeSheet;
-$('bNew').onclick=()=>{if(!room||confirm('¿Borrar la habitación actual?')){room=null;sel=-1;$('name').value='';save();render()}};
-$('name').addEventListener('input',()=>{if(room){room.name=$('name').value;save()}});
-$('bSave').onclick=()=>{
-  if(!room){toast('No hay habitación');return}
-  const o={app:'PLANOS',version:'0.1',room};
-  dl(new Blob([JSON.stringify(o)],{type:'application/json'}),fname('json'));
-};
-$('bOpen').onclick=()=>$('file').click();
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;
-  f.text().then(t=>{try{const o=JSON.parse(t);if(o.app!=='PLANOS'||!o.room||!o.room.edges)throw 0;
-    room=o.room;$('name').value=room.name||'';sel=-1;save();render()}catch(x){toast('Este archivo no es de PLANOS')}});e.target.value=''};
-function fname(ext){const n=(room.name||'habitacion').normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,'')||'habitacion';
-  const d=new Date(),p=x=>String(x).padStart(2,'0');return 'PLANOS_'+n+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.'+ext}
-function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
 // ===== PDF =====
 function latin(s){return String(s).replace(/[\\()]/g,m=>'\\'+m).replace(/[^\x20-\xFF]/g,'?')}
-function exportPDF(){
-  if(!room){toast('No hay habitación');return}
-  const c=compute(room);if(!c.hasScale){toast('Mide al menos un lado');return}
-  const W=595,H=842,cmpt=28.3465;
-  let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;c.P.forEach(p=>{minx=Math.min(minx,p.x);miny=Math.min(miny,p.y);maxx=Math.max(maxx,p.x);maxy=Math.max(maxy,p.y)});
-  const aw=435,ah=470;let N=500;
-  for(const n of [10,20,25,50,75,100,125,150,200,250,300,400,500]){if((maxx-minx)*cmpt/n/ 1<=aw&&(maxy-miny)*cmpt/n<=ah){N=n;break}}
-  const k=cmpt/N;const ox=(W-(maxx-minx)*k)/2,oy=170+(ah-(maxy-miny)*k)/2;
-  const X=p=>ox+(p.x-minx)*k,Y=p=>H-(oy+(p.y-miny)*k);
-  let o='';
+function roomPage(e,p,r,idx,tot){
+  const c=compute(r);const W=595,H=842,cmpt=28.3465;let o='';
   const T=(txt,x,y,size,bold,center)=>{const w=center?txt.length*size*0.5/2:0;o+=`BT /${bold?'F2':'F1'} ${size} Tf ${(x-w).toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
-  T('PLANOS - '+(room.name||'Habitación'),40,800,16,true);
-  const d=new Date();T('Fecha: '+d.toLocaleDateString('es-ES')+'    Escala 1:'+N+' (A4)',40,782,10);
-  T('Superficie: '+(c.area/1e4).toFixed(2).replace('.',',')+' m²   Perímetro: '+fmtM(c.perim)+(c.known?'   Error de cierre: '+c.err.toFixed(1).replace('.',',')+' cm':''),40,768,10);
-  o+='0.85 0.1 0.45 RG 1 w 40 758 m 555 758 l S\n';
-  o+='0.2 0.05 0.12 RG 2 w\n';
-  c.P.forEach((p,i)=>o+=`${X(p).toFixed(1)} ${Y(p).toFixed(1)} ${i?'l':'m'}\n`);o+='h S\n';
-  c.P.forEach(p=>o+=`${(X(p)-2).toFixed(1)} ${(Y(p)-2).toFixed(1)} 4 4 re f\n`);
-  let cx=0,cy=0;c.P.forEach(p=>{cx+=X(p);cy+=Y(p)});cx/=c.n;cy/=c.n;
-  for(let i=0;i<c.n;i++){const a=c.P[i],b=c.P[(i+1)%c.n];const ax=X(a),ay=Y(a),bx=X(b),by=Y(b);
-    const mx=(ax+bx)/2,my=(ay+by)/2;let nx=-(by-ay),ny=bx-ax;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
-    if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny}
-    const txt=(c.est[i]?'~':'')+fmtM(c.lens[i]);
-    T(txt,mx+nx*16,my+ny*16-3,9,false,true);}
-  o+='0 g\n';
-  const bl=100*k;o+=`0.2 0.05 0.12 RG 1 w ${40} 70 m ${(40+bl).toFixed(1)} 70 l S\n`;T('1 m',40,74,8,false);
-  T('Croquis de campo. Medidas tomadas con distanciómetro láser.'+(c.est.some(Boolean)?' Lados con ~ estimados.':''),40,50,8,false);
-  T('Generado con PLANOS v0.1',40,38,8,false);
-  const objs=[
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>`,
-    `<< /Length ${o.length} >>\nstream\n${o}endstream`,
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
-  let out='%PDF-1.4\n';const offs=[];
-  objs.forEach((s,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${s}\nendobj\n`});
+  const st=S.studio||{};
+  T('PLANOS · '+(e.nombre||dirCorta(e)||'Expediente'),40,806,14,true);
+  if(st.nombre)T(st.nombre,40,792,9,false);
+  T((p.nombre||'Planta')+' · '+(r.nombre||'Habitación'),40,774,12,true);
+  const d=new Date();let l3='Fecha: '+(p.fecha?fmtF(p.fecha):d.toLocaleDateString('es-ES'));
+  if(!c.hasScale){T(l3,40,760,10,false);T('Sin medidas: no se puede dibujar a escala.',40,500,12,false);return o}
+  let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;c.P.forEach(q=>{minx=Math.min(minx,q.x);miny=Math.min(miny,q.y);maxx=Math.max(maxx,q.x);maxy=Math.max(maxy,q.y)});
+  const aw=435,ah=470;let N=500;for(const n of [10,20,25,50,75,100,125,150,200,250,300,400,500]){if((maxx-minx)*cmpt/n<=aw&&(maxy-miny)*cmpt/n<=ah){N=n;break}}
+  T(l3+'    Escala 1:'+N+' (A4)',40,760,10,false);
+  T('Superficie: '+(c.area/1e4).toFixed(2).replace('.',',')+' m²   Perímetro: '+fmtM(c.perim)+(c.known?'   Error de cierre: '+c.err.toFixed(1).replace('.',',')+' cm':''),40,746,10,false);
+  o+='0.79 0.28 0.5 RG 1 w 40 738 m 555 738 l S\n';
+  const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=190+(ah-(maxy-miny)*k)/2;
+  const X=q=>ox+(q.x-minx)*k,Y=q=>H-(oy+(q.y-miny)*k);
+  o+='0.2 0.05 0.12 RG 2 w\n';c.P.forEach((q,i)=>o+=`${X(q).toFixed(1)} ${Y(q).toFixed(1)} ${i?'l':'m'}\n`);o+='h S\n0.2 0.05 0.12 rg\n';
+  c.P.forEach(q=>o+=`${(X(q)-2).toFixed(1)} ${(Y(q)-2).toFixed(1)} 4 4 re f\n`);
+  let cx=0,cy=0;c.P.forEach(q=>{cx+=X(q);cy+=Y(q)});cx/=c.n;cy/=c.n;
+  for(let i=0;i<c.n;i++){const a=c.P[i],b=c.P[(i+1)%c.n];const ax=X(a),ay=Y(a),bx=X(b),by=Y(b);const mx=(ax+bx)/2,my=(ay+by)/2;let nx=-(by-ay),ny=bx-ax;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+    if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny}T((c.est[i]?'~':'')+fmtM(c.lens[i]),mx+nx*16,my+ny*16-3,9,false,true)}
+  o+='0 g\n';const bl=100*k;o+=`0.2 0.05 0.12 RG 1 w 40 100 m ${(40+bl).toFixed(1)} 100 l S\n`;T('1 m',40,104,8,false);
+  T('Croquis de campo. Medidas tomadas con distanciómetro láser.'+(c.est.some(Boolean)?' Lados con ~ estimados.':''),40,64,8,false);
+  const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
+  if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
+  return o}
+function buildPDF(pages){
+  const W=595,H=842,objs=['<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  const kids=[];pages.forEach((o,i)=>{const pi=objs.length+1,ci=pi+1;kids.push(pi+' 0 R');
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${ci} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>`);
+    objs.push(`<< /Length ${o.length} >>\nstream\n${o}endstream`)});
+  objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
+  let out='%PDF-1.4\n';const offs=[];objs.forEach((s,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${s}\nendobj\n`});
   const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
-  const u8=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u8[i]=out.charCodeAt(i)&255;
-  dl(new Blob([u8],{type:'application/pdf'}),fname('pdf'));
-}
-$('bPdf').onclick=exportPDF;
-if(room)$('name').value=room.name||'';
-resize();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
-</script>
-</body>
-</html>
+  const u8=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u8[i]=out.charCodeAt(i)&255;return new Blob([u8],{type:'application/pdf'})}
+async function generarPDF(id,btn,onlyId){const t=btn.textContent;btn.textContent='Generando…';
+  try{const e=await fullOf(id);if(!e){alert('No se encuentran los datos de este expediente.');return}
+    const items=[];e.plantas.filter(p=>!onlyId||p.id===onlyId).forEach(p=>p.rooms.forEach(r=>items.push([p,r])));
+    if(!items.length){alert('No hay habitaciones croquizadas todavía.');return}
+    const pages=items.map(([p,r],i)=>roomPage(e,p,r,i+1,items.length));const blob=buildPDF(pages);
+    const pl=onlyId?'_'+String((e.plantas.find(p=>p.id===onlyId)||{}).nombre||'planta').normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,''):'';
+    const name='PLANOS_'+String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_')+pl+'.pdf';
+    const ok=DIR?await permisoDir():false;
+    if(DIR&&ok){try{const ruta=await guardarEnCarpeta(blob,name,e);await autoCopia(true);alert('✔ Guardado en: '+ruta);return}catch(er){alert('No se pudo guardar en la carpeta ('+(er.message||er)+'). Se descargará.')}}
+    dl(blob,name)}catch(err){alert('Error al generar: '+(err&&err.message||err))}finally{btn.textContent=t}}
+
+function vAjustes(){const s=S.studio,t=s.tec,f=S.fmt;
+  const ft=(k,l,ph)=>`<label>${l}</label><input type="text" data-t="t" data-k="${k}" value="${esc(t[k])}" ${ph?`placeholder="${esc(ph)}"`:''}>`;
+  return `
+  <div class="card"><h3>Estudio</h3><label>Nombre (cabecera del PDF)</label><input type="text" data-t="s" data-k="nombre" value="${esc(s.nombre)}">
+  <label>Líneas de contacto (dirección, teléfono, email…; van en el pie)</label><textarea data-t="s" data-k="lineas">${esc(s.lineas)}</textarea>
+  <label>Firmante (cargo y nombre)</label><input type="text" data-t="s" data-k="firmante" value="${esc(s.firmante)}" placeholder="El Arquitecto, Nombre Apellidos"></div>
+  <div class="card"><h3>Técnico</h3>${ft('nombre','Técnico')}${ft('titulacion','Titulación','Arquitecto')}${ft('colegio','Colegio oficial')}${ft('colegiado','Nº de colegiado')}${ft('tel','Teléfono')}${ft('email','Email')}</div>
+  <div class="card"><h3>Carpeta de guardado</h3>${hasDir?`<p class="mut">${DIR?'Carpeta actual: <b>'+esc(DIR.name)+'</b>. Los PDF se guardan aquí automáticamente.':'Sin carpeta elegida: los PDF se descargan.'}</p>
+  <button onclick="elegirCarpeta()">📁 ${DIR?'Cambiar carpeta':'Elegir o crear carpeta'}</button>${DIR?'<button class="sec" onclick="quitarCarpeta()">Quitar</button>':''}
+  <label class="chk" style="border:0"><input type="checkbox" data-t="f" data-k="subcarpeta" ${f.subcarpeta?'checked':''}>Crear una subcarpeta por expediente (recomendado)</label>
+  <label class="chk" style="border:0"><input type="checkbox" data-t="f" data-k="intercambio" ${f.intercambio!==false?'checked':''}>Intercambio de expedientes con la carpeta (subcarpeta «Intercambio») para compartirlos con otros dispositivos</label>`:'<p class="mut">Este navegador no permite elegir una carpeta. Los PDF se descargan.</p>'}</div>
+  <div class="card"><h3>Copia de seguridad</h3><p class="mut">${DIR?'Con carpeta elegida, la copia se guarda en ella. «planos-autocopia.json» se actualiza sola al generar cada PDF y cada 10 min de uso; guarda los ajustes y la lista de expedientes (los datos de cada expediente están en su archivo de la subcarpeta Intercambio). Última: '+esc(localStorage.getItem('planos_ultimaCopia')||'ninguna'):'Elige una carpeta de guardado para activar la copia automática.'}</p><button onclick="exportar()">Exportar JSON</button><label style="display:inline-block;background:#e3e8ef;color:${VTXT};padding:11px 14px;border-radius:8px">Importar<input type="file" accept=".json" hidden onchange="importar(this)"></label></div>
+  <div class="card"><button class="sec" onclick="go('acerca')">Acerca de · versión ${VERSION}</button></div>`}
+function vAcerca(){return `<div class="card" style="text-align:center"><img src="icon-192.png" style="width:96px;border-radius:18px"><h3>PLANOS · Croquis de plantas</h3><div class="mut">Versión ${VERSION} · ${FECHA_V}</div></div>
+  <div class="card"><h3>Ayuda</h3><p>Guía de uso de la aplicación: expedientes, plantas, croquizador, medidas y PDF.</p><a href="guia.pdf" target="_blank" rel="noopener" style="display:block;text-align:center;background:${VERDE};color:#fff;padding:13px;border-radius:8px;text-decoration:none;font-size:16px">📖 Abrir la guía de uso (PDF)</a></div>
+  <div class="card"><h3>Información</h3><p>Aplicación web para croquizar plantas en campo: dibujo a mano alzada con rectificado automático, medidas con láser, cierre del polígono y PDF a escala para redibujar después en AutoCAD.</p>
+  <p class="mut">Los datos se guardan únicamente en este dispositivo (navegador). No se envían a ningún servidor. Haz copias con Exportar JSON en Ajustes.</p></div>
+  <div class="card"><h3>Autor</h3><p>${esc(AUTOR)}</p><h3>Licencia</h3><p>© 2026 Javier Peña Alcalde. Licencia MIT.</p></div>
+  <button class="sec" onclick="go('ajustes')">Volver</button>`}
+function nuevoExp(){const e={id:uid(),nombre:'',plantas:[],mod:Date.now()};normE(e);S.exps.push(e);DIRTY.add(e.id);save();go('exp',e.id)}
+function delExp(){if(confirm('¿Borrar este expediente y todos sus datos?\n\nSe borrará también su archivo de la carpeta Intercambio. Si lo tienes en otro dispositivo, bórralo allí también para que no vuelva a aparecer.')){const id=view.id;S.exps=S.exps.filter(o=>o.id!==id);xBorrar(id);kvDel('e:'+id);DIRTY.delete(id);save();go('home')}}
+function exportarExp(){const o=C();dl(new Blob([JSON.stringify({tipo:'plan',version:1,plan:o})],{type:'application/json'}),'plan-'+(o.nombre||'sin-nombre').replace(/[^\w.-]+/g,'_')+'.json')}
+async function importarExp(inp){let n=0,u=0;try{for(const f of inp.files){const d=JSON.parse(await f.text());const lista=d.tipo==='plan'?[d.plan]:null;
+  if(!lista){alert('«'+f.name+'» no es un archivo de PLANOS. Cada app importa sus propios archivos.');continue}
+  for(const ob of lista){let ex=S.exps.find(x=>x.id===ob.id);if(ex&&ex.stub){const fx=await fullOf(ex.id);if(fx){S.exps[S.exps.indexOf(ex)]=fx;ex=fx}}DIRTY.add(ob.id);
+    if(ex){if(!confirm('El expediente «'+(ex.nombre||dirCorta(ex))+'» ya existe. ¿Sustituirlo por el del archivo?'))continue;Object.assign(ex,ob);u++}else{S.exps.push(ob);n++}}}}
+  catch(e){alert('Archivo no válido: '+e.message)}
+  inp.value='';norm();save();render();if(n||u)alert('Expedientes añadidos: '+n+' · actualizados: '+u)}
+async function elegirCarpeta(){if(!hasDir){alert('Este navegador no permite elegir una carpeta.');return}
+  try{const h=await window.showDirectoryPicker({mode:'readwrite',id:'planos',startIn:'documents'});DIR=h;await kvSet('dir',h);render()}catch(e){if(e.name!=='AbortError')alert('No se pudo elegir la carpeta: '+(e.message||e))}}
+async function quitarCarpeta(){if(confirm('¿Dejar de guardar en carpeta? Los PDF se descargarán.')){DIR=null;await kvSet('dir',null);render()}}
+async function permisoDir(){if(!DIR)return false;try{const o={mode:'readwrite'};if(await DIR.queryPermission(o)==='granted')return true;return (await DIR.requestPermission(o))==='granted'}catch(e){return false}}
+async function guardarEnCarpeta(blob,name,e){let d=DIR;const sub=S.fmt.subcarpeta&&(e.nombre||'').trim();
+  if(sub)d=await DIR.getDirectoryHandle(e.nombre.trim().replace(/[\\/:*?"<>|]+/g,'_'),{create:true});
+  const fh=await d.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(blob);await w.close();return DIR.name+(sub?'/'+d.name:'')+'/'+name}
+function dl(blob,name){const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)}
+async function copiaEnCarpeta(nombre,obj){if(!DIR)return null;const fh=await DIR.getFileHandle(nombre,{create:true});const w=await fh.createWritable();
+  await w.write(new Blob([JSON.stringify(obj||idxState())],{type:'application/json'}));await w.close();localStorage.setItem('planos_ultimaCopia',new Date().toLocaleString('es-ES'));return DIR.name+'/'+nombre}
+async function autoCopia(forzar){if(!DIR)return;const ult=+localStorage.getItem('planos_ultimaCopiaMs')||0;if(!forzar&&Date.now()-ult<600000)return;
+  try{if(await DIR.queryPermission({mode:'readwrite'})!=='granted')return;await copiaEnCarpeta('planos-autocopia.json');localStorage.setItem('planos_ultimaCopiaMs',Date.now())}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoCopia()});
+async function exportar(){const full=[];for(const e of S.exps){const f=await fullOf(e.id);if(f)full.push(f)}const obj={...idxState(),exps:full};
+  const n='planos-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  if(DIR&&await permisoDir()){try{const r=await copiaEnCarpeta(n,obj);alert('✔ Copia guardada en: '+r);return}catch(e){alert('No se pudo guardar en la carpeta ('+(e.message||e)+'). Se descargará.')}}
+  dl(new Blob([JSON.stringify(obj)],{type:'application/json'}),n)}
+async function importar(inp){const f=inp.files[0];if(f){const t=await f.text();if(/^\s*\{\s*"tipo"\s*:\s*"plan"/.test(t)){alert('Este archivo es de un expediente. Impórtalo desde Inicio › Importar expediente.');inp.value='';return}
+  let o;try{o=JSON.parse(t)}catch(_){alert('Archivo no válido');return}if(!o||!Array.isArray(o.exps)){alert('Este archivo no es una copia de seguridad de PLANOS.');inp.value='';return}
+  if(confirm('Esto reemplaza los datos actuales. ¿Continuar?')){S=o;await adoptar();norm();await persist();go('home')}}}
+window.addEventListener('unhandledrejection',e=>alert('Error: '+(e.reason&&e.reason.message||e.reason)));
+(async()=>{try{DIR=await kvGet('dir')||null}catch(_){DIR=null}S=await kvGet('state')||{studio:{nombre:'',lineas:'',firmante:'',tec:{}},exps:[]};norm();await migrar();render();sincronizar(true);
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')})();
+</script></body></html>
