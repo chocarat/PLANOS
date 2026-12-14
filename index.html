@@ -8,21 +8,21 @@
 <meta name="theme-color" content="#c9487f">
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#f2f4f7;color:#222}
-header.top{background:#c9487f;color:#fff;text-shadow:0 1px 2px #0004;padding:12px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:5}
+header.top{background:#c9487f;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:5}
 header.top h1{font-size:18px;margin:0;flex:1}
 main{padding:12px;max-width:760px;margin:auto;padding-bottom:90px}
 .card{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
 label{display:block;font-size:13px;color:#555;margin:10px 0 3px}
 input[type=text],input[type=date],input[type=number],textarea,select{width:100%;padding:10px;font-size:16px;border:1px solid #bbb;border-radius:8px;background:#fff}
 textarea{min-height:110px}
-button{font-size:16px;padding:11px 14px;border:0;border-radius:8px;background:#c9487f;color:#fff;text-shadow:0 1px 2px #0004;margin:4px 4px 4px 0}
-button.sec{background:#e3e8ef;color:#7d1f4c;text-shadow:none}button.red{background:#b3261e}button.big{width:100%;padding:15px;font-size:18px}
+button{font-size:16px;padding:11px 14px;border:0;border-radius:8px;background:#c9487f;color:#fff;margin:4px 4px 4px 0}
+button.sec{background:#e3e8ef;color:#c9487f}button.red{background:#b3261e}button.big{width:100%;padding:15px;font-size:18px}
 .chk{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eee}.chk input{width:22px;height:22px}
 h3{margin:6px 0}.mut{color:#666;font-size:14px}
-.ann{position:fixed;inset:0;background:#f2f4f7;z-index:50;display:flex;flex-direction:column}
-.ann .tb{display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:#c9487f;align-items:center}
+.ann{position:fixed;inset:0;background:#111;z-index:50;display:flex;flex-direction:column}
+.ann .tb{display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:#222;align-items:center}
 .ann .tb button{margin:0;padding:9px 11px;font-size:15px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sub{color:#7d1f4c;font-weight:600;margin:14px 0 2px;border-bottom:1px solid #eee}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sub{color:#c9487f;font-weight:600;margin:14px 0 2px;border-bottom:1px solid #eee}
 .bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px;box-shadow:0 -2px 6px #0003}
 #czi{padding:7px 12px;font-size:14px;background:#fbe4ee;color:#5a0a33;min-height:34px}
 #czi.warn{background:#fff3cd;color:#664d03}#czi.ok{background:#e3f6e8;color:#14532d}
@@ -35,7 +35,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='0.2',FECHA_V='14/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#7d1f4c';
+const VERSION='0.2',FECHA_V='14/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -105,7 +105,8 @@ function parseVal(txt,unit){const v=parseFloat(String(txt).trim().replace(',','.
 
 let DIR=null;
 const hasDir=typeof window.showDirectoryPicker==='function';
-const FMT0={subcarpeta:true,intercambio:true};
+const FMT0={subcarpeta:true,intercambio:true,tol:5,escala:'auto'};
+const TOL=()=>+S.fmt.tol||5;
 const L={via:['CL','AV','PZ','PS','CM','CR','UR','TR','RD','Otra'],elem:['Vivienda','Local','Oficina','Edificio','Nave','Terreno / solar','Otro']};
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -120,7 +121,7 @@ const kvDel=async k=>{const db=await dbp;return new Promise(r=>{const t=db.trans
 const DIRTY=new Set();
 const save=()=>{xTouch();if(view.id)DIRTY.add(view.id);clearTimeout(T);T=setTimeout(persist,300);xSoon()};
 const STUBK=['id','nombre','tipoElem','titular','tipoVia','via','numero','piso','cp','poblacion','provincia','mod'];
-function stubOf(e){if(e.stub)return e;const s={stub:true,nF:(e.plantas||[]).length};STUBK.forEach(k=>{if(e[k]!==undefined)s[k]=e[k]});return s}
+function stubOf(e){if(e.stub)return e;const s={stub:true,nF:(e.plantas||[]).length,pl:(e.plantas||[]).map(p=>({id:p.id,nombre:p.nombre,n:(p.rooms||[]).length}))};STUBK.forEach(k=>{if(e[k]!==undefined)s[k]=e[k]});return s}
 const idxState=()=>({...S,exps:S.exps.map(stubOf)});
 let persBusy=Promise.resolve();
 function persist(){persBusy=persBusy.then(async()=>{for(const id of [...DIRTY]){const e=S.exps.find(x=>x.id===id);if(e&&!e.stub)await kvSet('e:'+id,e);DIRTY.delete(id)}await kvSet('state',idxState());autoCopia()}).catch(er=>console.error(er));return persBusy}
@@ -135,7 +136,7 @@ async function adoptar(){const keep=[];let falta=0;for(const e of S.exps){if(!e.
 const C=()=>S.exps.find(x=>x.id===view.id);
 const PL=()=>C().plantas.find(p=>p.id===view.hid);
 const target=t=>t==='k'?PL():t==='s'?S.studio:t==='t'?S.studio.tec:t==='f'?S.fmt:C();
-function normE(e){e.plantas=e.plantas||[];e.plantas.forEach(p=>{p.rooms=p.rooms||[]});e.mod=e.mod||0}
+function normE(e){e.logos=e.logos||[];e.plantas=e.plantas||[];e.plantas.forEach(p=>{p.rooms=p.rooms||[]});e.mod=e.mod||0}
 function norm(){S.fmt=Object.assign({},FMT0,S.fmt||{});S.studio=S.studio||{};S.studio.tec=S.studio.tec||{};S.exps=S.exps||[];S.exps.forEach(e=>{if(!e.stub)normE(e)})}
 
 const XDIR='Intercambio';let XT=null,xBusy=false;
@@ -192,7 +193,8 @@ function vHome(){
   if(!S.exps.length)h+='<p class="mut">Crea tu primer expediente y revisa antes los Ajustes (⚙): carpeta de guardado y estudio.</p>';
   S.exps.forEach(e=>{
     h+=`<div class="card" style="border-left:8px solid ${VERDE}"><h3>${esc(e.nombre)||'(sin nº de expediente)'}</h3><div class="mut">${esc(e.tipoElem)}${e.tipoElem&&dirLarga(e)?' · ':''}${esc(dirLarga(e))}</div><div class="mut">${esc(e.titular)}</div>
-    <button onclick="go('exp','${e.id}')">Datos generales</button><button onclick="go('plantas','${e.id}')">Plantas (${e.stub?(e.nF||0):(e.plantas||[]).length})</button><button class="sec" onclick="generarPDF('${e.id}',this)">📄 PDF</button></div>`});
+    <button onclick="go('exp','${e.id}')">Datos generales</button><button onclick="go('plantas','${e.id}')">Plantas (${e.stub?(e.nF||0):(e.plantas||[]).length})</button><button class="sec" onclick="generarPDF('${e.id}',this)">📄 PDF</button>
+    ${(e.stub?(e.pl||[]):e.plantas.map(p=>({id:p.id,nombre:p.nombre,n:p.rooms.length}))).map(p=>`<div class="chk" onclick="go('planta','${e.id}','${p.id}')"><b>${esc(p.nombre)||'(sin nombre)'}</b><small>${p.n} hab.</small></div>`).join('')}</div>`});
   return h}
 function vExp(){const e=C();
   return `<div class="card"><h3>Expediente</h3>${fl('nombre','Nº de expediente / nombre de la obra')}${fl('tipoElem','Tipo de elemento',{list:L.elem})}</div>
@@ -200,6 +202,8 @@ function vExp(){const e=C();
   <div class="card"><h3>Elemento croquizado</h3><div class="grid2">${fl('tipoVia','Tipo de vía',{list:L.via})}${fl('numero','Número')}</div>${fl('via','Vía')}
   <div class="grid2">${fl('piso','Piso / puerta')}${fl('cp','Código postal')}</div><div class="grid2">${fl('poblacion','Población')}${fl('provincia','Provincia')}</div></div>
   <div class="card"><h3>Observaciones</h3><textarea id="objeto" data-t="o" data-k="objeto" placeholder="Motivo del croquis, estado, accesos…">${esc(e.objeto)}</textarea><button class="sec" onclick="dictar('objeto')">🎤 Dictar</button></div>
+  <div class="card"><h3>Logos de este expediente (cabecera del PDF, derecha)</h3>${e.logos.map((l,i)=>`<div style="display:inline-block;text-align:center;margin:4px 8px 4px 0"><img src="${l.data}" style="max-height:50px;max-width:140px;display:block;border:1px solid #ddd;padding:3px"><button class="red" onclick="delLogo(${i})">✕</button></div>`).join('')}
+  <label>Añadir logos</label><input type="file" accept="image/*" multiple onchange="addLogos(this)"><p class="mut">El logo del estudio (izquierda) se configura en Ajustes.</p></div>
   <button class="sec" onclick="go('home')">Volver</button><button onclick="generarPDF('${e.id}',this)">📄 Generar PDF</button><button class="sec" onclick="exportarExp()">📤 Exportar expediente</button><button class="red" onclick="delExp()">Borrar expediente</button>`}
 function resumenPl(p){const n=p.rooms.length;let a=0,ok=0;p.rooms.forEach(r=>{const c=compute(r);if(c.hasScale&&c.known){a+=c.area;ok++}});return n?n+(n===1?' habitación':' habitaciones')+(ok?' · '+(a/1e4).toFixed(2).replace('.',',')+' m²':''):'Sin habitaciones todavía'}
 function vPlantas(){const e=C();
@@ -219,7 +223,8 @@ function vPlanta(){const e=C(),p=PL();
     return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}</div>
     <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button><button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
   <div class="card"><h3>Observaciones</h3><textarea id="obsl" data-t="k" data-k="obs">${esc(p.obs)}</textarea><button class="sec" onclick="dictar('obsl')">🎤 Dictar</button></div>
-  <div class="bar"><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF</button><button onclick="go('plantas','${e.id}')">✔ Hecho</button></div>`}
+  <div class="card"><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF de esta planta</button></div>
+  <div class="bar"><button class="big" onclick="go('plantas','${e.id}')">✔ Hecho</button></div>`}
 function delHab(id){const p=PL(),r=p.rooms.find(x=>x.id===id);if(r&&confirm('¿Borrar la habitación «'+(r.nombre||'sin nombre')+'»?')){p.rooms=p.rooms.filter(x=>x.id!==id);save();render()}}
 function moveHab(i,d){const a=PL().rooms,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
 
@@ -230,7 +235,7 @@ function croquizar(rid){
   if(rid){const r=p.rooms.find(x=>x.id===rid);room=JSON.parse(JSON.stringify(r))}else{isNew=true}
   cz={planta:p,room,isNew,stroke:null,moved:false,start:null,sel:-1,editing:-1,tr:null,pid:null,dirty:false,nombre:room?room.nombre:'Habitación '+(p.rooms.length+1)};
   const ov=document.createElement('div');ov.className='ann';ov.id='cz';
-  ov.innerHTML=`<div class="tb"><input id="czn" type="text" style="flex:1;min-width:120px;padding:8px;font-size:16px" placeholder="Nombre de la habitación" value="${esc(cz.nombre)}"><button class="sec" id="czb">Borrar</button><button class="sec" id="czx">✕</button><button id="czok" style="background:#fff;color:${VTXT};text-shadow:none">✔ Hecho</button></div>
+  ov.innerHTML=`<div class="tb"><input id="czn" type="text" style="flex:1;min-width:120px;padding:8px;font-size:16px" placeholder="Nombre de la habitación" value="${esc(cz.nombre)}"><button class="sec" id="czb">Borrar</button><button class="sec" id="czx">✕</button><button id="czok" style="background:#fff;color:${VTXT}">✔ Hecho</button></div>
   <div id="czi">Dibuja la habitación con el dedo</div><div id="czw"><canvas id="czc"></canvas><div id="czh">Dibuja con el dedo el contorno de la habitación.<br>Se rectificará solo.</div></div>
   <div id="czs"><h3 id="czt">Lado</h3><div class="row" style="display:flex;gap:8px;margin-bottom:8px"><input id="czv" type="text" inputmode="decimal" placeholder="Medida"><select id="czu"><option value="m">m</option><option value="cm">cm</option></select></div><div style="display:flex;gap:6px"><button id="czy" style="flex:1">Aceptar</button><button class="sec" id="czd" style="flex:1">Quitar</button><button class="sec" id="czk" style="flex:1">Cancelar</button></div></div>`;
   document.body.appendChild(ov);
@@ -244,7 +249,7 @@ function croquizar(rid){
   function info(c){const el=q('#czi');let t='',cl='';
     if(!c.hasScale)t='Toca un lado para introducir su medida';
     else{t='Superficie '+(c.area/1e4).toFixed(2).replace('.',',')+' m² · Perímetro '+fmtM(c.perim);
-      if(c.known){t+=' · Cierre: '+c.err.toFixed(1).replace('.',',')+' cm';if(c.solved>=0)t+=' (lado '+(c.solved+1)+' calculado)';cl=c.err>5?'warn':'ok';if(c.err>5)t+=' ⚠ revisa medidas'}
+      if(c.known){t+=' · Cierre: '+c.err.toFixed(1).replace('.',',')+' cm';if(c.solved>=0)t+=' (lado '+(c.solved+1)+' calculado)';cl=c.err>TOL()?'warn':'ok';if(c.err>TOL())t+=' ⚠ revisa medidas'}
       else t+=' · faltan '+c.est.filter(Boolean).length+' lados'}
     el.textContent=t;el.className=cl}
   function draw(){const r=rect();ctx.clearRect(0,0,r.width,r.height);q('#czh').style.display=(cz.room||cz.stroke)?'none':'flex';
@@ -290,21 +295,24 @@ function croquizar(rid){
 
 // ===== PDF =====
 function latin(s){return String(s).replace(/[\\()]/g,m=>'\\'+m).replace(/[^\x20-\xFF]/g,'?')}
-function roomPage(e,p,r,idx,tot){
+function roomPage(e,p,r,idx,tot,imgs){
   const c=compute(r);const W=595,H=842,cmpt=28.3465;let o='';
   const T=(txt,x,y,size,bold,center)=>{const w=center?txt.length*size*0.5/2:0;o+=`BT /${bold?'F2':'F1'} ${size} Tf ${(x-w).toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
   const st=S.studio||{};
-  T('PLANOS · '+(e.nombre||dirCorta(e)||'Expediente'),40,806,14,true);
-  if(st.nombre)T(st.nombre,40,792,9,false);
-  T((p.nombre||'Planta')+' · '+(r.nombre||'Habitación'),40,774,12,true);
+  const lh=28;let xl=40,xr=555;
+  imgs.forEach(im=>{const w=lh*im.w/im.h;if(im.side==='L'){o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xl} 802 cm /${im.name} Do Q\n`;xl+=w+10}});
+  imgs.filter(im=>im.side==='R').reverse().forEach(im=>{const w=lh*im.w/im.h;xr-=w;o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xr.toFixed(1)} 802 cm /${im.name} Do Q\n`;xr-=10});
+  T('PLANOS · '+(e.nombre||dirCorta(e)||'Expediente'),40,786,14,true);
+  T((p.nombre||'Planta')+' · '+(r.nombre||'Habitación'),40,770,12,true);
   const d=new Date();let l3='Fecha: '+(p.fecha?fmtF(p.fecha):d.toLocaleDateString('es-ES'));
-  if(!c.hasScale){T(l3,40,760,10,false);T('Sin medidas: no se puede dibujar a escala.',40,500,12,false);return o}
+  if(!c.hasScale){T(l3,40,756,10,false);T('Sin medidas: no se puede dibujar a escala.',40,500,12,false);return o}
   let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;c.P.forEach(q=>{minx=Math.min(minx,q.x);miny=Math.min(miny,q.y);maxx=Math.max(maxx,q.x);maxy=Math.max(maxy,q.y)});
-  const aw=435,ah=470;let N=500;for(const n of [10,20,25,50,75,100,125,150,200,250,300,400,500]){if((maxx-minx)*cmpt/n<=aw&&(maxy-miny)*cmpt/n<=ah){N=n;break}}
-  T(l3+'    Escala 1:'+N+' (A4)',40,760,10,false);
-  T('Superficie: '+(c.area/1e4).toFixed(2).replace('.',',')+' m²   Perímetro: '+fmtM(c.perim)+(c.known?'   Error de cierre: '+c.err.toFixed(1).replace('.',',')+' cm':''),40,746,10,false);
-  o+='0.79 0.28 0.5 RG 1 w 40 738 m 555 738 l S\n';
-  const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=190+(ah-(maxy-miny)*k)/2;
+  const aw=435,ah=450,fits=n=>(maxx-minx)*cmpt/n<=aw&&(maxy-miny)*cmpt/n<=ah;let N=500;
+  const fx=+S.fmt.escala;if(fx&&fits(fx))N=fx;else for(const n of [10,20,25,50,75,100,125,150,200,250,300,400,500]){if(fits(n)){N=n;break}}
+  T(l3+'    Escala 1:'+N+' (A4)',40,756,10,false);
+  T('Superficie: '+(c.area/1e4).toFixed(2).replace('.',',')+' m²   Perímetro: '+fmtM(c.perim)+(c.known?'   Error de cierre: '+c.err.toFixed(1).replace('.',',')+' cm':''),40,742,10,false);
+  o+='0.79 0.28 0.5 RG 1 w 40 734 m 555 734 l S\n';
+  const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=215+(ah-(maxy-miny)*k)/2;
   const X=q=>ox+(q.x-minx)*k,Y=q=>H-(oy+(q.y-miny)*k);
   o+='0.2 0.05 0.12 RG 2 w\n';c.P.forEach((q,i)=>o+=`${X(q).toFixed(1)} ${Y(q).toFixed(1)} ${i?'l':'m'}\n`);o+='h S\n0.2 0.05 0.12 rg\n';
   c.P.forEach(q=>o+=`${(X(q)-2).toFixed(1)} ${(Y(q)-2).toFixed(1)} 4 4 re f\n`);
@@ -312,24 +320,28 @@ function roomPage(e,p,r,idx,tot){
   for(let i=0;i<c.n;i++){const a=c.P[i],b=c.P[(i+1)%c.n];const ax=X(a),ay=Y(a),bx=X(b),by=Y(b);const mx=(ax+bx)/2,my=(ay+by)/2;let nx=-(by-ay),ny=bx-ax;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
     if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny}T((c.est[i]?'~':'')+fmtM(c.lens[i]),mx+nx*16,my+ny*16-3,9,false,true)}
   o+='0 g\n';const bl=100*k;o+=`0.2 0.05 0.12 RG 1 w 40 100 m ${(40+bl).toFixed(1)} 100 l S\n`;T('1 m',40,104,8,false);
-  T('Croquis de campo. Medidas tomadas con distanciómetro láser.'+(c.est.some(Boolean)?' Lados con ~ estimados.':''),40,64,8,false);
+  T('Croquis de campo. Medidas tomadas con distanciómetro láser.'+(c.est.some(Boolean)?' Lados con ~ estimados.':''),40,76,8,false);
+  if(st.firmante)T(st.firmante,40,64,8,false);
   const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
   if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
   return o}
-function buildPDF(pages){
+function buildPDF(pages,imgs){
   const W=595,H=842,objs=['<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
-  const kids=[];pages.forEach((o,i)=>{const pi=objs.length+1,ci=pi+1;kids.push(pi+' 0 R');
-    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${ci} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>`);
+  const xo=[];imgs.forEach(im=>{objs.push(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bin.length} >>\nstream\n${im.bin}\nendstream`);xo.push(`/${im.name} ${objs.length} 0 R`)});
+  const kids=[];pages.forEach(o=>{const pi=objs.length+1,ci=pi+1;kids.push(pi+' 0 R');
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${ci} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo.join(' ')} >> >> >>`);
     objs.push(`<< /Length ${o.length} >>\nstream\n${o}endstream`)});
   objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
   let out='%PDF-1.4\n';const offs=[];objs.forEach((s,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${s}\nendobj\n`});
   const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
   const u8=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u8[i]=out.charCodeAt(i)&255;return new Blob([u8],{type:'application/pdf'})}
+function logoImgs(e){const L=[];let n=0;const add=(j,w,h,side)=>{if(!j)return;try{L.push({name:'Im'+(++n),bin:atob(j.split(',')[1]),w,h,side})}catch(_){}};
+  add(S.studio.logoJ,S.studio.lw,S.studio.lh,'L');(e.logos||[]).forEach(l=>add(l.j,l.w,l.h,'R'));return L}
 async function generarPDF(id,btn,onlyId){const t=btn.textContent;btn.textContent='Generando…';
   try{const e=await fullOf(id);if(!e){alert('No se encuentran los datos de este expediente.');return}
     const items=[];e.plantas.filter(p=>!onlyId||p.id===onlyId).forEach(p=>p.rooms.forEach(r=>items.push([p,r])));
     if(!items.length){alert('No hay habitaciones croquizadas todavía.');return}
-    const pages=items.map(([p,r],i)=>roomPage(e,p,r,i+1,items.length));const blob=buildPDF(pages);
+    const imgs=logoImgs(e);const pages=items.map(([p,r],i)=>roomPage(e,p,r,i+1,items.length,imgs));const blob=buildPDF(pages,imgs);
     const pl=onlyId?'_'+String((e.plantas.find(p=>p.id===onlyId)||{}).nombre||'planta').normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,''):'';
     const name='PLANOS_'+String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_')+pl+'.pdf';
     const ok=DIR?await permisoDir():false;
@@ -341,7 +353,12 @@ function vAjustes(){const s=S.studio,t=s.tec,f=S.fmt;
   return `
   <div class="card"><h3>Estudio</h3><label>Nombre (cabecera del PDF)</label><input type="text" data-t="s" data-k="nombre" value="${esc(s.nombre)}">
   <label>Líneas de contacto (dirección, teléfono, email…; van en el pie)</label><textarea data-t="s" data-k="lineas">${esc(s.lineas)}</textarea>
-  <label>Firmante (cargo y nombre)</label><input type="text" data-t="s" data-k="firmante" value="${esc(s.firmante)}" placeholder="El Arquitecto, Nombre Apellidos"></div>
+  <label>Firmante (cargo y nombre)</label><input type="text" data-t="s" data-k="firmante" value="${esc(s.firmante)}" placeholder="El Arquitecto, Nombre Apellidos">
+  <label>Logo del estudio (cabecera, izquierda)</label>${s.logo?`<img src="${s.logo}" style="max-height:60px;display:block;margin:6px 0">`:''}<input type="file" accept="image/*" onchange="setLogo(this)"></div>
+  <div class="card"><h3>Croquis y PDF</h3>
+  <label>Error de cierre admitido (cm)</label><input type="number" step="1" min="1" max="50" data-t="f" data-k="tol" value="${esc(f.tol)}">
+  <label>Escala del PDF</label><select data-t="f" data-k="escala">${['auto',20,25,50,75,100].map(x=>`<option value="${x}" ${String(f.escala)===String(x)?'selected':''}>${x==='auto'?'Automática':'1:'+x}</option>`).join('')}</select>
+  <p class="mut">Con escala fija, si la habitación no cabe en el A4 se usa la automática. La rectificación ajusta los lados a 0°, 90° y 45°.</p></div>
   <div class="card"><h3>Técnico</h3>${ft('nombre','Técnico')}${ft('titulacion','Titulación','Arquitecto')}${ft('colegio','Colegio oficial')}${ft('colegiado','Nº de colegiado')}${ft('tel','Teléfono')}${ft('email','Email')}</div>
   <div class="card"><h3>Carpeta de guardado</h3>${hasDir?`<p class="mut">${DIR?'Carpeta actual: <b>'+esc(DIR.name)+'</b>. Los PDF se guardan aquí automáticamente.':'Sin carpeta elegida: los PDF se descargan.'}</p>
   <button onclick="elegirCarpeta()">📁 ${DIR?'Cambiar carpeta':'Elegir o crear carpeta'}</button>${DIR?'<button class="sec" onclick="quitarCarpeta()">Quitar</button>':''}
@@ -350,12 +367,19 @@ function vAjustes(){const s=S.studio,t=s.tec,f=S.fmt;
   <div class="card"><h3>Copia de seguridad</h3><p class="mut">${DIR?'Con carpeta elegida, la copia se guarda en ella. «planos-autocopia.json» se actualiza sola al generar cada PDF y cada 10 min de uso; guarda los ajustes y la lista de expedientes (los datos de cada expediente están en su archivo de la subcarpeta Intercambio). Última: '+esc(localStorage.getItem('planos_ultimaCopia')||'ninguna'):'Elige una carpeta de guardado para activar la copia automática.'}</p><button onclick="exportar()">Exportar JSON</button><label style="display:inline-block;background:#e3e8ef;color:${VTXT};padding:11px 14px;border-radius:8px">Importar<input type="file" accept=".json" hidden onchange="importar(this)"></label></div>
   <div class="card"><button class="sec" onclick="go('acerca')">Acerca de · versión ${VERSION}</button></div>`}
 function vAcerca(){return `<div class="card" style="text-align:center"><img src="icon-192.png" style="width:96px;border-radius:18px"><h3>PLANOS · Croquis de plantas</h3><div class="mut">Versión ${VERSION} · ${FECHA_V}</div></div>
-  <div class="card"><h3>Ayuda</h3><p>Guía de uso de la aplicación: expedientes, plantas, croquizador, medidas y PDF.</p><a href="guia.pdf" target="_blank" rel="noopener" style="display:block;text-align:center;background:${VERDE};color:#fff;padding:13px;border-radius:8px;text-decoration:none;font-size:16px">📖 Abrir la guía de uso (PDF)</a></div>
-  <div class="card"><h3>Información</h3><p>Aplicación web para croquizar plantas en campo: dibujo a mano alzada con rectificado automático, medidas con láser, cierre del polígono y PDF a escala para redibujar después en AutoCAD.</p>
+  <div class="card"><h3>Ayuda</h3><p>Guía de uso de la aplicación: instalación, ajustes, expedientes, plantas, croquizador, medidas, PDF y problemas frecuentes.</p><a href="guia.pdf" target="_blank" rel="noopener" style="display:block;text-align:center;background:${VERDE};color:#fff;padding:13px;border-radius:8px;text-decoration:none;font-size:16px">📖 Abrir la guía de uso (PDF)</a></div>
+  <div class="card"><h3>Información</h3><p>Aplicación web para croquizar plantas en campo: dibujo a mano alzada con rectificado automático, medidas con láser, cierre del polígono y un PDF a escala para redibujar después en AutoCAD.</p>
   <p class="mut">Los datos se guardan únicamente en este dispositivo (navegador). No se envían a ningún servidor. Haz copias con Exportar JSON en Ajustes.</p></div>
-  <div class="card"><h3>Autor</h3><p>${esc(AUTOR)}</p><h3>Licencia</h3><p>© 2026 Javier Peña Alcalde. Licencia MIT.</p></div>
+  <div class="card"><h3>Autor</h3><p>${esc(AUTOR)}</p><h3>Licencia</h3><p>© 2026 Javier Peña Alcalde. Licencia MIT: puedes usar, copiar, modificar y compartir esta aplicación, incluso con compañeros, conservando el aviso de copyright y de licencia. Se ofrece «tal cual», sin garantía.</p>
+  <h3>Componentes de terceros</h3><p class="mut">Sin librerías externas. Los logos que añada cada usuario son propiedad de sus titulares y no quedan cubiertos por esta licencia.</p>
+  <h3>Sitio</h3><p class="mut">https://chocarat.github.io/PLANOS/</p></div>
   <button class="sec" onclick="go('ajustes')">Volver</button>`}
-function nuevoExp(){const e={id:uid(),nombre:'',plantas:[],mod:Date.now()};normE(e);S.exps.push(e);DIRTY.add(e.id);save();go('exp',e.id)}
+async function reduce(file,max,type,qual){const b=await createImageBitmap(file);const k=Math.min(1,max/Math.max(b.width,b.height));const w=Math.round(b.width*k),h=Math.round(b.height*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(b,0,0,w,h);return{data:c.toDataURL(type,qual||.8),j:c.toDataURL('image/jpeg',.9),w,h}}
+async function setLogo(inp){const f=inp.files[0];if(!f)return;try{const r=await reduce(f,500,'image/png');S.studio.logo=r.data;S.studio.logoJ=r.j;S.studio.lw=r.w;S.studio.lh=r.h;save();render()}catch(e){alert('Error con la imagen: '+e.message)}inp.value=''}
+async function addLogos(inp){try{for(const f of inp.files){const r=await reduce(f,500,'image/png');C().logos.push(r)}}catch(e){alert('Error con el logo: '+e.message)}inp.value='';save();render()}
+function delLogo(i){C().logos.splice(i,1);save();render()}
+function nuevoExp(){const e={id:uid(),nombre:'',logos:[],plantas:[],mod:Date.now()};normE(e);S.exps.push(e);DIRTY.add(e.id);save();go('exp',e.id)}
 function delExp(){if(confirm('¿Borrar este expediente y todos sus datos?\n\nSe borrará también su archivo de la carpeta Intercambio. Si lo tienes en otro dispositivo, bórralo allí también para que no vuelva a aparecer.')){const id=view.id;S.exps=S.exps.filter(o=>o.id!==id);xBorrar(id);kvDel('e:'+id);DIRTY.delete(id);save();go('home')}}
 function exportarExp(){const o=C();dl(new Blob([JSON.stringify({tipo:'plan',version:1,plan:o})],{type:'application/json'}),'plan-'+(o.nombre||'sin-nombre').replace(/[^\w.-]+/g,'_')+'.json')}
 async function importarExp(inp){let n=0,u=0;try{for(const f of inp.files){const d=JSON.parse(await f.text());const lista=d.tipo==='plan'?[d.plan]:null;
