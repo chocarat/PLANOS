@@ -372,8 +372,10 @@ function croquizar(rid){
   q('#czU').onclick=doUndo;
   q('#czQ').onclick=()=>{if(!cz.room){toast('Dibuja primero la habitación');return}
     const R=cz.room,E=R.edges,n=E.length,TL=10*Math.PI/180,R2=Math.PI/2;pushUndo();let k=0,mx=0;
-    for(let i=1;i<n;i++){let t=E[i].ang-E[i-1].ang;t=Math.atan2(Math.sin(t),Math.cos(t));
-      if(Math.abs(Math.abs(t)-R2)<=TL){const tg=E[i-1].ang+(t>0?R2:-R2),dv=angDiff(E[i].ang,tg);if(dv>1e-6){E[i].ang=tg;k++;mx=Math.max(mx,dv)}}}
+    let an=0,ad=9;E.forEach((e,i)=>{const dv=Math.abs(angDiff(e.ang,Math.round(e.ang/R2)*R2));if(dv<ad-1e-9){ad=dv;an=i}});
+    if(ad<=TL){const tg=Math.round(E[an].ang/R2)*R2;if(ad>1e-6){E[an].ang=tg;k++;mx=Math.max(mx,ad)}}
+    for(let q2=1;q2<n;q2++){const i=(an+q2)%n,pv=(i-1+n)%n;let t=E[i].ang-E[pv].ang;t=Math.atan2(Math.sin(t),Math.cos(t));
+      if(Math.abs(Math.abs(t)-R2)<=TL){const tg=E[pv].ang+(t>0?R2:-R2),dv=angDiff(E[i].ang,tg);if(dv>1e-6){E[i].ang=tg;k++;mx=Math.max(mx,dv)}}}
     R.sq=true;cz.dirty=true;draw();
     toast('⊾ Recuadrado · '+(k?k+' ángulo(s) corregido(s), desvío máx '+(mx*180/Math.PI).toFixed(1).replace('.',',')+'°':'los ángulos ya estaban a 90°')+' · el cierre se reparte ajustando longitudes')};
   function setMode(m){cz.mode=cz.mode===m?'n':m;cz.longA=-1;cz.sel=-1;cz.pSel=-1;
