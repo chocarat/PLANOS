@@ -36,7 +36,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='1.5',FECHA_V='15/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='1.6',FECHA_V='16/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -189,6 +189,12 @@ function compute(room){
     for(let i=0;i<n;i++)if(i!==k){sx+=L[i]*d[i].x;sy+=L[i]*d[i].y}
     L[k]=Math.max(1,-(sx*d[k].x+sy*d[k].y));solved=k}
   let ex=0,ey=0;for(let i=0;i<n;i++){ex+=L[i]*d[i].x;ey+=L[i]*d[i].y}
+  const err0=Math.hypot(ex,ey);
+  if(room.sq&&err0>1e-9){const w=L.map((l,i)=>(meas[i]||i===solved)?1:40);let a=0,b=0,c2=0;
+    for(let i=0;i<n;i++){a+=w[i]*d[i].x*d[i].x;b+=w[i]*d[i].x*d[i].y;c2+=w[i]*d[i].y*d[i].y}
+    const det=a*c2-b*b;
+    if(Math.abs(det)>1e-9){const lx=(-c2*ex+b*ey)/det,ly=(b*ex-a*ey)/det,L2=L.map((l,i)=>l+w[i]*(d[i].x*lx+d[i].y*ly));
+      if(L2.every(v=>v>=1)){for(let i=0;i<n;i++)L[i]=L2[i];ex=0;ey=0;for(let i=0;i<n;i++){ex+=L[i]*d[i].x;ey+=L[i]*d[i].y}}}}
   const tot=L.reduce((a,b)=>a+b,0);
   const P=[];let x=0,y=0,cum=0;
   for(let i=0;i<n;i++){P.push({x:x-ex*cum/tot,y:y-ey*cum/tot});x+=L[i]*d[i].x;y+=L[i]*d[i].y;cum+=L[i]}
@@ -196,7 +202,7 @@ function compute(room){
   area=Math.abs(area)/2;
   const lens=P.map((p,i)=>dist(p,P[(i+1)%n]));
   const known=mCount>0&&un.length<=1;
-  return {P,L,lens,est:E.map((e,i)=>ecm[i]==null&&i!==solved),der:ecm.map((v,i)=>v!=null&&E[i].cm==null),solved,err:Math.hypot(ex,ey),known,hasScale:mCount>0,area,perim:lens.reduce((a,b)=>a+b,0),s,n,mCount};
+  return {P,L,lens,est:E.map((e,i)=>ecm[i]==null&&i!==solved),der:ecm.map((v,i)=>v!=null&&E[i].cm==null),solved,err:err0,known,hasScale:mCount>0,area,perim:lens.reduce((a,b)=>a+b,0),s,n,mCount};
 }
 function fmtM(cm){return (cm/100).toFixed(2).replace('.',',')+' m'}
 function parseVal(txt,unit){const v=parseFloat(String(txt).trim().replace(',','.'));if(!isFinite(v)||v<=0)return null;return unit==='m'?v*100:v}
@@ -337,7 +343,7 @@ function croquizar(rid){
   const ov=document.createElement('div');ov.className='ann';ov.id='cz';
   const unit=localStorage.getItem('planos_unit')==='cm'?'cm':'m';
   ov.innerHTML=`<div class="tb"><input id="czn" type="text" style="flex:1;min-width:120px;padding:8px;font-size:16px" placeholder="Nombre de la habitación" value="${esc(cz.nombre)}"><button class="sec" id="czb">Borrar</button><button class="sec" id="czx">✕</button><button id="czok" style="background:#fff;color:${VTXT}">✔ Hecho</button></div>
-  <div class="tb" style="padding-top:0"><button class="sec" id="czF">⌖ Ajustar</button><button class="sec" id="czU">↶ Deshacer</button><button class="sec" id="czmN">＋ Nodo</button><button class="sec" id="czmQ">－ Nodo</button><button class="sec" id="czmL">↔ Medida total</button><button class="sec" id="czmP">🚪 Puerta</button><button class="sec" id="czmC">⇄ Corredera</button><button class="sec" id="czmD">🚪🚪 Doble</button><button class="sec" id="czmW">▭ Ventana</button><button class="sec" id="czmA">▤ Armario</button><button class="sec" id="czmI">■ Pilar</button><button class="sec" id="czmM">▮ Muros</button><button class="sec" id="czmE">✎ Espesor</button></div>
+  <div class="tb" style="padding-top:0"><button class="sec" id="czF">⌖ Ajustar</button><button class="sec" id="czQ">⊾ Recuadrar</button><button class="sec" id="czU">↶ Deshacer</button><button class="sec" id="czmN">＋ Nodo</button><button class="sec" id="czmQ">－ Nodo</button><button class="sec" id="czmL">↔ Medida total</button><button class="sec" id="czmP">🚪 Puerta</button><button class="sec" id="czmC">⇄ Corredera</button><button class="sec" id="czmD">🚪🚪 Doble</button><button class="sec" id="czmW">▭ Ventana</button><button class="sec" id="czmA">▤ Armario</button><button class="sec" id="czmI">■ Pilar</button><button class="sec" id="czmM">▮ Muros</button><button class="sec" id="czmE">✎ Espesor</button></div>
   <div id="czi">Dibuja la habitación con el dedo</div><div id="czw"><canvas id="czc"></canvas><div id="czh">Dibuja con el dedo el contorno de la habitación.<br>Se rectificará solo.</div></div>
   <div id="czs"><h3 id="czt">Lado</h3><div class="mut" id="czm" style="margin-bottom:6px"></div><form id="czf" autocomplete="off"><div class="row" id="czr1"><input id="czv" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Medida"><select id="czu"><option value="m">m</option><option value="cm">cm</option></select></div><div class="row" id="czr2"><select id="czq"><option value="tab">Tabique</option><option value="muro">Muro</option></select><input id="cze" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Espesor (cm)"></div><div style="display:flex;gap:6px"><button type="submit" id="czy" style="flex:1">Aceptar</button><button type="button" class="sec" id="czd" style="flex:1">Quitar</button><button type="button" class="sec" id="czk" style="flex:1">Cancelar</button></div></form></div>
   <div id="czp"><h3 id="czpt">Pilar</h3><div class="mut" id="czpm" style="margin-bottom:6px"></div><form id="czpf" autocomplete="off"><div class="row"><label class="chk" style="border:0;margin:0;flex:1"><input type="checkbox" id="czprd" style="flex:none;padding:0">Redondo (Ø)</label></div><div class="row"><input id="czpw" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Ancho (m)"><input id="czph" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Fondo (m)"></div>
@@ -364,6 +370,12 @@ function croquizar(rid){
     cz.room=JSON.parse(cz.undo.pop());cz.sel=-1;cz.longA=-1;cz.drag=null;if(cz.sheet){cz.sheet=null;q('#czs').style.display='none';q('#czv').blur();q('#cze').blur()}
     cz.opSheet=null;q('#czo').style.display='none';cz.pilSheet=null;q('#czp').style.display='none';cz.pSel=-1;cz.dirty=true;updUndo();draw()}
   q('#czU').onclick=doUndo;
+  q('#czQ').onclick=()=>{if(!cz.room){toast('Dibuja primero la habitación');return}
+    const R=cz.room,E=R.edges,n=E.length,TL=10*Math.PI/180,R2=Math.PI/2;pushUndo();let k=0,mx=0;
+    for(let i=1;i<n;i++){let t=E[i].ang-E[i-1].ang;t=Math.atan2(Math.sin(t),Math.cos(t));
+      if(Math.abs(Math.abs(t)-R2)<=TL){const tg=E[i-1].ang+(t>0?R2:-R2),dv=angDiff(E[i].ang,tg);if(dv>1e-6){E[i].ang=tg;k++;mx=Math.max(mx,dv)}}}
+    R.sq=true;cz.dirty=true;draw();
+    toast('⊾ Recuadrado · '+(k?k+' ángulo(s) corregido(s), desvío máx '+(mx*180/Math.PI).toFixed(1).replace('.',',')+'°':'los ángulos ya estaban a 90°')+' · el cierre se reparte ajustando longitudes')};
   function setMode(m){cz.mode=cz.mode===m?'n':m;cz.longA=-1;cz.sel=-1;cz.pSel=-1;
     [['nodo','#czmN'],['quitar','#czmQ'],['puerta','#czmP'],['pcorr','#czmC'],['pdoble','#czmD'],['pilar','#czmI'],['ventana','#czmW'],['armario','#czmA'],['larga','#czmL'],['muro','#czmM'],['esp','#czmE']].forEach(([k,id])=>{const b=q(id);b.style.background=cz.mode===k?'#fff':'';b.style.color=cz.mode===k?VTXT:''});draw()}
   q('#czmN').onclick=()=>setMode('nodo');q('#czmQ').onclick=()=>setMode('quitar');q('#czmP').onclick=()=>setMode('puerta');q('#czmC').onclick=()=>setMode('pcorr');q('#czmD').onclick=()=>setMode('pdoble');q('#czmI').onclick=()=>setMode('pilar');q('#czmW').onclick=()=>setMode('ventana');q('#czmA').onclick=()=>setMode('armario');q('#czmL').onclick=()=>setMode('larga');q('#czmM').onclick=()=>setMode('muro');q('#czmE').onclick=()=>setMode('esp');
@@ -380,7 +392,7 @@ function croquizar(rid){
     if(cz.room){const c=compute(cz.room);if(!cz.tr||cz.trHS!==c.hasScale){cz.view={z:1,x:0,y:0};setTr(c)}else if(!cz.drag&&viewDef())setTr(c);cz.c=c;const Q=c.P.map(S2);
       const tt=cz.room.edges.map(espOf),O=offsetPoly(c.P,tt).map(S2),E=cz.room.edges;
       for(let i=0;i<c.n;i++){const j=(i+1)%c.n;ctx.beginPath();ctx.moveTo(Q[i].x,Q[i].y);ctx.lineTo(Q[j].x,Q[j].y);ctx.lineTo(O[j].x,O[j].y);ctx.lineTo(O[i].x,O[i].y);ctx.closePath();
-        ctx.fillStyle=E[i].tipo==='muro'?'#6b2146':'#d9a9c0';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#5a0a33';ctx.stroke()}
+        const stt=(!c.hasScale||E[i].cm!=null)?0:(c.est[i]?2:1);ctx.fillStyle=E[i].tipo==='muro'?['#6b2146','#9a6a82','#b5b0b3'][stt]:['#d9a9c0','#e4cbd8','#e3e0e2'][stt];ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#5a0a33';ctx.stroke()}
       ctx.beginPath();Q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle='#fbe4ee';ctx.fill();
       let cx=0,cy=0;Q.forEach(p=>{cx+=p.x;cy+=p.y});cx/=Q.length;cy/=Q.length;
       for(let i=0;i<c.n;i++){const a=Q[i],b=Q[(i+1)%c.n];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
