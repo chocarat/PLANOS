@@ -47,7 +47,7 @@ Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitacio
 - iPad / iPhone (Safari): la app funciona y genera PDF y DXF, pero Safari no permite elegir carpeta; los archivos van a Descargas. Los datos viven solo en el navegador, así que conviene exportar el expediente al terminar. Safari y la web app instalada en la pantalla de inicio guardan los datos por separado.
 
 ## Pendiente
-Integración con CROQUIS, actualización de la guía, validación de la alineación de muros con un levantamiento real y lectura directa del láser Leica DISTO D1 por Bluetooth (solo Chrome en Android).
+Integración con CROQUIS, validación de la alineación de muros con un levantamiento real y lectura directa del láser Leica DISTO D1 por Bluetooth (solo Chrome en Android).
 
 ## Aviso
 No borrar los datos del sitio `chocarat.github.io`: las apps comparten dominio. Se recomienda guardar copia JSON antes de usar la app en obra.
