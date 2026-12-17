@@ -37,7 +37,7 @@ Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitacio
 - DXF de la planta conjunta.
 - Intercambio entre dispositivos (`Intercambio/plan-*.json`), copia automática y exportar/importar JSON.
 - Datos guardados en el propio dispositivo; no se envía nada a ningún servidor.
-- Guía de uso (`guia.pdf`) desde el botón «?». Pendiente de reflejar las novedades de la 1.13.
+- Guía de uso (`guia.pdf`) desde el botón «?».
 
 ## Archivos
 `index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `guia.pdf`.
