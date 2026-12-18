@@ -13,7 +13,7 @@ Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitacio
 - Hueco sin carpintería (H): paso libre en el muro con ancho y alto, que también sirve para enlazar habitaciones. Aparece en la tabla de carpinterías y en el recuento.
 - Puertas dobles asimétricas: en la ficha, «Hoja 1» y «Hoja 2» están enlazadas (si una mide 0,70 en una doble de 1,00 m, la otra pasa a 0,30). Cada hoja se dibuja con su ancho y su arco. La tabla lo indica, por ejemplo «Puerta doble (0,70+0,30)», y las dobles distintas reciben referencias diferentes (PD1.1, PD1.2).
 - Tabiques sueltos, antepechos y barandillas: tramos libres dentro de la habitación que se dibujan arrastrando el dedo, se ajustan a 0°, 45° y 90° o a las paredes y se pegan a ellas si las tocan. Se pueden mover, estirar desde sus extremos y editar (longitud, espesor, altura y texto). El tabique va con relleno; el antepecho y la barandilla, sin relleno. No descuentan superficie ni entran en las tablas. Salen en el PDF, en la planta conjunta y en el DXF (capas `TABIQUES_SUELTOS`, `ANTEPECHOS` y `BARANDILLAS`).
-- Guía de uso actualizada a la 2.0.
+- La guía de uso se actualizará en una próxima versión.
 
 ## Novedades de la 1.14 (18/12/2026)
 - Escaleras y huecos de forjado (modo «⬚ Escalera / hueco»): se dibuja a mano alzada un polígono dentro de la habitación, que se rectifica solo (0°, 90°, 45°) y no lleva espesor. Se miden sus lados y se da la distancia a las paredes (0 = pegado). Al mantener pulsado y arrastrar, se pega a ras de las paredes cercanas, como los armarios.
