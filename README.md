@@ -1,11 +1,18 @@
 # PLANOS
 
-App de la suite JPARQ+ para croquizar plantas en campo con el móvil o la tablet. Versión 1.13.
+App de la suite JPARQ+ para croquizar plantas en campo con el móvil o la tablet. Versión 1.14.
 
 **App:** https://chocarat.github.io/PLANOS/index.html
 
 ## Estructura
 Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitaciones) > Croquizador. Ajustes: estudio, técnico, carpeta de guardado, intercambio, copia de seguridad y valores por defecto (espesor de muros y tabiques, ancho y alto de puerta, tamaño de pilar, tolerancia).
+
+## Novedades de la 1.14 (18/12/2026)
+- Escaleras y huecos de forjado (modo «⬚ Escalera / hueco»): se dibuja a mano alzada un polígono dentro de la habitación, que se rectifica solo (0°, 90°, 45°) y no lleva espesor. Se miden sus lados y se da la distancia a las paredes (0 = pegado). Al mantener pulsado y arrastrar, se pega a ras de las paredes cercanas, como los armarios. Si queda fuera de la habitación, vuelve a su sitio.
+- Dos tipos: hueco de forjado (contorno discontinuo y aspas) y escalera (con nº de peldaños, flecha de sube o baja y texto opcional). Los peldaños y las mesetas se pueden esbozar con las notas.
+- La superficie del hueco o de la escalera se descuenta de la habitación y de los totales de planta. La ficha y el PDF indican cuánto se ha descontado.
+- Aparecen en el PDF de la habitación, en el PDF de la planta conjunta, en el DXF (capas `ESCALERAS` y `HUECOS_FORJADO`), en la planta fundida, en la vista previa y en el recuento («Huecos, pilares y escaleras»). En una planta conjunta ya creada hay que rehacerla para que aparezcan.
+- Las distancias a pared de los pilares también admiten 0.
 
 ## Novedades de la 1.13 (17/12/2026)
 - Mano alzada con Apple Pencil: el lienzo se reajusta cuando cambia de tamaño (por ejemplo, al aparecer la barra de notas), de modo que el trazo coincide con la punta del lápiz, también con zoom. Mientras se usa el lápiz se ignoran los toques con la palma o el dedo.
@@ -31,6 +38,7 @@ Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitacio
 - Puertas (batiente simple, doble y corredera), ventanas y armarios, con recuento por habitación.
 - Sanitarios (WC, bidé, lavabo, bañera y ducha) pegados a muros o tabiques; bañera y ducha ajustables como armarios.
 - Pilares rectangulares o redondos, con cotas a los muros.
+- Escaleras y huecos de forjado: polígono libre con medidas, distancias a paredes y descuento de superficie.
 - Superficie y perímetro por habitación y por planta.
 - Habitaciones contiguas enlazadas por puerta o por cota, y planta conjunta fundida a partir de las fichas, con ajuste manual de nodos.
 - PDF A4 a escala con cotas (por planta o por expediente) y resumen de carpinterías.
@@ -47,7 +55,7 @@ Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitacio
 - iPad / iPhone (Safari): la app funciona y genera PDF y DXF, pero Safari no permite elegir carpeta; los archivos van a Descargas. Los datos viven solo en el navegador, así que conviene exportar el expediente al terminar. Safari y la web app instalada en la pantalla de inicio guardan los datos por separado.
 
 ## Pendiente
-Integración con CROQUIS, validación de la alineación de muros con un levantamiento real y lectura directa del láser Leica DISTO D1 por Bluetooth (solo Chrome en Android).
+Integración con CROQUIS, validación de la alineación de muros con un levantamiento real y lectura directa de un láser Leica DISTO por Bluetooth (pruebas previstas con un DISTO X4; solo Chrome en Android). La guía de uso está pendiente de reflejar las novedades desde la 1.14 (prevista con la 3.0).
 
 ## Aviso
 No borrar los datos del sitio `chocarat.github.io`: las apps comparten dominio. Se recomienda guardar copia JSON antes de usar la app en obra.
