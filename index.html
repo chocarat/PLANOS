@@ -38,7 +38,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='2.0',FECHA_V='18/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='2.2',FECHA_V='19/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -388,20 +388,117 @@ function resumenPl(p){const n=p.rooms.length;let a=0,ok=0;p.rooms.forEach(r=>{co
 function vPlantas(){const e=C();
   return `<div class="card"><b>${esc(e.nombre)||'(sin nº de expediente)'}</b><div class="mut">${esc(e.tipoElem)}${e.tipoElem&&dirLarga(e)?' · ':''}${esc(dirLarga(e))}</div><div class="mut">${esc(e.titular)}</div></div>
   <button class="big" onclick="nuevaPlanta()">+ Planta</button><div style="height:10px"></div>
-  ${e.plantas.map(p=>`<div class="card" style="border-left:6px solid ${VERDE}"><b>${esc(p.nombre)||'(sin nombre)'}</b><div class="mut">${fmtF(p.fecha)} · ${resumenPl(p)}</div>
-  <button onclick="go('planta','${e.id}','${p.id}')">Abrir</button><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF</button><button class="red" onclick="delPlanta('${p.id}')">✕</button></div>`).join('')}
+  ${e.plantas.length>1?'<div class="mut" style="margin:0 2px 8px">Mantén pulsado ☰ y arrastra una planta para reordenarla (así saldrán en el PDF). <button class="sec" style="padding:6px 10px;font-size:14px" onclick="invPlantas()">⇅ Invertir orden</button></div>':''}<div id="plist">${e.plantas.map(p=>`<div class="card" data-pid="${p.id}" style="border-left:6px solid ${VERDE}"><div style="display:flex;align-items:center;gap:10px"><span onpointerdown="dragPlanta(event,'${p.id}')" style="font-size:28px;line-height:1;padding:6px 8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;color:${VERDE}" title="Arrastrar para reordenar">☰</span><div style="flex:1"><b>${esc(p.nombre)||'(sin nombre)'}</b><div class="mut">${fmtF(p.fecha)} · ${resumenPl(p)}</div></div></div>
+  <button onclick="go('planta','${e.id}','${p.id}')">Abrir</button><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF</button><button class="red" onclick="delPlanta('${p.id}')">✕</button></div>`).join('')}</div>
   <button class="sec" onclick="go('home')">Volver</button><button onclick="generarPDF('${e.id}',this)">📄 PDF de todo</button>`}
+function dragPlanta(ev,pid){
+  const list=document.getElementById('plist');if(!list)return;const card=list.querySelector('[data-pid="'+pid+'"]');if(!card)return;
+  ev.preventDefault();card.style.opacity='.6';card.style.boxShadow='0 6px 18px #0006';
+  let y=ev.clientY;
+  const place=()=>{const others=[...list.children].filter(c=>c!==card);let before=null;
+    for(const c of others){const r=c.getBoundingClientRect();if(y<r.top+r.height/2){before=c;break}}
+    if(before){if(card.nextElementSibling!==before)list.insertBefore(card,before)}else if(list.lastElementChild!==card)list.appendChild(card)};
+  const timer=setInterval(()=>{if(y<90)scrollBy(0,-14);else if(y>innerHeight-90)scrollBy(0,14);place()},40);
+  const mv=e=>{y=e.clientY;place()};
+  const fin=()=>{clearInterval(timer);document.removeEventListener('pointermove',mv,true);document.removeEventListener('pointerup',fin,true);document.removeEventListener('pointercancel',fin,true);
+    const ord=[...list.children].map(c=>c.dataset.pid),E=C();E.plantas.sort((a,b)=>ord.indexOf(a.id)-ord.indexOf(b.id));save();render()};
+  document.addEventListener('pointermove',mv,true);document.addEventListener('pointerup',fin,true);document.addEventListener('pointercancel',fin,true)}
+function invPlantas(){const E=C();E.plantas.reverse();save();render()}
+
+// ===== Fotos por habitación (ráfaga) =====
+const tokF=s=>String(s||'').normalize('NFC').replace(/[\\/:*?"<>|.]+/g,'').trim().replace(/\s+/g,'-');
+function fotoPref(e,p,r){const pi=e.plantas.indexOf(p),pl=tokF(p.nombre)||('Planta'+(pi+1)),nm=tokF(r.nombre),ri=p.rooms.indexOf(r);let hb=nm||('Habitacion'+(ri+1));
+  if(nm){const same=p.rooms.filter(x=>tokF(x.nombre)===nm);if(same.length>1)hb+='_'+(same.indexOf(r)+1)}return pl+'_'+hb}
+async function fotosDir(e,create){const sub=S.fmt.subcarpeta&&(e.nombre||'').trim();let d=DIR;
+  if(sub)d=await DIR.getDirectoryHandle(e.nombre.trim().replace(/[\\/:*?"<>|]+/g,'_'),{create});
+  return d.getDirectoryHandle('Fotos',{create})}
+async function fotoEscribir(e,blob,name){const d=await fotosDir(e,true),fh=await d.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close()}
+const pendF=()=>{try{return JSON.parse(localStorage.getItem('planos_pf')||'[]')}catch(_){return[]}};
+const setPendF=l=>localStorage.setItem('planos_pf',JSON.stringify(l));
+async function fotoGuardar(e,blob,name,okDir){
+  if(DIR&&okDir){try{await fotoEscribir(e,blob,name);return true}catch(_){}}
+  const k='pf:'+e.id+'|'+name;await kvSet(k,blob);const l=pendF();if(!l.includes(k)){l.push(k);setPendF(l)}return false}
+async function volcarPendF(){const l=pendF();if(!l.length)return 0;if(!await permisoDir())return -1;let n=0;const rest=[];
+  for(const k of l){try{const b=await kvGet(k),i=k.indexOf('|'),id=k.slice(3,i),name=k.slice(i+1),e=S.exps.find(x=>x.id===id);if(b&&e){await fotoEscribir(e,b,name);n++}await kvDel(k)}catch(_){rest.push(k)}}
+  setPendF(rest);return n}
+async function btnPendF(){const n=await volcarPendF();if(n<0)alert('No se pudo obtener permiso para escribir en la carpeta. Elige la carpeta de guardado en Ajustes.');else toast('✔ '+n+' foto'+(n!==1?'s':'')+' guardada'+(n!==1?'s':'')+' en la carpeta');render()}
+const avisoPendF=()=>{const n=pendF().length;return n?`<div class="card" style="border-left:5px solid #7a1410"><b>${n} foto${n>1?'s':''} pendiente${n>1?'s':''} de guardar en la carpeta</b><p class="mut">Están en este dispositivo hasta que concedas permiso o elijas carpeta (Ajustes).</p><button onclick="btnPendF()">Guardar ahora</button></div>`:''};
+async function fotoBlob(e,f){try{const b=await kvGet('pf:'+e.id+'|'+f.f);if(b)return b}catch(_){}
+  if(!DIR)return null;try{if(!await xPerm())return null;const d=await fotosDir(e,false),fh=await d.getFileHandle(f.f);return await fh.getFile()}catch(_){return null}}
+async function rafaga(rid){
+  const e=C(),p=PL(),r=p.rooms.find(x=>x.id===rid);if(!r)return;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){alert('Este navegador no permite usar la cámara dentro de la app.');return}
+  const okDir=DIR?await permisoDir():false;
+  if(!okDir)toast('Sin carpeta con permiso: las fotos quedarán pendientes en este dispositivo hasta que guardes en la carpeta');
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  catch(er){alert('No se pudo abrir la cámara: '+(er.message||er));return}
+  const used=new Set();e.plantas.forEach(pp=>pp.rooms.forEach(rr=>(rr.fotos||[]).forEach(f=>used.add(f.f))));
+  const ov=document.createElement('div');ov.className='ann';ov.id='raf';
+  ov.innerHTML=`<div style="color:#fff;padding:8px 12px;font-size:15px"><b>${esc((p.nombre||'Planta')+' · '+(r.nombre||'Habitación'))}</b><br><span class="mut" style="color:#ccc">Toca = 1 foto · mantén pulsado = ráfaga</span></div><div style="position:relative;flex:1;min-height:0"><video id="rafv" autoplay playsinline muted style="width:100%;height:100%;object-fit:contain;background:#000"></video><div id="rafl" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s"></div></div><div class="tb" style="justify-content:space-between;padding:10px 14px"><span id="rafn" style="color:#fff;font-size:16px;min-width:110px">0 fotos</span><button id="rafb" style="width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid ${VERDE};padding:0;touch-action:none"></button><button class="sec" id="rafx" style="min-width:110px">Terminar</button></div>`;
+  document.body.appendChild(ov);const vid=ov.querySelector('#rafv');vid.srcObject=stream;
+  let n=0,q=Promise.resolve(),tm=null;const pref=fotoPref(e,p,r);
+  const shoot=()=>{if(!vid.videoWidth)return;
+    let k=r.nf||0,name;do{k++;name=pref+'_'+String(k).padStart(3,'0')+'.jpg'}while(used.has(name));r.nf=k;used.add(name);
+    (r.fotos=r.fotos||[]).push({id:uid(),f:name,t:Date.now()});
+    const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.min(1,1600/Math.max(vw,vh)),c=document.createElement('canvas');c.width=Math.round(vw*s);c.height=Math.round(vh*s);c.getContext('2d').drawImage(vid,0,0,c.width,c.height);
+    q=q.then(async()=>{const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.8));await fotoGuardar(e,blob,name,okDir)}).catch(er=>console.error(er));
+    n++;ov.querySelector('#rafn').textContent=n+(n===1?' foto':' fotos');const fl=ov.querySelector('#rafl');fl.style.opacity='.6';setTimeout(()=>{fl.style.opacity='0'},90);
+    try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}save()};
+  const stop=()=>{if(tm){clearInterval(tm);tm=null}};const b=ov.querySelector('#rafb');
+  b.onpointerdown=ev=>{ev.preventDefault();shoot();stop();tm=setInterval(shoot,800)};b.onpointerup=b.onpointercancel=b.onpointerleave=stop;
+  ov.querySelector('#rafx').onclick=async()=>{stop();stream.getTracks().forEach(t=>t.stop());await q;ov.remove();save();render();if(n)toast('✔ '+n+' foto'+(n>1?'s':'')+' en «'+(r.nombre||'Habitación')+'»')}}
+async function galeria(rid){
+  const e=C(),p=PL(),r=p.rooms.find(x=>x.id===rid);if(!r)return;if(DIR)await permisoDir();
+  const ov=document.createElement('div');ov.id='gal';ov.className='ann';ov.style.cssText='background:#f2f4f7;display:block;overflow:auto;padding:12px 12px 90px';document.body.appendChild(ov);
+  const urls=[];
+  const draw=async()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls.length=0;const fs=r.fotos||[];
+    let h=`<h3>${esc(r.nombre||'Habitación')} · ${fs.length} foto${fs.length!==1?'s':''}</h3><label class="chk" style="border:0"><input type="checkbox" id="galpdf" ${r.fpdf!==false?'checked':''}>Incluir la hoja de fotos de esta habitación en el PDF</label><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">`;
+    for(const f of fs){const b=await fotoBlob(e,f);let src='';if(b){src=URL.createObjectURL(b);urls.push(src)}
+      h+=`<div class="card" style="padding:6px;margin:0">${src?`<img src="${src}" style="width:100%;display:block">`:'<div class="mut" style="padding:30px 4px;text-align:center">No disponible en este dispositivo</div>'}<div class="mut" style="font-size:12px;word-break:break-all">${esc(f.f)}</div><button class="red" style="padding:6px 10px;margin:4px 0 0" data-del="${f.id}">✕ Borrar</button></div>`}
+    h+=`</div><div style="position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px;box-shadow:0 -2px 6px #0003"><button class="sec" id="galx" style="width:100%">Cerrar</button></div>`;ov.innerHTML=h;
+    ov.querySelector('#galpdf').onchange=ev=>{r.fpdf=ev.target.checked;save()};
+    ov.querySelector('#galx').onclick=()=>{urls.forEach(u=>URL.revokeObjectURL(u));ov.remove();render()};
+    ov.querySelectorAll('[data-del]').forEach(bt=>bt.onclick=async()=>{const f=(r.fotos||[]).find(x=>x.id===bt.dataset.del);if(!f||!confirm('¿Borrar la foto '+f.f+'? También se borra de la carpeta.'))return;
+      r.fotos=r.fotos.filter(x=>x!==f);const k='pf:'+e.id+'|'+f.f;try{await kvDel(k)}catch(_){}setPendF(pendF().filter(x=>x!==k));
+      try{if(DIR&&await xPerm()){const d=await fotosDir(e,false);await d.removeEntry(f.f)}}catch(_){}save();draw()})};
+  draw()}
+async function fotoThumb(e,f,imgs,n){const b=await fotoBlob(e,f);if(!b)return null;
+  try{const bm=await createImageBitmap(b),s=Math.min(1,640/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*s)),h=Math.max(1,Math.round(bm.height*s)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);if(bm.close)bm.close();
+    const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',.72)),ab=new Uint8Array(await jb.arrayBuffer());let bin='';for(let i=0;i<ab.length;i+=8192)bin+=String.fromCharCode.apply(null,ab.subarray(i,i+8192));
+    const im={name:'Ph'+n,bin,w,h,side:'P'};imgs.push(im);return im}catch(_){return null}}
+function fotosPage(e,p,r,idx,tot,imgs,grp,k,np,nTot){
+  const W=595,H=842;let o='';
+  const T=(txt,x,y,size,bold,center)=>{const w=center?txt.length*size*0.5/2:0;o+=`BT /${bold?'F2':'F1'} ${size} Tf ${(x-w).toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
+  const st=S.studio||{},lh=28;let xl=40,xr=555;
+  imgs.forEach(im=>{const w=lh*im.w/im.h;if(im.side==='L'){o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xl} 802 cm /${im.name} Do Q\n`;xl+=w+10}});
+  imgs.filter(im=>im.side==='R').reverse().forEach(im=>{const w=lh*im.w/im.h;xr-=w;o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xr.toFixed(1)} 802 cm /${im.name} Do Q\n`;xr-=10});
+  T('PLANOS · '+(e.nombre||dirCorta(e)||'Expediente'),40,786,14,true);
+  T((p.nombre||'Planta')+' · '+(r.nombre||'Habitación')+' · Fotografías'+(np>1?' ('+(k+1)+'/'+np+')':''),40,770,12,true);
+  T('Fecha: '+(p.fecha?fmtF(p.fecha):new Date().toLocaleDateString('es-ES'))+'    '+nTot+' fotografía'+(nTot!==1?'s':'')+' de apoyo al levantamiento',40,756,10,false);
+  o+='0.79 0.28 0.5 RG 1 w 40 746 m 555 746 l S\n';
+  const cw=165,gap=10,ch=125,rowH=150,top=726;
+  grp.forEach((it,i)=>{const col=i%3,row=Math.floor(i/3),x=40+col*(cw+gap),yt=top-row*rowH;
+    o+='0.85 G 0.5 w '+x+' '+(yt-ch)+' '+cw+' '+ch+' re S\n';
+    if(it.im){const s=Math.min(cw/it.im.w,ch/it.im.h),iw=it.im.w*s,ih=it.im.h*s;o+=`q ${iw.toFixed(1)} 0 0 ${ih.toFixed(1)} ${(x+(cw-iw)/2).toFixed(1)} ${(yt-ch+(ch-ih)/2).toFixed(1)} cm /${it.im.name} Do Q\n`}
+    else{o+='0.4 g\n';T('Foto no disponible',x+cw/2,yt-ch/2,8,false,true)}
+    o+='0.2 0.05 0.12 rg\n';T(it.f.f.replace(/\.jpe?g$/i,''),x+cw/2,yt-ch-10,6.5,false,true)});
+  o+='0 g\n';
+  if(st.firmante)T(st.firmante,40,63,8,false);
+  const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
+  if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
+  return o}
+
 function nuevaPlanta(){const e=C(),p={id:uid(),nombre:'',fecha:hoy(),obs:'',rooms:[]};e.plantas.push(p);save();go('planta',e.id,p.id)}
 function delPlanta(id){const e=C(),p=e.plantas.find(x=>x.id===id);if(p&&confirm('¿Borrar la planta «'+(p.nombre||'sin nombre')+'» y sus habitaciones?')){e.plantas=e.plantas.filter(x=>x.id!==id);save();render()}}
 function vPlanta(){const e=C(),p=PL();
-  return `<div class="card"><b>${esc(e.nombre)||'(sin nº de expediente)'}</b>
+  return `${avisoPendF()}<div class="card"><b>${esc(e.nombre)||'(sin nº de expediente)'}</b>
   ${fl('nombre','Nombre (Planta baja, Planta 1, Cubierta…)',{t:'k'})}
   <div><label>Fecha</label><input type="date" data-t="k" data-k="fecha" value="${esc(p.fecha)}"></div></div>
   <div class="card"><h3>Habitaciones</h3><button class="big" onclick="croquizar()">✏ + Habitación (croquizar)</button>${p.rooms.length?`<button class="big" style="margin-top:6px" onclick="nuevaContigua()">＋ Habitación contigua</button><button class="sec big" style="margin-top:6px" onclick="verPlanta()">🗺 Ver planta completa</button>`:''}
   ${p.rooms.map((r,i)=>{const c=compute(r);const t=c.hasScale?(c.known?(c.area/1e4).toFixed(2).replace('.',',')+' m² · cierre '+c.err.toFixed(1).replace('.',',')+' cm':'medidas incompletas'):'sin medir';
     return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}${cntAll(r,opLabelMap(p.rooms))?' · '+cntAll(r,opLabelMap(p.rooms)):''}</div>
-    <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="abrirEnlace('${r.id}')">🔗</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button><button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
-  <div class="card"><h3>Planta conjunta</h3>${huecosPlanta(p)?`<div class="mut">Huecos de la planta (los compartidos cuentan una vez): ${huecosPlanta(p)}</div>`:''}<button class="big" style="margin-top:6px" onclick="fundirUI(PL())">🧩 Fundir planta</button>${(p.conjs||[]).map(cj=>`<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(cj.nombre)}</b><div class="mut">${fmtF(cj.fecha)} · ${cj.rooms.length} hab. · ${cj.pdf===false?'no va':'va'} en el PDF</div><button onclick="verConj('${cj.id}')">Abrir</button><button class="sec" onclick="rehacerConj('${cj.id}')">Rehacer</button><button class="sec" onclick="dxfConj('${cj.id}')">📐 DXF</button><button class="sec" onclick="pdfConj('${cj.id}')">PDF ${cj.pdf===false?'✗':'✓'}</button><button class="sec" onclick="renConj('${cj.id}')">✎</button><button class="red" onclick="delConj('${cj.id}')">✕</button></div>`).join('')}</div>
+    <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="rafaga('${r.id}')" title="Fotos">📷</button>${(r.fotos||[]).length?`<button class="sec" onclick="galeria('${r.id}')">🖼 ${r.fotos.length}</button>`:''}<button class="sec" onclick="abrirEnlace('${r.id}')">🔗</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button><button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
+  <div class="card"><h3>Planta conjunta</h3>${huecosPlanta(p)?`<div class="mut">Huecos de la planta (los compartidos cuentan una vez): ${huecosPlanta(p)}</div>`:''}<button class="big" style="margin-top:6px" onclick="fundirUI(PL())">🧩 Fundir planta</button>${(p.conjs||[]).map(cj=>`<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(cj.nombre)}</b><div class="mut">${fmtF(cj.fecha)} · ${cj.rooms.length} hab. · ${cj.pdf===false?'no va':'va'} en el PDF</div><button onclick="verConj('${cj.id}')">Abrir</button><button class="sec" onclick="rehacerConj('${cj.id}')">Rehacer</button><button class="sec" onclick="dxfConj('${cj.id}')">📐 DXF</button><button class="sec" onclick="pdfConj('${cj.id}')">PDF ${cj.pdf===false?'✗':'✓'}</button><button class="sec" onclick="cotasConj('${cj.id}')">📏 ${cj.cotas==='hab'?'Cotas: hab.':(cj.cotas==='ambas'?'Cotas: ambas':'Cotas: generales')}</button><button class="sec" onclick="renConj('${cj.id}')">✎</button><button class="red" onclick="delConj('${cj.id}')">✕</button></div>`).join('')}</div>
   <div class="card"><h3>Observaciones</h3><textarea id="obsl" data-t="k" data-k="obs">${esc(p.obs)}</textarea><button class="sec" onclick="dictar('obsl')">🎤 Dictar</button></div>
   <div class="card"><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF de esta planta</button></div>
   <div class="bar"><button class="big" onclick="go('plantas','${e.id}')">✔ Hecho</button></div>`}
@@ -1117,27 +1214,125 @@ function renConj(id){const c=(PL().conjs||[]).find(x=>x.id===id);if(!c)return;co
 function pdfConj(id){const c=(PL().conjs||[]).find(x=>x.id===id);if(c){c.pdf=c.pdf===false;save();render()}}
 function rehacerConj(id){const p=PL(),c=(p.conjs||[]).find(x=>x.id===id);if(c&&confirm('Rehacer sustituye el contenido de «'+c.nombre+'» con las fichas actuales y pierde los retoques manuales. Si prefieres conservarla, cancela y usa «Fundir planta» para generar otra. ¿Rehacer?'))fundirUI(p,c)}
 
+// ===== Booleanas de polígonos: A \ C (con C vacío = unión) =====
+function pgArea2(P){let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p.x*q.y-q.x*p.y}return a}
+function pgBool(A,C,eps){
+  eps=eps||.25;const polys=[];
+  const add=(P,tag)=>{const Q=P.map(q=>({x:q.x,y:q.y}));if(Q.length<3)return;const a=pgArea2(Q);if(Math.abs(a)<1e-6)return;if(a<0)Q.reverse();polys.push({Q,tag})};
+  (A||[]).forEach(P=>add(P,0));(C||[]).forEach(P=>add(P,1));
+  const V=[],grid=new Map(),cs=eps*4;
+  const reg=(x,y)=>{const ci=Math.floor(x/cs),cj=Math.floor(y/cs);
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=grid.get((ci+a)+','+(cj+b));if(l)for(const id of l)if(Math.hypot(V[id].x-x,V[id].y-y)<=eps)return id}
+    const id=V.length;V.push({x,y});const kk=ci+','+cj;if(!grid.has(kk))grid.set(kk,[]);grid.get(kk).push(id);return id};
+  const E=[];
+  polys.forEach((pl,pi)=>{const ids=[];pl.Q.forEach(q=>{const id=reg(q.x,q.y);if(!ids.length||ids[ids.length-1]!==id)ids.push(id)});
+    while(ids.length>1&&ids[0]===ids[ids.length-1])ids.pop();
+    if(ids.length<3){pl.ids=[];return}
+    pl.ids=ids;pl.R=ids.map(id=>V[id]);
+    for(let i=0;i<ids.length;i++)E.push({a:ids[i],b:ids[(i+1)%ids.length],pi,sp:[]})});
+  const nE=E.length;
+  for(let i=0;i<nE;i++){const e=E[i],a=V[e.a],b=V[e.b];
+    for(let j=i+1;j<nE;j++){const f=E[j];if(f.pi===e.pi)continue;const c=V[f.a],d=V[f.b];
+      if(Math.max(a.x,b.x)<Math.min(c.x,d.x)-eps||Math.max(c.x,d.x)<Math.min(a.x,b.x)-eps||Math.max(a.y,b.y)<Math.min(c.y,d.y)-eps||Math.max(c.y,d.y)<Math.min(a.y,b.y)-eps)continue;
+      const rx=b.x-a.x,ry=b.y-a.y,sx=d.x-c.x,sy=d.y-c.y,den=rx*sy-ry*sx;
+      if(Math.abs(den)<1e-4*Math.hypot(rx,ry)*Math.hypot(sx,sy))continue;
+      const t=((c.x-a.x)*sy-(c.y-a.y)*sx)/den,u=((c.x-a.x)*ry-(c.y-a.y)*rx)/den;
+      if(t<=0||t>=1||u<=0||u>=1)continue;
+      const id=reg(a.x+t*rx,a.y+t*ry);
+      if(id!==e.a&&id!==e.b)e.sp.push(id);if(id!==f.a&&id!==f.b)f.sp.push(id)}}
+  for(const e of E){const a=V[e.a],b=V[e.b],dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy;if(l2<1e-12)continue;
+    for(let v=0;v<V.length;v++){if(v===e.a||v===e.b)continue;const p=V[v];
+      if(p.x<Math.min(a.x,b.x)-eps||p.x>Math.max(a.x,b.x)+eps||p.y<Math.min(a.y,b.y)-eps||p.y>Math.max(a.y,b.y)+eps)continue;
+      const t=((p.x-a.x)*dx+(p.y-a.y)*dy)/l2;if(t<=0||t>=1)continue;
+      if(Math.hypot(a.x+t*dx-p.x,a.y+t*dy-p.y)<=eps&&!e.sp.includes(v))e.sp.push(v)}}
+  const SE=[];
+  E.forEach(e=>{const a=V[e.a],b=V[e.b],dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy||1;
+    const mid=e.sp.map(id=>({id,t:((V[id].x-a.x)*dx+(V[id].y-a.y)*dy)/l2})).sort((p,q)=>p.t-q.t).map(o=>o.id),pts=[e.a].concat(mid,[e.b]);
+    for(let i=0;i+1<pts.length;i++)if(pts[i]!==pts[i+1])SE.push({u:pts[i],w:pts[i+1],pi:e.pi})});
+  const G=new Map();
+  SE.forEach(s=>{const lo=Math.min(s.u,s.w),hi=Math.max(s.u,s.w),k=lo+'_'+hi;let g=G.get(k);if(!g){g={u:lo,w:hi,own:new Set(),dA:new Set(),dC:new Set()};G.set(k,g)}
+    g.own.add(s.pi);(polys[s.pi].tag?g.dC:g.dA).add(s.u<s.w?1:-1)});
+  const pip=(pt,R)=>{let c=false;for(let i=0,j=R.length-1;i<R.length;j=i++){if((R[i].y>pt.y)!==(R[j].y>pt.y)&&pt.x<(R[j].x-R[i].x)*(pt.y-R[i].y)/(R[j].y-R[i].y)+R[i].x)c=!c}return c};
+  const out=[];
+  G.forEach(g=>{const a=V[g.u],b=V[g.w],m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};let inA=false,inC=false;
+    for(let pi=0;pi<polys.length;pi++){const pl=polys[pi];if(g.own.has(pi)||!pl.R)continue;if(pip(m,pl.R)){if(pl.tag)inC=true;else inA=true}}
+    const lA=g.dA.has(1)||inA,rA=g.dA.has(-1)||inA,lC=g.dC.has(1)||inC,rC=g.dC.has(-1)||inC,l=lA&&!lC,r=rA&&!rC;
+    if(l===r)return;out.push(l?[g.u,g.w]:[g.w,g.u])});
+  const adj=new Map();out.forEach((e,i)=>{if(!adj.has(e[0]))adj.set(e[0],[]);adj.get(e[0]).push(i)});
+  const used=out.map(()=>false),rings=[];
+  for(let s0=0;s0<out.length;s0++){if(used[s0])continue;const ring=[];let ei=s0,ok=true;
+    while(true){used[ei]=true;const u=out[ei][0],w=out[ei][1];ring.push(u);if(w===out[s0][0])break;
+      const c=(adj.get(w)||[]).filter(i=>!used[i]);if(!c.length){ok=false;break}
+      if(c.length===1)ei=c[0];else{const din={x:V[w].x-V[u].x,y:V[w].y-V[u].y};let best=c[0],ba=-9;
+        c.forEach(i=>{const tt=out[i][1],dd={x:V[tt].x-V[w].x,y:V[tt].y-V[w].y},an=Math.atan2(din.x*dd.y-din.y*dd.x,din.x*dd.x+din.y*dd.y);if(an>ba){ba=an;best=i}});ei=best}}
+    if(ok&&ring.length>=3)rings.push(ring.map(id=>({x:V[id].x,y:V[id].y})))}
+  const res=[];
+  rings.forEach(R=>{const r=R.slice();let ch=true;
+    while(ch&&r.length>3){ch=false;for(let i=0;i<r.length;i++){const p=r[(i-1+r.length)%r.length],q=r[i],n=r[(i+1)%r.length];
+      if(dist(p,q)<1e-6||ptSegDist(q,p,n)<=eps*.5){r.splice(i,1);ch=true;break}}}
+    if(r.length>=3&&Math.abs(pgArea2(r))/2>=20)res.push(r)});
+  return res}
+function pgTouch(P,Q,eps){
+  if(P.some(q=>inPoly(q,Q)||ptDistPoly(q,Q)<=eps))return true;
+  if(Q.some(q=>inPoly(q,P)||ptDistPoly(q,P)<=eps))return true;
+  for(let i=0;i<P.length;i++)for(let j=0;j<Q.length;j++)if(properCross(P[i],P[(i+1)%P.length],Q[j],Q[(j+1)%Q.length]))return true;
+  return false}
+
+function cotasGenPdf(gs,X,Y,bb){
+  const NO=(P,i)=>{const n=P.length,A=P[i],B=P[(i+1)%n],L=dist(A,B)||1,sg=polySg(P);return {A,B,no:{x:sg*(B.y-A.y)/L,y:-sg*(B.x-A.x)/L}}};
+  const bands=gs.map(x=>x.P.map((_,i)=>{const o=NO(x.P,i),t=x.g.tt[i];return [o.A,o.B,{x:o.B.x+o.no.x*t,y:o.B.y+o.no.y*t},{x:o.A.x+o.no.x*t,y:o.A.y+o.no.y*t}]})),polys=[];
+  gs.forEach((x,ix)=>{polys.push(x.P);
+    x.P.forEach((_,i)=>{const o=NO(x.P,i),t=x.g.tt[i],m={x:(o.A.x+o.B.x)/2+o.no.x*(t+2),y:(o.A.y+o.B.y)/2+o.no.y*(t+2)};
+      if(gs.some((y,iy)=>iy!==ix&&(inPoly(m,y.P)||bands[iy].some(b=>inPoly(m,b)))))polys.push(bands[ix][i])})});
+  const rings=pgBool(polys,[],.25).filter(r=>pgArea2(r)>0);if(!rings.length)return '';
+  const F={t:[],b:[],l:[],r:[]};let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  rings.forEach(R=>{R.forEach(q=>{x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)});
+    for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(L<30)continue;
+      if(Math.abs(dy)<=L*.02)(dx>0?F.t:F.b).push({a:Math.min(a.x,b.x),b:Math.max(a.x,b.x),c:(a.y+b.y)/2});
+      else if(Math.abs(dx)<=L*.02)(dy>0?F.r:F.l).push({a:Math.min(a.y,b.y),b:Math.max(a.y,b.y),c:(a.x+b.x)/2})}});
+  const pL=X({x:bb.minx}),pR=X({x:bb.maxx}),pT=Y({y:bb.miny}),pB=Y({y:bb.maxy}),f1=v=>v.toFixed(1),SZ=6.5,tw=t=>t.length*SZ*.5;
+  const txtH=(t,cx,y)=>`BT /F1 ${SZ} Tf ${f1(cx-tw(t)/2)} ${f1(y)} Td (${latin(t)}) Tj ET\n`;
+  const txtV=(t,x,cy)=>`BT /F1 ${SZ} Tf 0 1 -1 0 ${f1(x)} ${f1(cy-tw(t)/2)} Tm (${latin(t)}) Tj ET\n`;
+  const dimH=(a,b,ext,lineY,up)=>{const xa=X({x:a}),xb=X({x:b}),t=mG(b-a);let s='';
+    if(ext!=null)s+=`0.55 G 0.3 w ${f1(xa)} ${f1(ext)} m ${f1(xa)} ${f1(lineY+up*2)} l S ${f1(xb)} ${f1(ext)} m ${f1(xb)} ${f1(lineY+up*2)} l S\n`;
+    s+=`0.2 0.05 0.12 RG 0.5 w ${f1(xa)} ${f1(lineY)} m ${f1(xb)} ${f1(lineY)} l S ${f1(xa)} ${f1(lineY-3)} m ${f1(xa)} ${f1(lineY+3)} l S ${f1(xb)} ${f1(lineY-3)} m ${f1(xb)} ${f1(lineY+3)} l S\n`;
+    if(xb-xa>=tw(t)+3)s+=txtH(t,(xa+xb)/2,up>0?lineY+2:lineY-SZ-1);return s};
+  const dimV=(a,b,ext,lineX,sg)=>{const ya=Y({y:a}),yb=Y({y:b}),t=mG(b-a);let s='';
+    if(ext!=null)s+=`0.55 G 0.3 w ${f1(ext)} ${f1(ya)} m ${f1(lineX+sg*2)} ${f1(ya)} l S ${f1(ext)} ${f1(yb)} m ${f1(lineX+sg*2)} ${f1(yb)} l S\n`;
+    s+=`0.2 0.05 0.12 RG 0.5 w ${f1(lineX)} ${f1(ya)} m ${f1(lineX)} ${f1(yb)} l S ${f1(lineX-3)} ${f1(ya)} m ${f1(lineX+3)} ${f1(ya)} l S ${f1(lineX-3)} ${f1(yb)} m ${f1(lineX+3)} ${f1(yb)} l S\n`;
+    if(Math.abs(ya-yb)>=tw(t)+3)s+=txtV(t,sg>0?lineX+1.5+SZ*.75:lineX-1.5,(ya+yb)/2);return s};
+  let o='0.2 0.05 0.12 rg\n';const same=(arr,len)=>arr.length===1&&Math.abs(arr[0].b-arr[0].a-len)<2;
+  const sd=(arr)=>arr.sort((p,q)=>p.a-q.a);
+  sd(F.t).forEach(g=>{o+=dimH(g.a,g.b,Y({y:g.c})+1.5,pT+12,1)});
+  sd(F.b).forEach(g=>{o+=dimH(g.a,g.b,Y({y:g.c})-1.5,pB-12,-1)});
+  sd(F.l).forEach(g=>{o+=dimV(g.a,g.b,X({x:g.c})-1.5,pL-12,-1)});
+  sd(F.r).forEach(g=>{o+=dimV(g.a,g.b,X({x:g.c})+1.5,pR+12,1)});
+  if(F.t.length&&!same(F.t,x1-x0))o+=dimH(x0,x1,pT+14,pT+24,1);
+  if(F.b.length&&!same(F.b,x1-x0))o+=dimH(x0,x1,pB-14,pB-24,-1);
+  if(F.l.length&&!same(F.l,y1-y0))o+=dimV(y0,y1,pL-14,pL-24,-1);
+  if(F.r.length&&!same(F.r,y1-y0))o+=dimV(y0,y1,pR+14,pR+24,1);
+  return o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'}
+function cotasConj(id){const c=(PL().conjs||[]).find(x=>x.id===id);if(!c)return;c.cotas=c.cotas==='hab'?'ambas':(c.cotas==='ambas'?'gen':'hab');save();render();toast('Cotas del PDF: '+({gen:'generales',hab:'por habitación',ambas:'generales y por habitación'})[c.cotas])}
+
 async function dxfConj(id){
   const p=PL(),e=C(),cj=(p.conjs||[]).find(x=>x.id===id);if(!cj||!cj.rooms.length){alert('Esta planta conjunta está vacía.');return}
   try{
   const U=.01,asc=v=>String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/²/g,'2').replace(/Ø/g,'D').replace(/[^\x20-\x7e]/g,'');
-  const LAY=[['MUROS',7],['TABIQUES',8],['INTERIOR',3],['HUECOS',4],['PUERTAS',2],['VENTANAS',5],['ARMARIOS',6],['SANITARIOS',4],['PILARES',1],['ESCALERAS',6],['HUECOS_FORJADO',5],['COTAS',3],['TEXTOS',7]];
+  const LAY=[['MUROS_TABIQUES',7],['INTERIOR',3],['HUECOS',4],['PUERTAS',2],['VENTANAS',5],['ARMARIOS',6],['SANITARIOS',4],['PILARES',1],['ANTEPECHOS',8],['BARANDILLAS',8],['ESCALERAS',6],['HUECOS_FORJADO',5],['COTAS',3],['TEXTOS',7]];
   const out=[],w=(c,v)=>out.push(c+'\n'+v),f=n=>(Math.round(n*U*1e4)/1e4).toFixed(4);
   const poly=(lay,pts,cl)=>{if(!pts||pts.length<2)return;w(0,'POLYLINE');w(8,lay);w(66,1);w(70,cl?1:0);pts.forEach(q=>{w(0,'VERTEX');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0)});w(0,'SEQEND');w(8,lay)};
   const line=(lay,a,b)=>{w(0,'LINE');w(8,lay);w(10,f(a.x));w(20,f(-a.y));w(30,0);w(11,f(b.x));w(21,f(-b.y));w(31,0)};
   const text=(lay,q,h,tx,rot)=>{w(0,'TEXT');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);w(40,(h*U).toFixed(4));w(1,asc(tx));w(50,(rot||0).toFixed(2));w(72,1);w(11,f(q.x));w(21,f(-q.y));w(31,0);w(73,2)};
   const circle=(lay,q,r)=>{w(0,'CIRCLE');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);w(40,(r*U).toFixed(4))};
   const LMAP=opLabelMap(cj.rooms);
+  const WP=[],GP=[],PIL=[];
   cj.rooms.forEach(rm=>{const g=conjG(rm),c=g.c,tt=g.tt,n=c.n,OE=offEnds(c.P,tt),sg=polySg(c.P);
     poly('INTERIOR',c.P,true);
     const ops=(rm.openings||[]).map(op=>({op,s:opSegs(c,tt,op,0)})).filter(o=>o.s);
     for(let i=0;i<n;i++){const A=c.P[i],B=c.P[(i+1)%n],L=c.lens[i];if(!(L>0))continue;const d={x:(B.x-A.x)/L,y:(B.y-A.y)/L},no={x:sg*d.y,y:-sg*d.x},t=tt[i];
-      const inn=a=>({x:A.x+d.x*a,y:A.y+d.y*a}),ex=a=>a<=.01?OE.S[i]:(a>=L-.01?OE.E[i]:{x:A.x+d.x*a+no.x*t,y:A.y+d.y*a+no.y*t});
-      const cuts=ops.filter(o=>o.op.edge===i&&o.op.tipo!=='armario').map(o=>[o.s.pos,o.s.pos+o.s.w]).sort((a,b)=>a[0]-b[0]);
-      const lay=rm.edges[i].tipo==='muro'?'MUROS':'TABIQUES';let cur=0;
-      const piece=(a,b)=>{if(b-a>.5)poly(lay,[inn(a),inn(b),ex(b),ex(a)],true)};
-      cuts.forEach(cu=>{if(cu[0]>cur)piece(cur,cu[0]);cur=Math.max(cur,cu[1])});piece(cur,L)}
+      WP.push([A,B,OE.E[i],OE.S[i]])}
     ops.forEach(({op,s})=>{
+      if(op.tipo!=='armario')GP.push(s.gap);
       if(op.tipo!=='armario'){s.jambs.forEach(j=>line('HUECOS',j[0],j[1]))}
       if(s.ar){if(op.sn)san(op,s.ar.rect).forEach(it=>poly('SANITARIOS',it.p,true));else{poly('ARMARIOS',s.ar.rect,true);s.ar.parts.forEach(pp=>poly('ARMARIOS',pp,true))}return}
       if(op.sub==='cext'&&op.dup)return;if(op.tipo==='ventana'||op.sub==='cext'){s.lines.forEach(l=>line(op.tipo==='ventana'?'VENTANAS':'PUERTAS',l[0],l[1]));return}
@@ -1146,8 +1341,8 @@ async function dxfConj(id){
       else if(s.leaves){s.leaves.forEach(l=>line('PUERTAS',l[0],l[1]));s.arcs.forEach(a=>poly('PUERTAS',a,false))}
       else if(s.leaf){line('PUERTAS',s.leaf[0],s.leaf[1]);if(s.arc)poly('PUERTAS',s.arc,false)}
       if(!op.cid){const q={x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+10),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+10)};text('TEXTOS',q,8,opLab(op,LMAP)+' '+(op.w/100).toFixed(2).replace('.',','),0)}});
-    (rm.pilares||[]).forEach(pp=>{const q=solvePil(c,pp);if(pp.rd)circle('PILARES',{x:q.cx,y:q.cy},pp.w/2);else poly('PILARES',q.corners,true)});
-    (rm.tramos||[]).forEach(t=>{const gt=trGeo(t);poly(t.tipo==='t'?'TABIQUES_SUELTOS':t.tipo==='a'?'ANTEPECHOS':'BARANDILLAS',gt.pts,true);const lb=trLab(t);if(lb)text('TEXTOS',gt.m,6,lb,0)});
+    (rm.pilares||[]).forEach(pp=>{const q=solvePil(c,pp);if(pp.rd)circle('PILARES',{x:q.cx,y:q.cy},pp.w/2);else PIL.push(q.corners)});
+    (rm.tramos||[]).forEach(t=>{const gt=trGeo(t);if(t.tipo==='t')WP.push(gt.pts);else poly(t.tipo==='a'?'ANTEPECHOS':'BARANDILLAS',gt.pts,true);const lb=trLab(t);if(lb)text('TEXTOS',gt.m,6,lb,0)});
     (rm.huecos||[]).forEach(h=>{const gh=hueGeo(c,h),ly=h.tipo==='e'?'ESCALERAS':'HUECOS_FORJADO';poly(ly,gh.pts,true);if(h.tipo!=='e')gh.pts.forEach(q=>line(ly,gh.cen,q));const ar=hueArrow(gh.arr);if(ar){line(ly,ar.l[0],ar.l[1]);poly(ly,ar.head,true)}text('TEXTOS',gh.cen,8,hueLab(h),0)});
     let cx=0,cy=0;c.P.forEach(z=>{cx+=z.x;cy+=z.y});cx/=n;cy/=n;
     for(let i=0;i<n;i++){const A=c.P[i],B=c.P[(i+1)%n],L=c.lens[i];if(L<40)continue;const d={x:(B.x-A.x)/L,y:(B.y-A.y)/L};let nx=-d.y,ny=d.x;
@@ -1155,6 +1350,10 @@ async function dxfConj(id){
       let ang=Math.atan2(-d.y,d.x)*180/Math.PI;if(ang>90)ang-=180;if(ang<=-90)ang+=180;
       text('COTAS',{x:mx+nx*10,y:my+ny*10},9,fmtM(L),ang)}
     text('TEXTOS',{x:cx,y:cy+8},14,rm.nombre||'Habitacion',0);text('TEXTOS',{x:cx,y:cy-10},10,(c.area/1e4).toFixed(2).replace('.',',')+' m2',0)});
+  let wallP=WP.slice(),rest=PIL.slice(),chg=true;
+  while(chg){chg=false;rest=rest.filter(pp=>{if(wallP.some(w=>pgTouch(pp,w,.5))){wallP.push(pp);chg=true;return false}return true})}
+  pgBool(wallP,GP,.25).forEach(r=>poly('MUROS_TABIQUES',r,true));
+  rest.forEach(pp=>poly('PILARES',pp,true));
   const head=['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC','0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n'+LAY.length+'\n'+LAY.map(l=>'0\nLAYER\n2\n'+l[0]+'\n70\n0\n62\n'+l[1]+'\n6\nCONTINUOUS').join('\n')+'\n0\nENDTAB\n0\nENDSEC','0\nSECTION\n2\nENTITIES'];
   const txt=head.join('\n')+'\n'+out.join('\n')+'\n0\nENDSEC\n0\nEOF\n';
   const blob=new Blob([txt],{type:'application/dxf'});
@@ -1403,12 +1602,12 @@ function conjPage(e,p,cj,idx,tot,imgs){
   const gs=cj.rooms.map(rm=>{const g=conjG(rm);return {rm,g,P:g.c.P,O:offsetPoly(g.c.P,g.tt),S:offEnds(g.c.P,g.tt).S,E:offEnds(g.c.P,g.tt).E}});
   const d=new Date(),l3='Fecha: '+(p.fecha?fmtF(p.fecha):d.toLocaleDateString('es-ES')),m2s=x=>(x/1e4).toFixed(2).replace('.',',');
   let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;gs.forEach(x=>x.P.concat(x.O).forEach(z=>{minx=Math.min(minx,z.x);miny=Math.min(miny,z.y);maxx=Math.max(maxx,z.x);maxy=Math.max(maxy,z.y)}));
-  const aw=515,ah=582,fits=n=>(maxx-minx)*cmpt/n<=aw&&(maxy-miny)*cmpt/n<=ah;let N=500;
+  const shG=cj.cotas!=='hab',shH=cj.cotas==='hab'||cj.cotas==='ambas',mg=shG?64:0,aw=515-mg,ah=582-mg,fits=n=>(maxx-minx)*cmpt/n<=aw&&(maxy-miny)*cmpt/n<=ah;let N=500;
   const fx=+S.fmt.escala;if(fx&&fits(fx))N=fx;else for(const n of [20,25,50,75,100,125,150,200,250,300,400,500,750,1000]){if(fits(n)){N=n;break}}
   T(l3+'    Escala 1:'+N+' (A4)',40,756,10,false);
   T('Superficie útil total: '+m2s(gs.reduce((a,x)=>a+x.g.c.area,0))+' m²   Habitaciones: '+gs.length,40,742,10,false);
   o+='0.79 0.28 0.5 RG 1 w 40 734 m 555 734 l S\n';
-  const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=120+(ah-(maxy-miny)*k)/2,X=z=>ox+(z.x-minx)*k,Y=z=>H-(oy+(z.y-miny)*k);
+  const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=120+mg/2+(ah-(maxy-miny)*k)/2,X=z=>ox+(z.x-minx)*k,Y=z=>H-(oy+(z.y-miny)*k);
   const pl=pts=>pts.map((z,i)=>`${X(z).toFixed(1)} ${Y(z).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
   gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){const j=(i+1)%n;o+=(x.rm.edges[i].tipo==='muro'?'0.25 g':'0.72 g')+'\n'+pl([x.P[i],x.P[j],x.E[i],x.S[i]])+'h f\n'}});
   gs.forEach(x=>{o+='1 g\n'+pl(x.P)+'h f\n0.2 0.05 0.12 RG 1.5 w\n'+pl(x.P)+'h S\n'});
@@ -1442,14 +1641,15 @@ function conjPage(e,p,cj,idx,tot,imgs){
     (x.g.r.tramos||[]).forEach(t=>{const z=trPdf(t,X,Y);o+=z.s;z.txt.forEach(a=>T(a[0],a[1],a[2],a[3],a[4],a[5]))});
     (x.g.r.huecos||[]).forEach(h=>{const g=hueGeo(c,h),z=huePdf(g,h,X,Y);o+=z.s;z.txt.forEach(a=>T(a[0],a[1],a[2],a[3],a[4],a[5]));o+='0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'});
     let cx=0,cy=0;x.P.forEach(z=>{cx+=X(z);cy+=Y(z)});cx/=c.n;cy/=c.n;
-    for(let i=0;i<c.n;i++){const a=x.P[i],b=x.P[(i+1)%c.n],L=c.lens[i];if(L*k<16)continue;const ax=X(a),ay=Y(a),bx=X(b),by=Y(b),fr=edgeLabelFrac(c,i,x.g.r.openings),mx0=ax+(bx-ax)*fr,my0=ay+(by-ay)*fr;let nx=-(by-ay),ny=bx-ax;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+    if(shH)for(let i=0;i<c.n;i++){const a=x.P[i],b=x.P[(i+1)%c.n],L=c.lens[i];if(L*k<16)continue;const ax=X(a),ay=Y(a),bx=X(b),by=Y(b),fr=edgeLabelFrac(c,i,x.g.r.openings),mx0=ax+(bx-ax)*fr,my0=ay+(by-ay)*fr;let nx=-(by-ay),ny=bx-ax;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
       if((mx0-cx)*nx+(my0-cy)*ny<0){nx=-nx;ny=-ny}
       const fs=[fr,.5,.3,.7,.2,.8,.12,.88].filter((v,q,ar)=>ar.indexOf(v)===q),cds=[];
       [-1,1].forEach(sg=>fs.forEach(f=>{const dd=sg<0?7:10+tt[i]*k;cds.push({x:ax+(bx-ax)*f+nx*sg*dd,y:ay+(by-ay)*f+ny*sg*dd})}));
       const tx=fmtM(L),pt=PLC(tx,6.5,cds);T(tx,pt.x,pt.y-2.5,6.5,false,true)}
     o+='0.2 0.05 0.12 rg\n';T(x.rm.nombre||'Habitación',cx,cy+3,8,true,true);T(m2s(c.area)+' m²',cx,cy-6,7,false,true)});
+  if(shG)o+=cotasGenPdf(gs,X,Y,{minx,miny,maxx,maxy});
   if(!cj.nOff)o+=notePdf(cj.notes,X,Y);
-  o+='0 g\n';const bl=100*k;o+=`0.2 0.05 0.12 RG 1 w 40 100 m ${(40+bl).toFixed(1)} 100 l S\n`;T('1 m',40,104,8,false);T('Espesores: muro (oscuro) · tabique (claro) · cotas interiores',200,104,8,false);
+  o+='0 g\n';const bl=100*k;o+=`0.2 0.05 0.12 RG 1 w 40 100 m ${(40+bl).toFixed(1)} 100 l S\n`;T('1 m',40,104,8,false);T('Espesores: muro (oscuro) · tabique (claro) · '+(shG?(shH?'cotas generales (cara interior) y por habitación':'cotas generales a cara interior, en m'):'cotas interiores')+'',200,104,8,false);
   const wrap=(s,n)=>{const out=[];let l='';String(s).split(' ').forEach(w=>{if((l+' '+w).length>n&&l){out.push(l);l=w}else l=l?l+' '+w:w});if(l)out.push(l);return out};
   const hu=[];cj.rooms.forEach(rm=>(rm.openings||[]).forEach(op=>{if(!op.dup)hu.push(op)}));
   const hp=[cntOps(hu,LMAP),cntPil([].concat(...cj.rooms.map(rm=>rm.pilares||[]))),cntHue([].concat(...cj.rooms.map(rm=>rm.huecos||[])))].filter(Boolean).join(' · ');
@@ -1524,7 +1724,15 @@ async function generarPDF(id,btn,onlyId){const t=btn.textContent;btn.textContent
   try{const e=await fullOf(id);if(!e){alert('No se encuentran los datos de este expediente.');return}
     const items=[];e.plantas.filter(p=>!onlyId||p.id===onlyId).forEach(p=>{(p.conjs||[]).filter(c=>c.pdf!==false&&c.rooms.length).forEach(c=>items.push([p,c,1]));p.rooms.forEach(r=>items.push([p,r,0]))});
     if(!items.length){alert('No hay habitaciones croquizadas todavía.');return}
-    const imgs=logoImgs(e);const tch=carpChunks(e.plantas.filter(p=>!onlyId||p.id===onlyId)),tot=items.length+tch.length;const pages=items.map(([p,r,cf],i)=>cf?conjPage(e,p,r,i+1,tot,imgs):roomPage(e,p,r,i+1,tot,imgs)).concat(tch.map((ch,k)=>tablaPage(e,null,ch,items.length+k+1,tot,imgs,k)));const blob=buildPDF(pages,imgs);
+    const imgs=logoImgs(e);
+    const nPh=items.reduce((a,it)=>a+(it[2]===0&&it[1].fotos&&it[1].fotos.length&&it[1].fpdf!==false?it[1].fotos.length:0),0);
+    let all=items;
+    if(nPh){if(DIR)await permisoDir();all=[];let c=0;
+      for(const it of items){all.push(it);const p=it[0],r=it[1];if(it[2]!==0||!r.fotos||!r.fotos.length||r.fpdf===false)continue;
+        const list=[];for(const f of r.fotos){btn.textContent='Fotos '+(++c)+'/'+nPh;list.push({f,im:await fotoThumb(e,f,imgs,imgs.length+1)})}
+        const np=Math.ceil(list.length/12);for(let k=0;k<np;k++)all.push([p,r,2,list.slice(k*12,k*12+12),k,np,list.length])}}
+    const tch=carpChunks(e.plantas.filter(p=>!onlyId||p.id===onlyId)),tot=all.length+tch.length;const pages=all.map((it,i)=>{const p=it[0],r=it[1],cf=it[2];return cf===1?conjPage(e,p,r,i+1,tot,imgs):(cf===2?fotosPage(e,p,r,i+1,tot,imgs,it[3],it[4],it[5],it[6]):roomPage(e,p,r,i+1,tot,imgs))}).concat(tch.map((ch,k)=>tablaPage(e,null,ch,all.length+k+1,tot,imgs,k)));
+    const blob=buildPDF(pages,imgs);
     const pl=onlyId?'_'+String((e.plantas.find(p=>p.id===onlyId)||{}).nombre||'planta').normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,''):'';
     const name='PLANOS_'+String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_')+pl+'.pdf';
     const ok=DIR?await permisoDir():false;
