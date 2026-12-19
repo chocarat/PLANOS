@@ -1,18 +1,35 @@
 # PLANOS
 
-App de la suite JPARQ+ para croquizar plantas en campo con el móvil o la tablet. Versión 2.0.
+App de la suite JPARQ+ para croquizar plantas en campo con el móvil o la tablet. Versión 2.3.
 
 **App:** https://chocarat.github.io/PLANOS/index.html
 
 ## Estructura
-Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitaciones) > Croquizador. Ajustes: estudio, técnico, carpeta de guardado, intercambio, copia de seguridad y valores por defecto (espesor de muros y tabiques, ancho y alto de puerta, tamaño de pilar, tolerancia).
+Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitaciones) > Croquizador. En cada habitación hay además un botón 📷 (fotos en ráfaga) y 🖼 (galería). Ajustes: estudio, técnico, carpeta de guardado, intercambio, copia de seguridad y valores por defecto (espesor de muros y tabiques, ancho y alto de puerta, tamaño de pilar, tolerancia).
+
+## Novedades de la 2.3 (19/12/2026)
+- Detalles con foto: en el croquizador, el modo «📍 Detalle» coloca un marcador numerado en un punto de la habitación y abre la cámara para una foto. Cada detalle admite una nota de texto, con dictado. Se puede repetir la foto, mover el marcador y eliminarlo.
+- Las fotos de detalle se guardan con el nombre `Det_Planta_Habitación_nº.jpg` en la subcarpeta `Fotos`.
+- En el PDF, los marcadores salen numerados en el croquis de la ficha de la habitación y, justo detrás de la ficha, una hoja «Detalles» con cada foto (6 por página), su número y su nota. No aparecen en la planta conjunta.
+
+## Novedades de la 2.2 (19/12/2026)
+- Fotos en ráfaga por habitación: el botón 📷 abre la cámara trasera; un toque hace una foto y mantener pulsado dispara en ráfaga. Prioriza la rapidez sobre la calidad (máximo 1.600 px, JPEG).
+- Nombre de archivo `Planta_Habitación_001.jpg`. Si hay habitaciones con el mismo nombre en una planta, se añade `_1`, `_2`… al nombre de la habitación. El contador no se repite aunque se borren fotos.
+- Las fotos no van en el JSON del expediente: se guardan en la subcarpeta `Fotos` de la carpeta de guardado, y se sincronizan con la carpeta como el resto de archivos. Sin permiso o sin carpeta quedan pendientes en el dispositivo, con un botón «Guardar ahora».
+- Galería por habitación (🖼): miniaturas, borrado de fotos y opción de incluir o no la hoja de fotos en el PDF.
+- Hoja de contactos en el PDF, detrás de cada ficha de habitación, con 12 fotos por página y su nombre debajo.
+
+## Novedades de la 2.1 (19/12/2026)
+- Planta conjunta en PDF con cotas generales a cara interior: cadena de cotas parciales en cada lado de la fachada y cota total. El botón «📏 Cotas» de la planta conjunta alterna entre cotas generales, por habitación y ambas.
+- DXF de la planta conjunta con muros y tabiques fundidos en una sola polilínea de contorno (capa `MUROS_TABIQUES`). Los muros continuos o solapados se unen; puertas, ventanas y huecos van a sus capas e interrumpen el muro; los pilares rectangulares que tocan un muro, un tabique u otro pilar se funden con ellos. Los antepechos y barandillas no se funden.
+- Reordenar las plantas de un expediente arrastrando el asa ☰, o invirtiendo el orden de golpe. El PDF y el resumen de carpinterías siguen ese orden.
 
 ## Novedades de la 2.0 (18/12/2026)
 - Barra de herramientas del croquizador agrupada y plegable: una franja fija (nombre, altura de techo, deshacer, salir, hecho y plegar) y tres grupos (Habitación, Huecos y Elementos) con una sola fila de herramientas visible. El botón ▾ pliega toda la barra y deja el lienzo casi a pantalla completa; la app recuerda si está plegada y qué grupo estaba abierto.
 - Puertas correderas exteriores (PE): las hojas deslizan una sobre otra, sin embutirse en el muro. Se indica el número de hojas (2 a 6), que dividen el dibujo en partes iguales, y si llevan persiana (PE1p). Sin antepecho. Salen en la tabla de carpinterías.
 - Hueco sin carpintería (H): paso libre en el muro con ancho y alto, que también sirve para enlazar habitaciones. Aparece en la tabla de carpinterías y en el recuento.
 - Puertas dobles asimétricas: en la ficha, «Hoja 1» y «Hoja 2» están enlazadas (si una mide 0,70 en una doble de 1,00 m, la otra pasa a 0,30). Cada hoja se dibuja con su ancho y su arco. La tabla lo indica, por ejemplo «Puerta doble (0,70+0,30)», y las dobles distintas reciben referencias diferentes (PD1.1, PD1.2).
-- Tabiques sueltos, antepechos y barandillas: tramos libres dentro de la habitación que se dibujan arrastrando el dedo, se ajustan a 0°, 45° y 90° o a las paredes y se pegan a ellas si las tocan. Se pueden mover, estirar desde sus extremos y editar (longitud, espesor, altura y texto). El tabique va con relleno; el antepecho y la barandilla, sin relleno. No descuentan superficie ni entran en las tablas. Salen en el PDF, en la planta conjunta y en el DXF (capas `TABIQUES_SUELTOS`, `ANTEPECHOS` y `BARANDILLAS`).
+- Tabiques sueltos, antepechos y barandillas: tramos libres dentro de la habitación que se dibujan arrastrando el dedo, se ajustan a 0°, 45° y 90° o a las paredes y se pegan a ellas si las tocan. Se pueden mover, estirar desde sus extremos y editar (longitud, espesor, altura y texto). El tabique va con relleno; el antepecho y la barandilla, sin relleno. No descuentan superficie ni entran en las tablas. Salen en el PDF, en la planta conjunta y en el DXF (desde la 2.1, los tabiques sueltos van a la capa `MUROS_TABIQUES`; antepechos y barandillas, a `ANTEPECHOS` y `BARANDILLAS`).
 - La guía de uso se actualizará en una próxima versión.
 
 ## Novedades de la 1.14 (18/12/2026)
@@ -50,8 +67,9 @@ Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitacio
 - Tabiques sueltos, antepechos y barandillas dentro de la habitación.
 - Superficie y perímetro por habitación y por planta.
 - Habitaciones contiguas enlazadas por puerta o por cota, y planta conjunta fundida a partir de las fichas, con ajuste manual de nodos.
-- PDF A4 a escala con cotas (por planta o por expediente) y resumen de carpinterías.
-- DXF de la planta conjunta.
+- Fotos en ráfaga por habitación y detalles numerados con foto y nota, con hojas propias en el PDF.
+- PDF A4 a escala con cotas (por planta o por expediente), planta conjunta con cotas generales o por habitación, hojas de detalles y de fotos, y resumen de carpinterías.
+- DXF de la planta conjunta, con muros y tabiques fundidos.
 - Intercambio entre dispositivos (`Intercambio/plan-*.json`), copia automática y exportar/importar JSON.
 - Datos guardados en el propio dispositivo; no se envía nada a ningún servidor.
 - Guía de uso (`guia.pdf`) desde el botón «?».
@@ -60,14 +78,14 @@ Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitacio
 `index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `guia.pdf`.
 
 ## Compatibilidad
-- Android (Chrome): selección de carpeta de guardado, intercambio y copia automática.
-- iPad / iPhone (Safari): la app funciona y genera PDF y DXF, pero Safari no permite elegir carpeta; los archivos van a Descargas. Los datos viven solo en el navegador, así que conviene exportar el expediente al terminar. Safari y la web app instalada en la pantalla de inicio guardan los datos por separado.
+- Android (Chrome): selección de carpeta de guardado, intercambio, copia automática y cámara de la ráfaga.
+- iPad / iPhone (Safari): la app funciona y genera PDF y DXF, pero Safari no permite elegir carpeta; los archivos van a Descargas. Los datos viven solo en el navegador, así que conviene exportar el expediente al terminar. Safari y la web app instalada en la pantalla de inicio guardan los datos por separado. Las fotos no se han probado en Safari; sin carpeta quedan pendientes en el navegador.
 
 ## Pendiente
-Integración con CROQUIS, validación de la alineación de muros con un levantamiento real, lectura directa de los Leica DISTO D1 y D2 por Bluetooth (solo Chrome en Android; el X3 y el X4 ya funcionan como teclado Bluetooth) e introducción de descuadres (triángulos y diagonales en las esquinas).
+Validación de la alineación de muros con un levantamiento real, lectura directa de los Leica DISTO D1 y D2 por Bluetooth (solo Chrome en Android; el X3 y el X4 ya funcionan como teclado Bluetooth) e introducción de descuadres (triángulos y diagonales en las esquinas).
 
 ## Aviso
-No borrar los datos del sitio `chocarat.github.io`: las apps comparten dominio. Se recomienda guardar copia JSON antes de usar la app en obra.
+No borrar los datos del sitio `chocarat.github.io`: las apps comparten dominio. Se recomienda guardar copia JSON antes de usar la app en obra. Las fotos no van en la copia ni en el JSON del expediente: están en la subcarpeta `Fotos` de la carpeta de guardado.
 
 ## Licencia
 MIT. Ver el archivo `LICENSE`.
