@@ -2,12 +2,21 @@
 
 > **Aviso.** Esta aplicación se ha creado para uso personal de su autor y se publica tal cual, sin garantía de ningún tipo. Quien la utilice lo hace bajo su exclusiva responsabilidad. El autor no responde de los daños, pérdidas de datos o perjuicios derivados de su uso, ni de la exactitud de los documentos que genera, que debe revisar y firmar el técnico competente. No sustituye al criterio profesional ni a la normativa aplicable.
 
-App de la suite JPARQ+ para croquizar plantas en campo con el móvil o la tablet. Versión 2.3.
+App de la suite JPARQ+ para croquizar plantas en campo con el móvil o la tablet. Versión 2.4.
 
 **App:** https://chocarat.github.io/PLANOS/index.html
 
 ## Estructura
 Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitaciones) > Croquizador. En cada habitación hay además un botón 📷 (fotos en ráfaga) y 🖼 (galería). Ajustes: estudio, técnico, carpeta de guardado, intercambio, copia de seguridad y valores por defecto (espesor de muros y tabiques, ancho y alto de puerta, tamaño de pilar, tolerancia).
+
+## Novedades de la 2.4 (20/12/2026)
+- Escaleras con recorrido: en la ficha de una escalera, «✎ Dibujar recorrido» permite trazar con el dedo o el ratón la línea de marcha, del arranque al final. La app endereza el trazo, lo alarga hasta las paredes y lo centra en el hueco. «Quitar recorrido» vuelve a la flecha simple.
+- Ficha con ancho de tramo (cm) y opción de meseta o peldaños en los giros. Los peldaños se dibujan perpendiculares al recorrido y se reparten en proporción a la longitud de cada tramo, de modo que la huella sale casi igual en todos. En las escaleras de ida y vuelta, el ojo queda sin peldaños.
+- La ficha indica el número de tramos y la huella media, con un aviso si queda fuera de 22 a 34 cm.
+- Con mesetas en los giros, el tramo central lleva peldaños cuando mide más de dos veces el ancho del tramo; si no, queda como meseta.
+- Reparto editable por tramo: con los botones − y + se fija el número de peldaños de un tramo (0 lo convierte en meseta) y el resto de tramos se reparte los que faltan. «Auto» devuelve el tramo al reparto proporcional. El número total de peldaños no cambia.
+- Los peldaños, la flecha, la huella media y el número de tramos salen en el PDF de la habitación, en la planta conjunta y en el DXF (capa `ESCALERAS`). Una planta conjunta ya creada hay que rehacerla para que recoja el recorrido.
+- Principio de uso: la entrada es rápida y mínima (basta el polígono y el número de peldaños); el recorrido, el ancho y el reparto son opcionales y se pueden completar o corregir después, con notas y fotos para las particularidades.
 
 ## Novedades de la 2.3 (19/12/2026)
 - Detalles con foto: en el croquizador, el modo «📍 Detalle» coloca un marcador numerado en un punto de la habitación y abre la cámara para una foto. Cada detalle admite una nota de texto, con dictado. Se puede repetir la foto, mover el marcador y eliminarlo.
@@ -65,7 +74,7 @@ Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitacio
 - Puertas (abatible, doble simétrica o asimétrica, corredera embutida y corredera exterior), huecos sin carpintería, ventanas y armarios, con recuento por habitación.
 - Sanitarios (WC, bidé, lavabo, bañera y ducha) pegados a muros o tabiques; bañera y ducha ajustables como armarios.
 - Pilares rectangulares o redondos, con cotas a los muros.
-- Escaleras y huecos de forjado: polígono libre con medidas, distancias a paredes y descuento de superficie.
+- Escaleras y huecos de forjado: polígono libre con medidas, distancias a paredes y descuento de superficie. Las escaleras admiten recorrido dibujado, con peldaños, mesetas y reparto editable por tramo.
 - Tabiques sueltos, antepechos y barandillas dentro de la habitación.
 - Superficie y perímetro por habitación y por planta.
 - Habitaciones contiguas enlazadas por puerta o por cota, y planta conjunta fundida a partir de las fichas, con ajuste manual de nodos.
