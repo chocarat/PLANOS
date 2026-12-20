@@ -38,7 +38,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='2.3',FECHA_V='19/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='2.4',FECHA_V='19/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -384,7 +384,17 @@ function vExp(){const e=C();
   <div class="card"><h3>Logos de este expediente (cabecera del PDF, derecha)</h3>${e.logos.map((l,i)=>`<div style="display:inline-block;text-align:center;margin:4px 8px 4px 0"><img src="${l.data}" style="max-height:50px;max-width:140px;display:block;border:1px solid #ddd;padding:3px"><button class="red" onclick="delLogo(${i})">✕</button></div>`).join('')}
   <label>Añadir logos</label><input type="file" accept="image/*" multiple onchange="addLogos(this)"><p class="mut">El logo del estudio (izquierda) se configura en Ajustes.</p></div>
   <button class="sec" onclick="go('home')">Volver</button><button onclick="generarPDF('${e.id}',this)">📄 Generar PDF</button><button class="sec" onclick="exportarExp()">📤 Exportar expediente</button><button class="red" onclick="delExp()">Borrar expediente</button>`}
-function resumenPl(p){const n=p.rooms.length;let a=0,ok=0;p.rooms.forEach(r=>{const c=compute(r);if(c.hasScale&&c.known){a+=c.area;ok++}});return n?n+(n===1?' habitación':' habitaciones')+(ok?' · '+(a/1e4).toFixed(2).replace('.',',')+' m²':''):'Sin habitaciones todavía'}
+const m2r=x=>Math.round(x/100)/100,rd2=v=>Math.round(v*100)/100,fm2=v=>v.toFixed(2).replace('.',',');
+function huecoAreas(r){const a={e:[],h:[]};(r.huecos||[]).forEach(h=>{try{const v=hueCm(h).area;(h.tipo==='e'?a.e:a.h).push({h,v})}catch(_){}});return a}
+function supPlanta(p){const rooms=[],escs=[];let util=0,esc=0,hf=0,ok=0;
+  p.rooms.forEach((r,i)=>{const c=compute(r),nm=r.nombre||('Habitación '+(i+1));
+    if(!(c.hasScale&&c.known)){rooms.push({nm,v:null});return}
+    const v=m2r(c.area);util+=v;ok++;rooms.push({nm,v});const ha=huecoAreas(r);
+    ha.e.forEach(x=>{const w=m2r(x.v),tx=String(x.h.txt||'').trim();esc+=w;escs.push({nm:'Escalera'+(tx?' · '+tx:'')+' ('+nm+')',v:w})});
+    ha.h.forEach(x=>{hf+=m2r(x.v)})});
+  return {rooms,escs,util:rd2(util),esc:rd2(esc),hf:rd2(hf),ok}}
+function supLinea(p){const q=supPlanta(p);if(!q.ok)return '';return '<div class="mut" style="margin-top:8px">Superficie útil '+fm2(q.util)+' m²'+(q.esc>0?' + escaleras '+fm2(q.esc)+' m² = <b>'+fm2(rd2(q.util+q.esc))+' m²</b>':'')+'</div>'}
+function resumenPl(p){const n=p.rooms.length,q=supPlanta(p);return n?n+(n===1?' habitación':' habitaciones')+(q.ok?' · '+fm2(q.util)+' m²'+(q.esc>0?' + '+fm2(q.esc)+' m² escaleras = '+fm2(rd2(q.util+q.esc))+' m²':''):''):'Sin habitaciones todavía'}
 function vPlantas(){const e=C();
   return `<div class="card"><b>${esc(e.nombre)||'(sin nº de expediente)'}</b><div class="mut">${esc(e.tipoElem)}${e.tipoElem&&dirLarga(e)?' · ':''}${esc(dirLarga(e))}</div><div class="mut">${esc(e.titular)}</div></div>
   <button class="big" onclick="nuevaPlanta()">+ Planta</button><div style="height:10px"></div>
@@ -535,6 +545,7 @@ function vPlanta(){const e=C(),p=PL();
   ${fl('nombre','Nombre (Planta baja, Planta 1, Cubierta…)',{t:'k'})}
   <div><label>Fecha</label><input type="date" data-t="k" data-k="fecha" value="${esc(p.fecha)}"></div></div>
   <div class="card"><h3>Habitaciones</h3><button class="big" onclick="croquizar()">✏ + Habitación (croquizar)</button>${p.rooms.length?`<button class="big" style="margin-top:6px" onclick="nuevaContigua()">＋ Habitación contigua</button><button class="sec big" style="margin-top:6px" onclick="verPlanta()">🗺 Ver planta completa</button>`:''}
+  ${supLinea(p)}
   ${p.rooms.map((r,i)=>{const c=compute(r);const t=c.hasScale?(c.known?(c.area/1e4).toFixed(2).replace('.',',')+' m² · cierre '+c.err.toFixed(1).replace('.',',')+' cm':'medidas incompletas'):'sin medir';
     return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}${cntAll(r,opLabelMap(p.rooms))?' · '+cntAll(r,opLabelMap(p.rooms)):''}</div>
     <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="rafaga('${r.id}')" title="Fotos">📷</button>${(r.fotos||[]).length?`<button class="sec" onclick="galeria('${r.id}')">🖼 ${r.fotos.length}</button>`:''}<button class="sec" onclick="abrirEnlace('${r.id}')">🔗</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button><button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
@@ -1672,7 +1683,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
   const shG=cj.cotas!=='hab',shH=cj.cotas==='hab'||cj.cotas==='ambas',mg=shG?64:0,aw=515-mg,ah=582-mg,fits=n=>(maxx-minx)*cmpt/n<=aw&&(maxy-miny)*cmpt/n<=ah;let N=500;
   const fx=+S.fmt.escala;if(fx&&fits(fx))N=fx;else for(const n of [20,25,50,75,100,125,150,200,250,300,400,500,750,1000]){if(fits(n)){N=n;break}}
   T(l3+'    Escala 1:'+N+' (A4)',40,756,10,false);
-  T('Superficie útil total: '+m2s(gs.reduce((a,x)=>a+x.g.c.area,0))+' m²   Habitaciones: '+gs.length,40,742,10,false);
+  {const u=rd2(gs.reduce((a,x)=>a+m2r(x.g.c.area),0)),es=rd2(gs.reduce((a,x)=>a+(x.rm.huecos||[]).reduce((b,h)=>b+(h.tipo==='e'?m2r(hueGeo(null,h).area):0),0),0));T('Superficie útil total: '+fm2(u)+' m²'+(es>0?' + escaleras '+fm2(es)+' m² = '+fm2(rd2(u+es))+' m²':'')+'   Habitaciones: '+gs.length,40,742,10,false)}
   o+='0.79 0.28 0.5 RG 1 w 40 734 m 555 734 l S\n';
   const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=120+mg/2+(ah-(maxy-miny)*k)/2,X=z=>ox+(z.x-minx)*k,Y=z=>H-(oy+(z.y-miny)*k);
   const pl=pts=>pts.map((z,i)=>`${X(z).toFixed(1)} ${Y(z).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
@@ -1775,6 +1786,47 @@ function tablaPage(e,p0,ch,idx,tot,imgs,k){
   const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
   if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
   return o}
+function supChunks(plantas){const pls=plantas.filter(p=>p.rooms&&p.rooms.length);if(!pls.length)return [];
+  const items=[];let tU=0,tE=0;
+  pls.forEach(p=>{const q=supPlanta(p);tU+=q.util;tE+=q.esc;
+    items.push({k:'h',t:p.nombre||'Planta',g:24});
+    q.rooms.forEach(x=>items.push({k:'r',t:x.nm,v:x.v==null?'sin medir':fm2(x.v)+' m²',g:12}));
+    q.escs.forEach(x=>items.push({k:'r',t:x.nm,v:fm2(x.v)+' m²',g:12}));
+    items.push({k:'s',t:'Superficie útil de la planta'+(q.esc>0?' (sin escaleras)':''),v:fm2(q.util)+' m²',g:14});
+    if(q.esc>0){items.push({k:'s',t:'Escaleras',v:fm2(q.esc)+' m²',g:13});items.push({k:'S',t:'Total planta (útil + escaleras)',v:fm2(rd2(q.util+q.esc))+' m²',g:18})}
+    if(q.hf>0)items.push({k:'n',t:'Huecos de forjado descontados (no computan): '+fm2(q.hf)+' m²',g:12})});
+  if(pls.length>1){items.push({k:'h',t:'Total vivienda',g:24});
+    items.push({k:'s',t:'Superficie útil total'+(tE>0?' (sin escaleras)':''),v:fm2(rd2(tU))+' m²',g:14});
+    if(tE>0){items.push({k:'s',t:'Escaleras',v:fm2(rd2(tE))+' m²',g:13});items.push({k:'S',t:'TOTAL VIVIENDA (útil + escaleras)',v:fm2(rd2(tU+tE))+' m²',g:18})}
+    else items.push({k:'S',t:'TOTAL VIVIENDA',v:fm2(rd2(tU))+' m²',g:18})}
+  const chunks=[];let cur=[],y=700;
+  items.forEach(it=>{const need=it.k==='h'?it.g+40:it.g;if(y-need<110){chunks.push(cur);cur=[];y=700}cur.push(it);y-=it.g});
+  if(cur.length)chunks.push(cur);return chunks}
+function supPage(e,ch,idx,tot,imgs,k){
+  const W=595,H=842;let o='';
+  const T=(txt,x,y,size,bold,center)=>{const w=center?txt.length*size*0.5/2:0;o+=`BT /${bold?'F2':'F1'} ${size} Tf ${(x-w).toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
+  const TR=(txt,size,y,bold)=>T(txt,555-String(txt).length*size*0.53,y,size,bold,false);
+  const st=S.studio||{};const lh=28;let xl=40,xr=555;
+  imgs.forEach(im=>{const w=lh*im.w/im.h;if(im.side==='L'){o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xl} 802 cm /${im.name} Do Q\n`;xl+=w+10}});
+  imgs.filter(im=>im.side==='R').reverse().forEach(im=>{const w=lh*im.w/im.h;xr-=w;o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xr.toFixed(1)} 802 cm /${im.name} Do Q\n`;xr-=10});
+  T('PLANOS · '+(e.nombre||dirCorta(e)||'Expediente'),40,786,14,true);
+  T('Resumen de superficies'+(k?' (continuación)':''),40,770,12,true);
+  T('Fecha: '+new Date().toLocaleDateString('es-ES'),40,756,10,false);
+  o+='0.79 0.28 0.5 RG 1 w 40 734 m 555 734 l S\n';
+  let y=712;
+  ch.forEach(it=>{
+    if(it.k==='h'){T(it.t,40,y-8,10,true);y-=14;o+='0.7 G 0.4 w 40 '+(y+2).toFixed(1)+' m 555 '+(y+2).toFixed(1)+' l S\n';y-=10;return}
+    if(it.k==='r'){T(it.t,52,y-6,8,false);TR(it.v,8,y-6,false);y-=12;return}
+    if(it.k==='n'){T(it.t,52,y-6,7,false);y-=12;return}
+    if(it.k==='s'){o+='0.88 G 0.3 w 300 '+(y+4).toFixed(1)+' m 555 '+(y+4).toFixed(1)+' l S\n';T(it.t,52,y-7,8,true);TR(it.v,8,y-7,true);y-=it.g;return}
+    o+='0.3 G 0.6 w 300 '+(y+6).toFixed(1)+' m 555 '+(y+6).toFixed(1)+' l S\n';T(it.t,52,y-8,9,true);TR(it.v,9,y-8,true);y-=it.g});
+  o+='0 g\n';
+  T('Superficies en m². Superficie útil = suma de los recintos, una vez descontadas escaleras y huecos de forjado; las escaleras se suman aparte en el total.',40,96,7,false);
+  T('Las habitaciones sin medir o sin cerrar no computan. Los huecos de forjado se descuentan pero no se suman al total.',40,87,7,false);
+  if(st.firmante)T(st.firmante,40,64,8,false);
+  const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
+  if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
+  return o}
 function buildPDF(pages,imgs){
   const W=595,H=842,objs=['<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
   const xo=[];imgs.forEach(im=>{objs.push(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bin.length} >>\nstream\n${im.bin}\nendstream`);xo.push(`/${im.name} ${objs.length} 0 R`)});
@@ -1803,7 +1855,7 @@ async function generarPDF(id,btn,onlyId){const t=btn.textContent;btn.textContent
         if(!r.fotos||!r.fotos.length||r.fpdf===false)continue;
         const list=[];for(const f of r.fotos){btn.textContent='Fotos '+(++c)+'/'+nT;list.push({f,im:await fotoThumb(e,f,imgs,imgs.length+1)})}
         const np=Math.ceil(list.length/12);for(let k=0;k<np;k++)all.push([p,r,2,list.slice(k*12,k*12+12),k,np,list.length])}}
-    const tch=carpChunks(e.plantas.filter(p=>!onlyId||p.id===onlyId)),tot=all.length+tch.length;const pages=all.map((it,i)=>{const p=it[0],r=it[1],cf=it[2];return cf===1?conjPage(e,p,r,i+1,tot,imgs):(cf===2?fotosPage(e,p,r,i+1,tot,imgs,it[3],it[4],it[5],it[6]):(cf===3?detPage(e,p,r,i+1,tot,imgs,it[3],it[4],it[5],it[6]):roomPage(e,p,r,i+1,tot,imgs)))}).concat(tch.map((ch,k)=>tablaPage(e,null,ch,all.length+k+1,tot,imgs,k)));
+    const pfl=e.plantas.filter(p=>!onlyId||p.id===onlyId),sch=supChunks(pfl),tch=carpChunks(pfl),tot=all.length+sch.length+tch.length;const pages=all.map((it,i)=>{const p=it[0],r=it[1],cf=it[2];return cf===1?conjPage(e,p,r,i+1,tot,imgs):(cf===2?fotosPage(e,p,r,i+1,tot,imgs,it[3],it[4],it[5],it[6]):(cf===3?detPage(e,p,r,i+1,tot,imgs,it[3],it[4],it[5],it[6]):roomPage(e,p,r,i+1,tot,imgs)))}).concat(sch.map((ch,k)=>supPage(e,ch,all.length+k+1,tot,imgs,k))).concat(tch.map((ch,k)=>tablaPage(e,null,ch,all.length+sch.length+k+1,tot,imgs,k)));
     const blob=buildPDF(pages,imgs);
     const pl=onlyId?'_'+String((e.plantas.find(p=>p.id===onlyId)||{}).nombre||'planta').normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,''):'';
     const name='PLANOS_'+String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_')+pl+'.pdf';
