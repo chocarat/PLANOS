@@ -10,6 +10,7 @@ App de la suite JPARQ+ para croquizar plantas en campo con el móvil o la tablet
 Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitaciones) > Croquizador. En cada habitación hay además un botón 📷 (fotos en ráfaga) y 🖼 (galería). Ajustes: estudio, técnico, carpeta de guardado, intercambio, copia de seguridad y valores por defecto (espesor de muros y tabiques, ancho y alto de puerta, tamaño de pilar, tolerancia).
 
 ## Novedades de la 2.4 (20/12/2026)
+- Resumen de superficies: nueva hoja en el PDF con la superficie útil de cada habitación y de cada planta. Las escaleras se suman aparte (útil + escaleras = total de la planta) y los huecos de forjado descontados se indican como nota; si el expediente tiene varias plantas, se añade el total de la vivienda. La ficha de la planta muestra también la superficie útil más las escaleras.
 - Escaleras con recorrido: en la ficha de una escalera, «✎ Dibujar recorrido» permite trazar con el dedo o el ratón la línea de marcha, del arranque al final. La app endereza el trazo, lo alarga hasta las paredes y lo centra en el hueco. «Quitar recorrido» vuelve a la flecha simple.
 - Ficha con ancho de tramo (cm) y opción de meseta o peldaños en los giros. Los peldaños se dibujan perpendiculares al recorrido y se reparten en proporción a la longitud de cada tramo, de modo que la huella sale casi igual en todos. En las escaleras de ida y vuelta, el ojo queda sin peldaños.
 - La ficha indica el número de tramos y la huella media, con un aviso si queda fuera de 22 a 34 cm.
@@ -76,7 +77,7 @@ Inicio (expedientes) > Expediente (Datos generales, Plantas) > Planta (habitacio
 - Pilares rectangulares o redondos, con cotas a los muros.
 - Escaleras y huecos de forjado: polígono libre con medidas, distancias a paredes y descuento de superficie. Las escaleras admiten recorrido dibujado, con peldaños, mesetas y reparto editable por tramo.
 - Tabiques sueltos, antepechos y barandillas dentro de la habitación.
-- Superficie y perímetro por habitación y por planta.
+- Superficie y perímetro por habitación y por planta, con resumen de superficies en el PDF.
 - Habitaciones contiguas enlazadas por puerta o por cota, y planta conjunta fundida a partir de las fichas, con ajuste manual de nodos.
 - Fotos en ráfaga por habitación y detalles numerados con foto y nota, con hojas propias en el PDF.
 - PDF A4 a escala con cotas (por planta o por expediente), planta conjunta con cotas generales o por habitación, hojas de detalles y de fotos, y resumen de carpinterías.
