@@ -267,18 +267,26 @@ function stairLayout(P,V,h){try{
       else{const f=sg*a/(1+dt);o.push({x:V[i].x+f*(n1.x+n2.x),y:V[i].y+f*(n1.y+n2.y)})}}return o};
   const offs=[off(1),off(-1)];
   offs.forEach(pl=>{for(let i=0;i<pl.length-1;i++)addC(pl[i],pl[i+1],edges,true)});
-  let nt=1,hu=null;
+  let nt=1,hu=null,fli=null;
   if(mode==='m'){
     const zs=cor.map(c=>[Math.max(0,c.s-c.za),Math.min(tot,c.s+c.za)]).sort((x,y)=>x[0]-y[0]),mz=[];
     zs.forEach(z=>{const l=mz[mz.length-1];if(l&&z[0]-l[1]<w)l[1]=Math.max(l[1],z[1]);else mz.push(z.slice())});
     const fl=[];let c0=0;mz.forEach(z=>{if(z[0]-c0>15)fl.push([c0,z[0]]);c0=z[1]});if(tot-c0>15)fl.push([c0,tot]);
     nt=fl.length||1;
-    if(n>0&&fl.length){const ln=fl.map(f=>f[1]-f[0]),sum=ln.reduce((x,y)=>x+y,0),mf=ln.map(x=>Math.max(1,Math.floor(n*x/sum)));let rest=n-mf.reduce((x,y)=>x+y,0);
-      const ord=ln.map((x,i)=>[n*x/sum-Math.floor(n*x/sum),i]).sort((x,y)=>y[0]-x[0]);let k=0;while(rest>0){mf[ord[k%ord.length][1]]++;rest--;k++}
-      while(rest<0){const j=mf.indexOf(Math.max(...mf));if(mf[j]<=1)break;mf[j]--;rest++}
-      fl.forEach((f,i)=>{for(let j=1;j<mf[i];j++)perp(f[0]+(f[1]-f[0])*j/mf[i])});
-      hu=ln.reduce((x,y)=>x+y,0)/n}
-    fl.forEach(f=>{if(f[0]>1e-6)perp(f[0]);if(f[1]<tot-1e-6)perp(f[1])});
+    let flI=null;
+    if(n>0&&fl.length){const ln=fl.map(f=>f[1]-f[0]),pf=Array.isArray(h.pf)&&h.pf.length===fl.length?h.pf:null,
+      fx=ln.map((_,i)=>pf&&pf[i]!=null&&pf[i]>=0?Math.floor(pf[i]):null),ai=ln.map((_,i)=>i).filter(i=>fx[i]===null),
+      R=Math.max(0,n-fx.reduce((s,x)=>s+(x||0),0)),sum=ai.reduce((s,i)=>s+ln[i],0)||1,mf=fx.map(x=>x===null?0:x);
+      if(ai.length){const mn=R>=ai.length?1:0,fr=i=>R*ln[i]/sum-Math.floor(R*ln[i]/sum);ai.forEach(i=>{mf[i]=Math.max(mn,Math.floor(R*ln[i]/sum))});
+        let rest=R-ai.reduce((s,i)=>s+mf[i],0);const ord=ai.slice().sort((x,y)=>fr(y)-fr(x));let k=0;
+        while(rest>0){mf[ord[k%ord.length]]++;rest--;k++}
+        while(rest<0){const j=ai.reduce((b,i)=>mf[i]>mf[b]?i:b,ai[0]);if(mf[j]<=mn)break;mf[j]--;rest++}}
+      fl.forEach((f,i)=>{if(mf[i]>0)for(let j=1;j<mf[i];j++)perp(f[0]+(f[1]-f[0])*j/mf[i])});
+      const tm=mf.reduce((s,x)=>s+x,0);hu=tm>0?ln.reduce((x,y)=>x+y,0)/tm:null;
+      flI=fl.map((f,i)=>({len:ln[i],n:mf[i],man:fx[i]!==null,hu:mf[i]?ln[i]/mf[i]:0}));
+      fl.forEach((f,i)=>{if(mf[i]>0){if(f[0]>1e-6)perp(f[0]);if(f[1]<tot-1e-6)perp(f[1])}})}
+    else fl.forEach(f=>{if(f[0]>1e-6)perp(f[0]);if(f[1]<tot-1e-6)perp(f[1])});
+    fli=flI;
   }else{
     nt=cor.length+1;
     if(n>1){const pv=cor.map(c=>{const d1=d[c.i-1],d2=d[c.i],i1={x:-c.sg*d1.y,y:c.sg*d1.x},i2={x:-c.sg*d2.y,y:c.sg*d2.x},k=a/(1+i1.x*i2.x+i1.y*i2.y);
@@ -290,7 +298,7 @@ function stairLayout(P,V,h){try{
         addC(best.I,{x:best.I.x+u.x*tm,y:best.I.y+u.y*tm},steps)}}
     if(n>0)hu=tot/n}
   const hd=hueArrow([V[m-1],V[m]]);
-  return {steps,edges,path:V,head:hd?hd.head:null,nt,hu,w,n,tot}
+  return {steps,edges,path:V,head:hd?hd.head:null,nt,hu,w,n,tot,fl:fli}
 }catch(_){return null}}
 function stairCv(ctx,st,T,sc){const k=sc||1;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   const seg=(arr,col,lw)=>{ctx.strokeStyle=col;ctx.lineWidth=lw*k;ctx.beginPath();arr.forEach(sg=>{const a=T(sg[0]),b=T(sg[1]);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)});ctx.stroke()};
@@ -685,7 +693,7 @@ function croquizar(rid,linkTo){
   <div id="czg"><h3 id="czgt">Escalera / hueco</h3><div class="mut" id="czgm" style="margin-bottom:6px"></div><form id="czgf" autocomplete="off"><div class="row"><select id="czgtp"><option value="h">Hueco de forjado</option><option value="e">Escalera</option></select></div>
   <div id="czge1"><div class="row"><input id="czgn" type="text" inputmode="numeric" enterkeyhint="done" placeholder="Nº de peldaños"><select id="czgd"><option value="">Sin flecha</option><option value="N">Flecha ↑ (arriba)</option><option value="E">Flecha → (derecha)</option><option value="S">Flecha ↓ (abajo)</option><option value="W">Flecha ← (izquierda)</option></select><select id="czgs"><option value="s">Sube</option><option value="b">Baja</option></select></div>
   <div class="row"><input id="czga" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Ancho del tramo (cm)"><select id="czgl"><option value="m">Meseta en los giros</option><option value="c">Peldaños en los giros</option></select></div>
-  <div class="row"><button type="button" class="sec" id="czgr">✎ Dibujar recorrido</button><button type="button" class="sec" id="czgr0">Quitar recorrido</button></div><div class="mut" id="czgi"></div></div>
+  <div class="row"><button type="button" class="sec" id="czgr">✎ Dibujar recorrido</button><button type="button" class="sec" id="czgr0">Quitar recorrido</button></div><div class="mut" id="czgi"></div><div id="czgfl" style="margin-top:6px"></div></div>
   <div class="row"><input id="czgx" type="text" enterkeyhint="done" placeholder="Texto adicional (opcional)"></div>
   <div class="row"><button type="submit">Aceptar</button><button type="button" class="sec" id="czgq">Sin medidas</button><button type="button" class="red" id="czge">Eliminar</button><button type="button" class="sec" id="czgk">Cancelar</button></div></form></div>
   <div id="czTr"><h3 id="czTrt">Tramo suelto</h3><div class="mut" id="czTrm" style="margin-bottom:6px">Tabique, antepecho o barandilla dentro de la habitación. No descuenta superficie.</div><form id="czTrf" autocomplete="off"><div class="row"><select id="czTrp"><option value="t">Tabique</option><option value="a">Antepecho</option><option value="b">Barandilla</option></select></div>
@@ -1005,22 +1013,35 @@ function croquizar(rid,linkTo){
   q('#czgtp').onchange=hueSheetUI;
   function openHueSheet(i){const h=cz.room.huecos[i];cz.hueSheet=i;cz.hSel=i;q('#czgtp').value=h.tipo==='e'?'e':'h';q('#czgn').value=h.pel||'';q('#czgd').value=h.dir||'';q('#czgs').value=h.sen==='b'?'b':'s';q('#czgx').value=h.txt||'';q('#czga').value=h.anc||'';q('#czgl').value=h.mes==='c'?'c':'m';hueSheetUI();
     {let g2=null;try{g2=hueGeo(compute(cz.room),h)}catch(_){}const st=g2&&g2.st;q('#czgi').textContent=st?st.nt+(st.nt===1?' tramo':' tramos')+(st.hu?' · huella media '+Math.round(st.hu)+' cm'+((st.hu<22||st.hu>34)?' ⚠ revisa':''):'')+' · ancho de tramo '+Math.round(st.w)+' cm':'Sin recorrido: se usa la flecha simple.';q('#czgr0').style.display=h.rec?'':'none'}
+    refreshHueInfo(h);
     q('#czgt').textContent=h.tipo==='e'?'Escalera':'Hueco de forjado';
     q('#czgm').textContent=((h.cons&&h.cons.length)?h.cons.length+' distancia(s) a paredes. ':'Sin distancias a paredes. ')+'Superficie '+(hueCm(h).area/1e4).toFixed(2).replace('.',',')+' m², se descuenta de la habitación.';
     q('#czg').style.display='block';setTimeout(()=>{if(h.tipo==='e'){q('#czgn').focus();q('#czgn').select()}},50)}
+  function refreshHueInfo(h){const bx=q('#czgfl');if(!bx)return;let st=null;try{const g=hueGeo(compute(cz.room),h);st=g&&g.st}catch(_){}
+    q('#czgi').textContent=st?st.nt+(st.nt===1?' tramo':' tramos')+(st.hu?' · huella media '+Math.round(st.hu)+' cm'+((st.hu<22||st.hu>34)?' ⚠ revisa':''):'')+' · ancho de tramo '+Math.round(st.w)+' cm':'Sin recorrido: se usa la flecha simple.';
+    if(!st||!st.fl||h.mes==='c'||h.tipo!=='e'){bx.innerHTML='';return}
+    const tot=st.fl.reduce((s,f)=>s+f.n,0);
+    bx.innerHTML=st.fl.map((f,i)=>'<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><span style="flex:1;font-size:15px">'+(f.man?'✎ ':'')+'Tramo '+(i+1)+': <b>'+f.n+'</b> pel.'+(f.n?' · '+Math.round(f.hu)+' cm':' · meseta')+'</span><button type="button" class="sec" data-f="'+i+'" data-d="-1" style="margin:0;min-width:42px">−</button><button type="button" class="sec" data-f="'+i+'" data-d="1" style="margin:0;min-width:42px">+</button><button type="button" class="sec" data-f="'+i+'" data-d="a" style="margin:0"'+(f.man?'':' disabled')+'>Auto</button></div>').join('')+'<div class="mut">Reparto: '+tot+' de '+st.n+' peldaños'+(tot!==st.n?' ⚠':'')+'. Lo que fijas con − / + se mantiene; el resto de tramos se reparte lo que falte.</div>'}
+  function syncHueFields(h){const pn=String(q('#czgn').value).trim(),av=String(q('#czga').value).trim().replace(',','.');
+    if(/^\d{1,3}$/.test(pn))h.pel=pn;if(av&&+av>=30&&+av<=400)h.anc=Math.round(+av);h.mes=q('#czgl').value==='c'?'c':'m'}
+  q('#czgfl').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b||b.disabled)return;const i=cz.hueSheet;if(i==null)return;const h=cz.room.huecos[i];
+    syncHueFields(h);let st=null;try{st=hueGeo(compute(cz.room),h).st}catch(_){}if(!st||!st.fl)return;
+    const ix=+b.dataset.f,d=b.dataset.d;pushUndo();let pf=Array.isArray(h.pf)&&h.pf.length===st.fl.length?h.pf.slice():st.fl.map(()=>null);
+    if(d==='a')pf[ix]=null;else pf[ix]=Math.max(0,st.fl[ix].n+(+d));
+    h.pf=pf.some(x=>x!=null)?pf:undefined;cz.dirty=true;refreshHueInfo(h);draw()});
   function closeHueSheet(){cz.hueSheet=null;q('#czg').style.display='none';['#czgn','#czgx'].forEach(id=>q(id).blur());draw()}
   function applyHue(){const i=cz.hueSheet;if(i==null)return;const R=cz.room,h=R.huecos[i],pre=JSON.stringify(R),pn=String(q('#czgn').value).trim();
     if(pn&&!/^\d{1,3}$/.test(pn)){toast('Nº de peldaños no válido');return}
     const av=String(q('#czga').value).trim().replace(',','.');if(av&&!(+av>=30&&+av<=400)){toast('Ancho de tramo no válido (30 a 400 cm)');return}
-    h.tipo=q('#czgtp').value;h.pel=h.tipo==='e'?pn:'';h.anc=(h.tipo==='e'&&av)?Math.round(+av):undefined;h.mes=q('#czgl').value==='c'?'c':'m';if(h.tipo!=='e')h.rec=undefined;h.dir=h.tipo==='e'?q('#czgd').value:'';h.sen=q('#czgs').value;h.txt=q('#czgx').value.trim();
+    h.tipo=q('#czgtp').value;h.pel=h.tipo==='e'?pn:'';h.anc=(h.tipo==='e'&&av)?Math.round(+av):undefined;h.mes=q('#czgl').value==='c'?'c':'m';if(h.tipo!=='e'){h.rec=undefined;h.pf=undefined}h.dir=h.tipo==='e'?q('#czgd').value:'';h.sen=q('#czgs').value;h.txt=q('#czgx').value.trim();
     cz.undo.push(pre);if(cz.undo.length>60)cz.undo.shift();updUndo();cz.dirty=true;closeHueSheet()}
   q('#czgr').onclick=()=>{const i=cz.hueSheet;if(i==null)return;if(q('#czgtp').value!=='e'){toast('El recorrido es solo para escaleras');return}applyHue();if(cz.hueSheet!=null)return;cz.recH=i;cz.mode='n';setMode('rec');toast('Dibuja con el dedo el recorrido de la escalera, desde el arranque hasta el final')};
-  q('#czgr0').onclick=()=>{const i=cz.hueSheet;if(i==null)return;pushUndo();cz.room.huecos[i].rec=undefined;cz.dirty=true;openHueSheet(i)};
+  q('#czgr0').onclick=()=>{const i=cz.hueSheet;if(i==null)return;pushUndo();cz.room.huecos[i].rec=undefined;cz.room.huecos[i].pf=undefined;cz.dirty=true;openHueSheet(i)};
   function recUp(){const raw=cz.rcSt;cz.rcSt=null;const R=cz.room,hi=cz.recH,h=R&&R.huecos?R.huecos[hi]:null;
     if(!h||!raw||raw.length<4){cz.mode='n';setMode('n');toast('Recorrido cancelado');return}
     const c=compute(R),g=hueGeo(c,h),k=cz.tr.k*cz.view.z,path=stairPath(raw,g.pts,10/k);
     if(!path){draw();toast('Recorrido demasiado corto: vuelve a dibujarlo (toca sin arrastrar para cancelar)');return}
-    pushUndo();h.rec=path.map(z=>({x:z.x-g.t.x,y:z.y-g.t.y}));if(!(+h.anc>0))h.anc=stairWidthGuess(g.area,path);if(!h.mes)h.mes='m';h.dir='';cz.dirty=true;
+    pushUndo();h.rec=path.map(z=>({x:z.x-g.t.x,y:z.y-g.t.y}));h.pf=undefined;if(!(+h.anc>0))h.anc=stairWidthGuess(g.area,path);if(!h.mes)h.mes='m';h.dir='';cz.dirty=true;
     cz.mode='n';setMode('n');openHueSheet(hi)}
   q('#czgf').addEventListener('submit',e=>{e.preventDefault();applyHue()});
   ['#czgn','#czgx'].forEach(id=>q(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.keyCode===13){e.preventDefault();applyHue()}}));
