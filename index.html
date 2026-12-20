@@ -233,16 +233,33 @@ function stairPath(raw,P,eps){
     out[0]=ext(out[0],{x:d0.x/l0,y:d0.y/l0});out[n-1]=ext(out[n-1],{x:d1.x/l1,y:d1.y/l1})}
   return out}
 function stairWidthGuess(area,V){let L=0;for(let i=0;i<V.length-1;i++)L+=dist(V[i],V[i+1]);const w=L>0?area/L:90;return Math.max(60,Math.min(160,Math.round(w/5)*5))}
+function centerPath(P,V,w){const a=w/2,lim=a*1.6,m=V.length-1;if(m<1)return V;const nl=v=>({x:-v.y,y:v.x}),ln=[];
+  for(let i=0;i<m;i++){const A=V[i],B=V[i+1],L=dist(A,B);if(L<1){ln.push(null);continue}
+    const d={x:(B.x-A.x)/L,y:(B.y-A.y)/L},n=nl(d),sh=[];
+    [.2,.5,.8].forEach(f=>{const p={x:A.x+d.x*L*f,y:A.y+d.y*L*f};if(!inPoly(p,P))return;
+      const tp=rayPoly(p,n,P),tn=rayPoly(p,{x:-n.x,y:-n.y},P),hp=tp!==null&&tp<lim,hn=tn!==null&&tn<lim;
+      if(hp&&hn)sh.push((tp-tn)/2);else if(hp)sh.push(tp-a);else if(hn)sh.push(-(tn-a))});
+    sh.sort((x,y)=>x-y);let s=sh.length?sh[Math.floor(sh.length/2)]:0;if(Math.abs(s)>a*.6)s=0;
+    ln.push({M:{x:A.x+n.x*s,y:A.y+n.y*s},d,n,s})}
+  const out=[],sh=l=>l?{x:l.n.x*l.s,y:l.n.y*l.s}:{x:0,y:0};
+  const f0=ln.find(x=>x),fl=ln.slice().reverse().find(x=>x);
+  out.push({x:V[0].x+sh(ln[0]||f0).x,y:V[0].y+sh(ln[0]||f0).y});
+  for(let i=1;i<m;i++){const l1=ln[i-1],l2=ln[i];let q=null;
+    if(l1&&l2&&Math.abs(l1.d.x*l2.d.y-l1.d.y*l2.d.x)>.2){const r=segInter(l1.M,{x:l1.M.x+l1.d.x,y:l1.M.y+l1.d.y},l2.M,{x:l2.M.x+l2.d.x,y:l2.M.y+l2.d.y});if(r){q={x:l1.M.x+l1.d.x*r.t,y:l1.M.y+l1.d.y*r.t};if(dist(q,V[i])>w*1.2)q=null}}
+    if(!q){const s1=sh(l1),s2=sh(l2);q={x:V[i].x+(s1.x+s2.x)/2,y:V[i].y+(s1.y+s2.y)/2}}
+    out.push(q)}
+  out.push({x:V[m].x+sh(ln[m-1]||fl).x,y:V[m].y+sh(ln[m-1]||fl).y});return out}
 function stairLayout(P,V,h){try{
   if(!V||V.length<2)return null;
+  V=centerPath(P,V,+h.anc>0?+h.anc:90);
   const w=(+h.anc>0?+h.anc:90),a=w/2,n=Math.max(0,parseInt(h.pel)||0),mode=h.mes==='c'?'c':'m',m=V.length-1,d=[],L=[],S0=[];let tot=0;
   for(let i=0;i<m;i++){const l=dist(V[i],V[i+1])||1e-6;L.push(l);d.push({x:(V[i+1].x-V[i].x)/l,y:(V[i+1].y-V[i].y)/l});S0.push(tot);tot+=l}
   const nl=v=>({x:-v.y,y:v.x}),cor=[];
   for(let i=1;i<m;i++){const cr=d[i-1].x*d[i].y-d[i-1].y*d[i].x,dt=d[i-1].x*d[i].x+d[i-1].y*d[i].y,th=Math.atan2(cr,dt);if(Math.abs(th)>.35)cor.push({i,s:S0[i],th,sg:cr>=0?1:-1,za:Math.max(1,Math.min(a*Math.tan(Math.abs(th)/2),w))})}
   const at=s=>{let i=m-1;for(let k=0;k<m;k++)if(s<=S0[k]+L[k]+1e-9){i=k;break}const t=Math.max(0,Math.min(L[i],s-S0[i]));return {i,p:{x:V[i].x+d[i].x*t,y:V[i].y+d[i].y*t}}};
   const steps=[],edges=[];
-  const addC=(A,B,arr,nb)=>{clipSegPoly(A,B,P).forEach(sg=>{if(nb){const M={x:(sg[0].x+sg[1].x)/2,y:(sg[0].y+sg[1].y)/2};if(ptDistPoly(M,P)<1.5)return}arr.push(sg)})};
-  const perp=s=>{const q=at(s),nn=nl(d[q.i]);addC({x:q.p.x-nn.x*a,y:q.p.y-nn.y*a},{x:q.p.x+nn.x*a,y:q.p.y+nn.y*a},steps)};
+  const addC=(A,B,arr,nb)=>{clipSegPoly(A,B,P).forEach(sg=>{if(nb){const M={x:(sg[0].x+sg[1].x)/2,y:(sg[0].y+sg[1].y)/2};if(ptDistPoly(M,P)<6)return}arr.push(sg)})};
+  const perp=s=>{const q=at(s),nn=nl(d[q.i]),ex=sg=>{const tt=rayPoly(q.p,{x:nn.x*sg,y:nn.y*sg},P);return tt!==null&&tt>a&&tt<=a+8?tt:a},lp=ex(-1),lq=ex(1);addC({x:q.p.x-nn.x*lp,y:q.p.y-nn.y*lp},{x:q.p.x+nn.x*lq,y:q.p.y+nn.y*lq},steps)};
   const off=sg=>{const o=[];for(let i=0;i<=m;i++){
       if(i===0||i===m){const nn=nl(d[i===0?0:m-1]);o.push({x:V[i].x+sg*a*nn.x,y:V[i].y+sg*a*nn.y});continue}
       const n1=nl(d[i-1]),n2=nl(d[i]),dt=n1.x*n2.x+n1.y*n2.y;
