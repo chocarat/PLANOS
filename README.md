@@ -42,8 +42,8 @@ Para un láser que envía la medida como teclado Bluetooth (como el Leica DISTO 
 ### Posicionar huecos con el láser
 Cuando ya has medido la habitación y colocado las puertas y ventanas con sus medidas por defecto:
 1. En el grupo Habitación, **Posicionar huecos**, y toca el lado. El punto rojo marca la esquina de inicio.
-2. Mide en orden, siempre al borde del hueco: esquina → hueco 1, ancho del hueco 1, hueco 1 → hueco 2, ancho del hueco 2… En las puertas, el ancho es el paso libre (la hoja).
-3. Los tramos se marcan con globos numerados (rojo el actual, verde los hechos). El último tramo hasta la esquina no se mide: se calcula y se muestra al terminar.
+2. Mide hueco a hueco, siempre al borde del hueco: la distancia y el ancho. En las puertas, el ancho es el paso libre (la hoja). En cada distancia eliges **desde dónde** mides: esquina de inicio, hueco anterior (por defecto desde el segundo hueco) o esquina final. Así puedes colocar dos huecos de una pared cada uno desde su esquina.
+3. Los tramos se marcan con globos numerados (rojo el actual, verde los hechos). Si el último hueco no se mide desde la esquina final, el resto hasta la esquina no se mide: se calcula y se muestra al terminar.
 4. **Saltar** o Intro con el campo vacío mantienen el valor actual (por ejemplo, una puerta normalizada). **Atrás** repite una medida. Las alturas no entran en la serie: se editan en la hoja de cada hueco.
 5. Todo el lado se deshace con un solo ↶.
 
@@ -104,7 +104,7 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 
 ## Historial de versiones
 ### v2.9
-- **Posicionar huecos** con el láser (teclado Bluetooth): por cada lado, distancia esquina → hueco, ancho de hueco y distancia entre huecos, medidas al borde del hueco (paso libre en puertas), con globos numerados, pitido y aceptación automática. Un solo ↶ deshace el lado entero.
+- **Posicionar huecos** con el láser (teclado Bluetooth): por cada lado, distancia (desde la esquina de inicio, el hueco anterior o la esquina final, a elegir en cada hueco) y ancho de hueco, medidas al borde del hueco (paso libre en puertas), con globos numerados, pitido y aceptación automática. Un solo ↶ deshace el lado entero.
 
 ### v2.8
 - Croquis, alzados, secciones y detalles acotados por planta: mano alzada con rectificación, herramientas de dibujo, cotas (distancias entre lados, radios, diámetros, cuadrantes) que reproporcionan el dibujo a escala, notas a mano y una hoja en el PDF.

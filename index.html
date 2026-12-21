@@ -788,7 +788,7 @@ function croquizar(rid,linkTo){
         if(cz.seq){const k=cz.seq.list.indexOf(i);if(k>=0){const bx=mx+nx*(off+26),by=my+ny*(off+26),cur=cz.seq.run&&cz.seq.i===k,dn=cz.seq.run&&k<cz.seq.i;ctx.beginPath();ctx.arc(bx,by,13,0,6.283);ctx.fillStyle=cur?'#d32f2f':dn?'#2e7d32':'#1565c0';ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(k+1),bx,by)}}
         if(cz.shu&&cz.shu.run&&cz.shu.edge===i){const s=cz.shu,Lw=dist(c.P[i],c.P[(i+1)%c.n]),os=s.its.map(k=>cz.room.openings[k]),ox=nx*(off+10),oy=ny*(off+10);
           const at=x=>({x:a.x+(b.x-a.x)*x/Lw+ox,y:a.y+(b.y-a.y)*x/Lw+oy});ctx.beginPath();ctx.arc(a.x,a.y,7,0,6.283);ctx.fillStyle='#d32f2f';ctx.fill();
-          s.steps.forEach((st,k)=>{const o=os[st.j],pv=os[st.j-1];let x0,x1;if(st.t==='d'){x0=0;x1=o.pos}else if(st.t==='g'){x0=pv.pos+pv.w;x1=o.pos}else{x0=o.pos;x1=o.pos+o.w}
+          s.steps.forEach((st,k)=>{const o=os[st.j],pv=os[st.j-1],rf=s.ref[st.j];let x0,x1;if(st.t==='p'){if(rf==='ini'){x0=0;x1=o.pos}else if(rf==='prev'){x0=pv.pos+pv.w;x1=o.pos}else{x0=o.pos+o.w;x1=Lw}}else{x0=o.pos;x1=o.pos+o.w}
             const cur=k===s.i,dn=k<s.i,col=cur?'#d32f2f':dn?'#2e7d32':'#1565c0',p0=at(x0),p1=at(x1),qx=(p0.x+p1.x)/2+nx*(16+(k%2)*28),qy=(p0.y+p1.y)/2+ny*(16+(k%2)*28);
             ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.lineTo(p1.x,p1.y);ctx.lineWidth=st.t==='w'?7:3;ctx.strokeStyle=col;ctx.stroke();
             ctx.beginPath();ctx.arc(qx,qy,12,0,6.283);ctx.fillStyle=col;ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(k+1),qx,qy)})}}
@@ -1326,7 +1326,7 @@ function croquizar(rid,linkTo){
   function seqStop(){clearTimeout(cz.seqT);cz.sqR.style.display='none';if(cz.sheet)closeSheet();if(cz.mode==='seq')setMode('seq');else{cz.seq=null;seqBar()}}
   // ===== Posicionar huecos (láser teclado Bluetooth) =====
   function shuBar(){const s=cz.shu,B=cz.sqB;if(!s)return;if(s.run){B.style.display='none';return}B.style.display='block';
-    B.innerHTML=`<div class="mut" style="margin-bottom:6px">Toca el lado cuyas puertas y ventanas vas a medir. El punto rojo marca la esquina de inicio. Mides al borde del hueco; en puertas, el paso libre (hoja).</div><div style="display:flex;gap:6px"><button class="sec" id="czHx">✕ Salir</button></div>`;
+    B.innerHTML=`<div class="mut" style="margin-bottom:6px">Toca el lado cuyas puertas y ventanas vas a medir. El punto rojo marca la esquina de inicio. Mides al borde del hueco; en puertas, el paso libre (hoja). En cada hueco eliges desde dónde mides: esquina de inicio, hueco anterior o esquina final.</div><div style="display:flex;gap:6px"><button class="sec" id="czHx">✕ Salir</button></div>`;
     B.querySelector('#czHx').onclick=()=>setMode('shu')}
   function shuItems(i){return cz.room.openings.map((o,k)=>({o,k})).filter(x=>x.o.edge===i&&!x.o.cid&&(x.o.tipo==='puerta'||x.o.tipo==='ventana')).sort((a,b)=>a.o.pos-b.o.pos).map(x=>x.k)}
   function shuTap(best){const s=cz.shu;if(!s||best<0)return;
@@ -1334,20 +1334,24 @@ function croquizar(rid,linkTo){
     const c=compute(cz.room);if(!c.hasScale){toast('Primero mide algún lado para tener escala');return}
     const its=shuItems(best);if(!its.length){toast('El lado '+(best+1)+' no tiene puertas ni ventanas');return}
     try{if(!seqAc)seqAc=new (window.AudioContext||window.webkitAudioContext)();seqAc.resume()}catch(_){}
-    const steps=[];its.forEach((k,j)=>{steps.push({t:j?'g':'d',j});steps.push({t:'w',j})});
-    s.edge=best;s.its=its;s.steps=steps;s.i=0;s.run=true;s.pushed=false;shuBar();shuOpen()}
-  function shuOpen(){const s=cz.shu;if(!s)return;const st=s.steps[s.i],o=cz.room.openings[s.its[st.j]],nm='hueco '+(st.j+1)+' ('+(o.tipo==='ventana'?'ventana':'puerta')+')';let t,m;
-    if(st.t==='d'){t='Esquina → '+nm;m='Desde la esquina de inicio (punto rojo) hasta el borde del hueco. Actual: '+m2(o.pos)+' m.'}
-    else if(st.t==='g'){t='Hueco '+st.j+' → hueco '+(st.j+1);m='Distancia libre entre los dos huecos. Actual: '+m2(o.pos-(cz.room.openings[s.its[st.j-1]].pos+cz.room.openings[s.its[st.j-1]].w))+' m.'}
+    const steps=[];its.forEach((k,j)=>{steps.push({t:'p',j});steps.push({t:'w',j})});
+    s.edge=best;s.its=its;s.steps=steps;s.ref=its.map((k,j)=>j?'prev':'ini');s.anc={};s.i=0;s.run=true;s.pushed=false;shuBar();shuOpen()}
+  function shuOpen(){const s=cz.shu;if(!s)return;const R=cz.room,st=s.steps[s.i],o=R.openings[s.its[st.j]],nm='hueco '+(st.j+1)+' ('+(o.tipo==='ventana'?'ventana':'puerta')+')',rf=s.ref[st.j];let t,m;
+    if(st.t==='p'){const pv=st.j?R.openings[s.its[st.j-1]]:null,c=compute(R),L=dist(c.P[s.edge],c.P[(s.edge+1)%c.n]);
+      if(rf==='ini'){t='Esquina inicio (●) → '+nm;m='Hasta el borde del hueco más cercano a la esquina de inicio. Actual: '+m2(o.pos)+' m.'}
+      else if(rf==='prev'){t='Hueco '+st.j+' → hueco '+(st.j+1);m='Distancia libre entre los dos huecos. Actual: '+m2(o.pos-(pv.pos+pv.w))+' m.'}
+      else{t=nm+' → esquina final';m='Desde el borde del hueco hasta la esquina final del lado. Actual: '+m2(L-o.pos-o.w)+' m.'}}
     else{t='Ancho del '+nm;m=(o.tipo==='puerta'?'Paso libre (ancho de hoja)':'Ancho del hueco')+'. Actual: '+m2(o.w)+' m. Vacío = mantener.'}
     cz.sel=s.edge;openSheet({kind:'hpos',shu:true,t,m});
-    const R=cz.sqR;R.style.display='block';R.innerHTML=`<b>Medida ${s.i+1} de ${s.steps.length}</b> · lado ${s.edge+1}<div style="display:flex;gap:6px;margin-top:6px"><button class="sec" id="czHb">◀ Atrás</button><button class="sec" id="czHs">Saltar ▶</button><button class="sec" id="czHe">⏹ Terminar</button></div>`;
-    R.querySelector('#czHb').onclick=()=>{s.i=Math.max(0,s.i-1);shuOpen()};R.querySelector('#czHs').onclick=()=>shuAdvance(1,false);R.querySelector('#czHe').onclick=()=>shuStop();draw()}
+    const P=cz.sqR;P.style.display='block';
+    const opt=(k,l)=>`<button class="${rf===k?'':'sec'}" data-rf="${k}" style="padding:7px 9px;font-size:14px">${l}</button>`;
+    P.innerHTML=`<b>Medida ${s.i+1} de ${s.steps.length}</b> · lado ${s.edge+1}`+(st.t==='p'?`<div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap"><span class="mut" style="align-self:center">Desde:</span>${opt('ini','● Esquina inicio')}${st.j?opt('prev','Hueco anterior'):''}${opt('fin','Esquina final')}</div>`:'')+`<div style="display:flex;gap:6px;margin-top:6px"><button class="sec" id="czHb">◀ Atrás</button><button class="sec" id="czHs">Saltar ▶</button><button class="sec" id="czHe">⏹ Terminar</button></div>`;
+    P.querySelectorAll('[data-rf]').forEach(bt=>bt.onclick=()=>{s.ref[st.j]=bt.dataset.rf;shuOpen()});
+    P.querySelector('#czHb').onclick=()=>{s.i=Math.max(0,s.i-1);shuOpen()};P.querySelector('#czHs').onclick=()=>shuAdvance(1,false);P.querySelector('#czHe').onclick=()=>shuStop();draw()}
   function shuApply(v){const s=cz.shu,R=cz.room,st=s.steps[s.i],o=R.openings[s.its[st.j]],c=compute(R),L=dist(c.P[s.edge],c.P[(s.edge+1)%c.n]);
     if(v!==null){let pos=o.pos,w=o.w;
-      if(st.t==='w'){if(v<20||v>L-10){toast('Ancho no válido (de 0,20 a '+m2(L-10)+' m)');return false}w=v}
-      else if(st.t==='d')pos=v;
-      else{const p=R.openings[s.its[st.j-1]];pos=p.pos+p.w+v}
+      if(st.t==='w'){if(v<20||v>L-10){toast('Ancho no válido (de 0,20 a '+m2(L-10)+' m)');return false}w=v;const an=s.anc[st.j];if(an&&an.r==='fin')pos=L-an.v-w}
+      else{const rf=s.ref[st.j];if(rf==='ini')pos=v;else if(rf==='prev'){const p=R.openings[s.its[st.j-1]];pos=p.pos+p.w+v}else pos=L-v-w;s.anc[st.j]={r:rf,v}}
       pos=Math.max(5,pos);if(pos+w>L-5+.01){toast('No cabe: supera la longitud del lado ('+m2(L)+' m)');return false}
       if(!s.pushed){pushUndo();s.pushed=true}
       o.w=Math.round(w*10)/10;o.pos=Math.round(pos*10)/10;cz.dirty=true}
@@ -1355,8 +1359,8 @@ function croquizar(rid,linkTo){
   function shuAdvance(d,beep){const s=cz.shu;if(!s)return;clearTimeout(cz.seqT);s.i+=d;
     if(s.i>=s.steps.length){const R=cz.room,c=compute(R),e=s.edge,L=dist(c.P[e],c.P[(e+1)%c.n]),os=s.its.map(k=>R.openings[k]);let ov=false;
       for(let j=1;j<os.length;j++)if(os[j].pos<os[j-1].pos+os[j-1].w-.01)ov=true;
-      const l=os[os.length-1],rest=L-l.pos-l.w;seqBeep('fin');shuStop();
-      toast(ov?'⚠ Lado '+(e+1)+': hay huecos solapados, revisa las medidas':'✔ Lado '+(e+1)+' posicionado · resto hasta la esquina: '+m2(rest)+' m');return}
+      const l=os[os.length-1],rest=L-l.pos-l.w,fin=s.ref[s.ref.length-1]==='fin';seqBeep('fin');shuStop();
+      toast(ov?'⚠ Lado '+(e+1)+': hay huecos solapados, revisa las medidas':'✔ Lado '+(e+1)+' posicionado'+(fin?'':' · resto hasta la esquina: '+m2(rest)+' m'));return}
     if(beep)seqBeep('ok');shuOpen()}
   function shuStop(){const s=cz.shu;if(!s)return;clearTimeout(cz.seqT);s.run=false;s.edge=-1;cz.sqR.style.display='none';if(cz.sheet)closeSheet();cz.sel=-1;shuBar();draw()}
   {let last=0,fast=0;q('#czv').addEventListener('input',()=>{const n=performance.now();fast=(n-last<90)?fast+1:1;last=n;clearTimeout(cz.seqT);
