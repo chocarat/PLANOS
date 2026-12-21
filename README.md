@@ -39,6 +39,14 @@ Para un láser que envía la medida como teclado Bluetooth (como el Leica DISTO 
 3. **Medir**: cada medida del láser entra en el lado activo, suena un pitido, vibra y pasa al siguiente. Si el láser no envía Intro, la medida se acepta cuando detecta que llega tecleada de golpe.
 4. **Atrás**, **Saltar** y **Terminar**; tocar un globo salta a ese lado. Al acabar se muestra el error de cierre.
 
+### Posicionar huecos con el láser
+Cuando ya has medido la habitación y colocado las puertas y ventanas con sus medidas por defecto:
+1. En el grupo Habitación, **Posicionar huecos**, y toca el lado. El punto rojo marca la esquina de inicio.
+2. Mide en orden, siempre al borde del hueco: esquina → hueco 1, ancho del hueco 1, hueco 1 → hueco 2, ancho del hueco 2… En las puertas, el ancho es el paso libre (la hoja).
+3. Los tramos se marcan con globos numerados (rojo el actual, verde los hechos). El último tramo hasta la esquina no se mide: se calcula y se muestra al terminar.
+4. **Saltar** o Intro con el campo vacío mantienen el valor actual (por ejemplo, una puerta normalizada). **Atrás** repite una medida. Las alturas no entran en la serie: se editan en la hoja de cada hueco.
+5. Todo el lado se deshace con un solo ↶.
+
 ### Croquis, alzados, secciones y detalles
 Cada planta admite fichas acotadas que no se funden ni suman superficie.
 - **Mano alzada:** el trazo se rectifica a rectas y ángulos rectos, y un trazo redondo se reconoce como círculo. También hay línea, rectángulo, polígono, círculo y arco, con imán a vértices, horizontales y verticales.
@@ -95,6 +103,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.9
+- **Posicionar huecos** con el láser (teclado Bluetooth): por cada lado, distancia esquina → hueco, ancho de hueco y distancia entre huecos, medidas al borde del hueco (paso libre en puertas), con globos numerados, pitido y aceptación automática. Un solo ↶ deshace el lado entero.
+
 ### v2.8
 - Croquis, alzados, secciones y detalles acotados por planta: mano alzada con rectificación, herramientas de dibujo, cotas (distancias entre lados, radios, diámetros, cuadrantes) que reproporcionan el dibujo a escala, notas a mano y una hoja en el PDF.
 - Medición en secuencia con láser que funciona como teclado Bluetooth, con globos numerados, pitido y vibración, y aceptación automática de la medida.
