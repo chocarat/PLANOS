@@ -1525,7 +1525,7 @@ function fcPage(e,p,f,idx,tot,imgs,ph){
   return o}
 async function fcEd(fid){
   const e=C(),p=PL(),f=(p.fichas||[]).find(x=>x.id===fid);if(!f||!f.foto)return;f.fc=f.fc||[];
-  let img=null;const bl=await fotoBlob(e,f.foto);if(bl){try{img=await createImageBitmap(bl)}catch(_){}}
+  if(DIR)await permisoDir();let img=null;const bl=await fotoBlob(e,f.foto);if(bl){try{img=await createImageBitmap(bl)}catch(_){}}
   const st={tool:'c',undo:[],view:{z:1,x:0,y:0},ptrs:new Map(),g:null,sheet:null,hl:null,seq:null,col:f.fcc||0,moved:false};
   const ov=document.createElement('div');ov.className='ann';ov.id='fcov';
   const TB=[['c','↔','Cota'],['t','T','Texto'],['f','➜','Flecha'],['g','💬','Globo'],['m','✥','Mover'],['x','⌫','Borrar']];
@@ -1606,7 +1606,7 @@ async function fcEd(fid){
   cv.addEventListener('wheel',ev=>{ev.preventDefault();const r=rect(),mx=(ev.clientX-r.left-V().x)/V().z,my=(ev.clientY-r.top-V().y)/V().z,z=Math.max(.05,Math.min(40,V().z*(ev.deltaY<0?1.15:1/1.15)));V().z=z;V().x=ev.clientX-r.left-mx*z;V().y=ev.clientY-r.top-my*z;draw()},{passive:false});
   function draw(){if(!ov.isConnected)return;const r=rect(),k=window.devicePixelRatio||1,z=V().z,u=1/z;ctx.setTransform(k,0,0,k,0,0);ctx.fillStyle='#2b2b2b';ctx.fillRect(0,0,r.width,r.height);
     ctx.save();ctx.setTransform(k*z,0,0,k*z,k*V().x,k*V().y);
-    if(img)ctx.drawImage(img,0,0,IW,IH);else{ctx.fillStyle='#555';ctx.fillRect(0,0,IW,IH);ctx.fillStyle='#ddd';ctx.font=(IW/22)+'px system-ui';ctx.textAlign='center';ctx.fillText('Foto no disponible en este dispositivo',IW/2,IH/2)}
+    if(img)ctx.drawImage(img,0,0,IW,IH);else{ctx.fillStyle='#555';ctx.fillRect(0,0,IW,IH);ctx.fillStyle='#ddd';ctx.font=(IW/22)+'px system-ui';ctx.textAlign='center';ctx.fillText('Foto no disponible: concede permiso a la carpeta',IW/2,IH/2)}
     fcDraw(ctx,f,{hl:st.hl});
     if(st.tool==='m'||st.tool==='x'){f.fc.forEach(a=>fcPts(a).forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,7*u,0,TAU);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5*u;ctx.strokeStyle='#c9487f';ctx.stroke()}))}
     const g=st.g;if(g&&(g.t==='c'||g.t==='f')){ctx.save();ctx.strokeStyle='#00e5ff';ctx.lineWidth=3*u;ctx.setLineDash([8*u,6*u]);ctx.beginPath();ctx.moveTo(g.a.x,g.a.y);ctx.lineTo(g.b.x,g.b.y);ctx.stroke();ctx.restore();
