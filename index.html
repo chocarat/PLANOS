@@ -1539,7 +1539,7 @@ async function fcEd(fid){
   const q=s=>ov.querySelector(s),cv=q('#fzc'),ctx=cv.getContext('2d'),rect=()=>cv.getBoundingClientRect(),V=()=>st.view;
   const IW=f.foto.w,IH=f.foto.h;
   const M2=(sx,sy)=>({x:(sx-V().x)/V().z,y:(sy-V().y)/V().z}),evM=ev=>{const r=rect();return M2(ev.clientX-r.left,ev.clientY-r.top)},R=()=>16/V().z;
-  const HINT={c:'Cota: arrastra de un punto a otro sobre la foto (la lupa ayuda a afinar). Toca una cota para cambiar su medida.',t:'Texto: toca donde quieras escribir. Toca un texto para editarlo.',f:'Flecha: arrastra desde la cola hasta la punta.',g:'Globo: toca el punto señalado y escribe el texto; el globo se mueve con ✥.',m:'Mover: arrastra extremos o elementos; toca uno para editarlo. Arrastra el fondo para desplazar la foto.',x:'Borrar: toca un elemento.'};
+  const HINT={c:'Cota: arrastra de un punto a otro y sigue trazando líneas. Las medidas se dan después: toca una cota o usa ⏩ para ir en orden.',t:'Texto: toca donde quieras escribir. Toca un texto para editarlo.',f:'Flecha: arrastra desde la cola hasta la punta.',g:'Globo: toca el punto señalado y escribe el texto; el globo se mueve con ✥.',m:'Mover: arrastra extremos o elementos; toca uno para editarlo. Arrastra el fondo para desplazar la foto.',x:'Borrar: toca un elemento.'};
   const pushU=()=>{st.undo.push(JSON.stringify(f.fc));if(st.undo.length>60)st.undo.shift();ubtn()};
   const ubtn=()=>{q('#fcU').textContent='↶'+(st.undo.length?' '+st.undo.length:'');const n=f.fc.filter(a=>a.k==='c'&&a.v==null).length;q('#fcQ').textContent='⏩'+(n?' '+n:'')};
   const chg=()=>{ubtn();save()};
@@ -1593,7 +1593,7 @@ async function fcEd(fid){
     draw()}
   function onUp(ev){const had=st.ptrs.has(ev.pointerId);st.ptrs.delete(ev.pointerId);if(st.ptrs.size<2)st.pz=null;if(!had)return;
     const g=st.g;if(!g)return;if(st.ptrs.size>0){st.g=null;return}st.g=null;const m=evM(ev),t=st.tool,fs=fcBase(f);
-    if(g.t==='c'){if(dist(g.a,g.b)*V().z>14){pushU();const a={id:uid(),k:'c',a:g.a,b:g.b,v:null,c:st.col};f.fc.push(a);cotaSheet(a,true)}
+    if(g.t==='c'){if(dist(g.a,g.b)*V().z>14){pushU();const a={id:uid(),k:'c',a:g.a,b:g.b,v:null,c:st.col};f.fc.push(a);chg()}
       else{const h=fcHit(f,m,R());if(h&&h.a.k==='c'){cotaSheet(h.a,false)}}}
     else if(g.t==='f'){if(dist(g.a,g.b)*V().z>14){pushU();f.fc.push({id:uid(),k:'f',a:g.a,b:g.b,c:st.col});chg()}}
     else if(g.t==='mv'){if(!st.moved){const a=g.h.a;if(a.k==='c')cotaSheet(a,false);else if(a.k==='t'||a.k==='g')textSheet(a,false,a.k==='t'?'Texto':'Globo')}else chg()}
