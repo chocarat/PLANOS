@@ -15,6 +15,7 @@ PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los
 - **Enlaza** las habitaciones por una puerta compartida o por una pared con cota y las **funde** en una planta conjunta.
 - Genera un **PDF A4 a escala** y un **DXF** de la planta conjunta, con capas.
 - Hace fotos en ráfaga por habitación y detalles con foto y nota, guardados en la carpeta del expediente.
+- **Borrado al toque** de elementos (puertas, ventanas, pilares, escaleras, huecos y tramos) con el botón 🗑 del croquizador.
 - **Bloqueo de giro de pantalla** en el croquizador, en los croquis y en los fotocroquis (activado por defecto), para poder girar la tablet al dibujar.
 - Funciona sin conexión una vez instalada y no usa librerías externas.
 
@@ -109,6 +110,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.12 (23/12/2026)
+- **Borrar al toque:** botón 🗑 en la barra superior del croquizador. Con el modo activo, tocar una puerta, ventana, armario, sanitario, pilar, escalera, hueco de forjado o tramo suelto lo borra directamente (↶ lo recupera). Se sale volviendo a pulsar 🗑.
+
 ### v2.11 (23/12/2026)
 - **Bloqueo de giro de pantalla** (🔒/🔓) en el croquizador de habitaciones, en los croquis y en los fotocroquis, activado por defecto al abrirlos y desbloqueado al cerrarlos.
 - Los **valores por defecto** (espesor de muros y tabiques, ancho y alto de puerta, lado del pilar) pasan de Ajustes a los **Datos generales de cada expediente**, con los mismos valores iniciales, y se añade el **antepecho de ventanas** por defecto (1 m).
