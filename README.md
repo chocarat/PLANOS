@@ -2,7 +2,7 @@
 
 > **Aviso.** Esta aplicación se ha creado para uso personal de su autor y se publica tal cual, sin garantía de ningún tipo. Quien la utilice lo hace bajo su exclusiva responsabilidad. El autor no responde de los daños, pérdidas de datos o perjuicios derivados de su uso, ni de la exactitud de los documentos que genera, que debe revisar y firmar el técnico competente. No sustituye al criterio profesional ni a la normativa aplicable.
 
-PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los trazos, introduces las medidas con el láser y obtiene superficies, un PDF a escala con resumen de carpinterías, un DXF de la planta conjunta y fotos de apoyo al levantamiento. Además admite croquis, alzados, secciones y detalles acotados, y una tabla para completar los datos de los huecos.
+PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los trazos, introduces las medidas con el láser y obtiene superficies, un PDF a escala con resumen de carpinterías, un DXF de la planta conjunta y fotos de apoyo al levantamiento. Además admite croquis, alzados, secciones y detalles acotados, fotocroquis (croquis sobre foto) y una tabla para completar los datos de los huecos.
 
 **Abrir la app:** https://chocarat.github.io/PLANOS/
 
@@ -10,11 +10,12 @@ PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los
 - Croquiza cada **habitación** a mano alzada, con el dedo o el lápiz. El contorno se rectifica a 0°, 90° y 45° y las medidas del láser lo ajustan a escala, con el error de cierre repartido.
 - Distingue **muros y tabiques** con su espesor, y coloca **huecos y elementos**: puertas (abatible, corredera, corredera exterior, doble, hueco sin carpintería), ventanas (también en esquina), armarios, sanitarios, pilares, escaleras con recorrido, huecos de forjado, tabiques sueltos, antepechos y barandillas.
 - **Mide en secuencia** con un láser que funciona como teclado Bluetooth: eliges el orden de los lados y cada medida pasa sola al siguiente.
-- Añade a cada planta **croquis, alzados, secciones y detalles** acotados, cuyo dibujo se ajusta a las cotas.
+- Añade a cada planta **croquis, alzados, secciones y detalles** acotados, y **fotocroquis**: una foto sobre la que se ponen cotas, textos, flechas y globos.
 - Tiene una **tabla de huecos** editable (apertura, hojas, material, vidrio, persiana, estado) con autorrelleno por referencia.
 - **Enlaza** las habitaciones por una puerta compartida o por una pared con cota y las **funde** en una planta conjunta.
 - Genera un **PDF A4 a escala** y un **DXF** de la planta conjunta, con capas.
 - Hace fotos en ráfaga por habitación y detalles con foto y nota, guardados en la carpeta del expediente.
+- **Bloqueo de giro de pantalla** en el croquizador, en los croquis y en los fotocroquis (activado por defecto), para poder girar la tablet al dibujar.
 - Funciona sin conexión una vez instalada y no usa librerías externas.
 
 ## Cómo funciona
@@ -23,10 +24,13 @@ PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los
 No hay cuenta ni servidor propio. La app se descarga desde GitHub Pages y todos los datos se guardan en el navegador del dispositivo (IndexedDB). Es independiente del resto de apps de la suite, aunque comparten dominio, por lo que no conviene borrar los datos del sitio.
 
 ### Expedientes, plantas y habitaciones
-Un **expediente** reúne los datos generales (nombre de la obra, tipo de elemento, titular, dirección, logos). Cada expediente tiene **plantas**, que se pueden reordenar arrastrando, y cada planta tiene sus habitaciones, sus fichas de croquis y sus plantas conjuntas. La lista de expedientes es solo un índice y los datos de cada uno se cargan al abrirlo.
+Un **expediente** reúne los datos generales (nombre de la obra, tipo de elemento, titular, dirección, logos y valores por defecto). Cada expediente tiene **plantas**, que se pueden reordenar arrastrando, y cada planta tiene sus habitaciones, sus fichas de croquis y sus plantas conjuntas. La lista de expedientes es solo un índice y los datos de cada uno se cargan al abrirlo.
+
+### Valores por defecto por expediente
+En Datos generales de cada expediente se definen los espesores de muros (30 cm) y tabiques (10 cm), el ancho (0,72 m) y alto (2,03 m) de puerta, el lado del pilar (0,30 m) y el antepecho de las ventanas (1 m). Cada expediente puede tener los suyos; los expedientes anteriores conservan los valores que había en Ajustes.
 
 ### El croquizador
-Se dibuja el contorno a mano alzada y se mide cada lado. La barra de herramientas está agrupada en Habitación, Huecos y Elementos, y se puede plegar para dejar el lienzo casi a pantalla completa.
+Se dibuja el contorno a mano alzada y se mide cada lado. La barra de herramientas está agrupada en Habitación, Huecos y Elementos, y se puede plegar para dejar el lienzo casi a pantalla completa. El botón 🔒 de la barra bloquea el giro de pantalla (activado al abrirlo).
 - **Escala:** un lado sin medir se dibuja discontinuo; con un solo lado sin medir, la app lo calcula. Un botón de medida total deduce los lados intermedios.
 - **Huecos:** cada uno lleva un código (P, PC, PE, PD, H, V, VE, AR…). El número se asigna por ancho creciente y las variantes se numeran P1.1, P1.2… según alto, antepecho y los datos de la tabla de huecos.
 - **Elementos:** pilares con distancias a paredes, escaleras con recorrido dibujado, peldaños y huella media, hueco de forjado y sanitarios.
@@ -53,6 +57,7 @@ Cada planta admite fichas acotadas que no se funden ni suman superficie.
 - **Cotas:** entre dos puntos (alineada, horizontal o vertical), entre dos lados paralelos (distancia perpendicular), longitud de un lado, radio y diámetro, y desde vértices, centros y cuadrantes.
 - **Reproporción:** la primera cota con valor fija la escala y cada cota nueva ajusta el dibujo manteniendo los lados rectos. Si las cotas se contradicen, avisa con el error en cm.
 - **Notas a mano** con tres colores, dos grosores y goma.
+- **Fotocroquis:** se parte de una foto y se añaden cotas, textos, flechas y globos.
 - Salen en el PDF de la planta, una hoja por ficha, a escala 1:N si hay cotas con medida. No generan DXF.
 
 ### Tabla de huecos
@@ -89,6 +94,7 @@ Las fotos no van en ninguna copia JSON: están en la subcarpeta `Fotos` de cada 
 | Carpeta de guardado, copia e intercambio | Sí | No |
 | PDF y DXF | Se guardan en la carpeta | Se descargan |
 | Láser como teclado Bluetooth | Sí | Sin probar |
+| Bloqueo de giro desde la app | Sí (puede pasar a pantalla completa) | No (usar el bloqueo del sistema) |
 
 ## Instalación
 En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (ordenador) o **Añadir a pantalla de inicio** (móvil). En Safari, Compartir y Añadir a pantalla de inicio. Para cambiar el icono hay que desinstalar y volver a instalar la app, tras hacer una copia de seguridad.
@@ -103,6 +109,13 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.11 (23/12/2026)
+- **Bloqueo de giro de pantalla** (🔒/🔓) en el croquizador de habitaciones, en los croquis y en los fotocroquis, activado por defecto al abrirlos y desbloqueado al cerrarlos.
+- Los **valores por defecto** (espesor de muros y tabiques, ancho y alto de puerta, lado del pilar) pasan de Ajustes a los **Datos generales de cada expediente**, con los mismos valores iniciales, y se añade el **antepecho de ventanas** por defecto (1 m).
+
+### v2.10
+- **Fotocroquis:** foto sobre la que se ponen cotas, textos, flechas y globos.
+
 ### v2.9
 - **Posicionar huecos** con el láser (teclado Bluetooth): por cada lado, distancia (desde la esquina de inicio, el hueco anterior o la esquina final, a elegir en cada hueco) y ancho de hueco, medidas al borde del hueco (paso libre en puertas), con globos numerados, pitido y aceptación automática. Un solo ↶ deshace el lado entero.
 
