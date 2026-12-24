@@ -25,7 +25,7 @@ PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los
 No hay cuenta ni servidor propio. La app se descarga desde GitHub Pages y todos los datos se guardan en el navegador del dispositivo (IndexedDB). Es independiente del resto de apps de la suite, aunque comparten dominio, por lo que no conviene borrar los datos del sitio.
 
 ### Expedientes, plantas y habitaciones
-Un **expediente** reúne los datos generales (nombre de la obra, tipo de elemento, titular, dirección, logos y valores por defecto). Cada expediente tiene **plantas**, que se pueden reordenar arrastrando, y cada planta tiene sus habitaciones, sus fichas de croquis y sus plantas conjuntas. La lista de expedientes es solo un índice y los datos de cada uno se cargan al abrirlo.
+Un **expediente** reúne los datos generales (nombre de la obra, tipo de elemento, fecha, titular, dirección, referencia catastral, plano de situación, fotografías de referencia, logos y valores por defecto). Cada expediente tiene **plantas**, que se pueden reordenar arrastrando, y cada planta tiene sus habitaciones, sus fichas de croquis y sus plantas conjuntas. La lista de expedientes es solo un índice y los datos de cada uno se cargan al abrirlo.
 
 ### Valores por defecto por expediente
 En Datos generales de cada expediente se definen los espesores de muros (30 cm) y tabiques (10 cm), el ancho (0,72 m) y alto (2,03 m) de puerta, el lado del pilar (0,30 m) y el antepecho de las ventanas (1 m). Cada expediente puede tener los suyos; los expedientes anteriores conservan los valores que había en Ajustes.
@@ -73,7 +73,7 @@ La pestaña **Huecos** del expediente reúne todos los huecos para completarlos 
 Las habitaciones se enlazan por una puerta compartida (o un hueco sin carpintería) o por una pared compartida con una cota. **Fundir planta** propone correcciones dentro de una tolerancia, avisa de incoherencias y solapes y crea la planta conjunta, que se puede retocar con nodos y espesores.
 
 ### PDF y DXF
-- **PDF A4 a escala:** una hoja por planta conjunta y por habitación, con cotas interiores, huecos con su referencia, barra de 1 m y datos del estudio; hojas de detalles y de fotos; fichas de croquis; resumen de carpinterías, resumen de superficies y ficha de huecos.
+- **PDF A4 a escala:** portada opcional con los datos generales, el plano de situación y la fotografía principal; una hoja por planta conjunta y por habitación, con cotas interiores, huecos con su referencia, barra de 1 m y datos del estudio; hojas de detalles y de fotos; fichas de croquis; resumen de carpinterías, resumen de superficies y ficha de huecos.
 - **DXF** de la planta conjunta en formato R12, en metros y a escala 1:1, con capas (muros y tabiques fundidos, huecos, puertas, ventanas, armarios, sanitarios, pilares, antepechos, barandillas, escaleras, cotas y textos).
 
 ### Carpeta de guardado
@@ -110,6 +110,11 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.13 (24/12/2026)
+- **Datos generales ampliados:** nuevos campos de fecha del levantamiento y referencia catastral, plano de situación (con pie opcional) y fotografías de referencia (con pie, ordenables; la primera es la principal).
+- **Portada en el PDF:** primera página con título, nombre del expediente, dirección, tipo de elemento, referencia catastral, titular, fecha, logos, plano de situación y primera fotografía. Si hay más fotografías, van en una página aparte («Fotografías de referencia», 6 por página). Se puede desactivar en Datos generales («Incluir portada y fotografías de referencia en el PDF»). La numeración de páginas lo tiene en cuenta.
+- Los expedientes anteriores siguen igual: la portada se genera con los datos que tengan.
+
 ### v2.12 (23/12/2026)
 - **Borrar al toque:** botón 🗑 en la barra superior del croquizador. Con el modo activo, tocar una puerta, ventana, armario, sanitario, pilar, escalera, hueco de forjado o tramo suelto lo borra directamente (↶ lo recupera). Se sale volviendo a pulsar 🗑.
 

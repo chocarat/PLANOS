@@ -45,7 +45,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='2.12',FECHA_V='23/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='2.13',FECHA_V='24/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -439,7 +439,7 @@ async function adoptar(){const keep=[];let falta=0;for(const e of S.exps){if(!e.
 const C=()=>S.exps.find(x=>x.id===view.id);
 const PL=()=>C().plantas.find(p=>p.id===view.hid);
 const target=t=>t==='k'?PL():t==='s'?S.studio:t==='t'?S.studio.tec:t==='f'?S.fmt:C();
-function normE(e){e.logos=e.logos||[];e.plantas=e.plantas||[];e.plantas.forEach(p=>{p.rooms=p.rooms||[];p.conjs=p.conjs||[];p.fichas=p.fichas||[];p.fichas.forEach(f=>{f.items=f.items||[];f.cotas=f.cotas||[];f.notes=f.notes||[];if(f.foto)f.fc=f.fc||[]})});e.mod=e.mod||0}
+function normE(e){e.logos=e.logos||[];e.fachadas=e.fachadas||[];e.plantas=e.plantas||[];e.plantas.forEach(p=>{p.rooms=p.rooms||[];p.conjs=p.conjs||[];p.fichas=p.fichas||[];p.fichas.forEach(f=>{f.items=f.items||[];f.cotas=f.cotas||[];f.notes=f.notes||[];if(f.foto)f.fc=f.fc||[]})});e.mod=e.mod||0}
 function norm(){S.fmt=Object.assign({},FMT0,S.fmt||{});S.studio=S.studio||{};S.studio.tec=S.studio.tec||{};S.exps=S.exps||[];S.exps.forEach(e=>{if(!e.stub)normE(e)})}
 
 const XDIR='Intercambio';let XT=null,xBusy=false;
@@ -517,18 +517,29 @@ function vHome(){
     ${(e.stub?(e.pl||[]):e.plantas.map(p=>({id:p.id,nombre:p.nombre,n:p.rooms.length}))).map(p=>`<div class="chk" onclick="go('planta','${e.id}','${p.id}')"><b>${esc(p.nombre)||'(sin nombre)'}</b><small>${p.n} hab.</small></div>`).join('')}</div>`});
   return h}
 function vExp(){const e=C();
-  return `<div class="card"><h3>Expediente</h3>${fl('nombre','Nº de expediente / nombre de la obra')}${fl('tipoElem','Tipo de elemento',{list:L.elem})}</div>
+  return `<div class="card"><h3>Expediente</h3>${fl('nombre','Nº de expediente / nombre de la obra')}${fl('tipoElem','Tipo de elemento',{list:L.elem})}${fl('fecha','Fecha del levantamiento',{type:'date'})}</div>
   <div class="card"><h3>Titular / promotor</h3>${fl('titular','Nombre / razón social')}<div class="grid2">${fl('ttel','Teléfono')}${fl('temail','Email')}</div></div>
   <div class="card"><h3>Elemento croquizado</h3><div class="grid2">${fl('tipoVia','Tipo de vía',{list:L.via})}${fl('numero','Número')}</div>${fl('via','Vía')}
-  <div class="grid2">${fl('piso','Piso / puerta')}${fl('cp','Código postal')}</div><div class="grid2">${fl('poblacion','Población')}${fl('provincia','Provincia')}</div></div>
+  <div class="grid2">${fl('piso','Piso / puerta')}${fl('cp','Código postal')}</div><div class="grid2">${fl('poblacion','Población')}${fl('provincia','Provincia')}</div>${fl('refCat','Referencia catastral')}</div>
   <div class="card"><h3>Valores por defecto de este expediente</h3><p class="mut">Se aplican al croquizar este expediente (espesores, puertas, pilares y antepechos). Cada expediente puede tener los suyos.</p>
   <div class="grid2"><div><label>Espesor de muros (cm)</label><input type="number" step="1" min="1" max="200" value="${esc(dv('espMuro'))}" oninput="setDef('espMuro',this.value)"></div><div><label>Espesor de tabiques (cm)</label><input type="number" step="1" min="1" max="200" value="${esc(dv('espTab'))}" oninput="setDef('espTab',this.value)"></div></div>
   <div class="grid2"><div><label>Ancho de puerta (m)</label><input type="text" inputmode="decimal" value="${esc(dv('puerta'))}" oninput="setDef('puerta',this.value)"></div><div><label>Alto de puerta (m)</label><input type="text" inputmode="decimal" value="${esc(dv('pAlt'))}" oninput="setDef('pAlt',this.value)"></div></div>
   <div class="grid2"><div><label>Lado del pilar (m)</label><input type="text" inputmode="decimal" value="${esc(dv('pilar'))}" oninput="setDef('pilar',this.value)"></div><div><label>Antepecho de ventanas (m)</label><input type="text" inputmode="decimal" value="${esc(dv('antep'))}" oninput="setDef('antep',this.value)"></div></div></div>
   <div class="card"><h3>Observaciones</h3><textarea id="objeto" data-t="o" data-k="objeto" placeholder="Motivo del croquis, estado, accesos…">${esc(e.objeto)}</textarea><button class="sec" onclick="dictar('objeto')">🎤 Dictar</button></div>
+  <div class="card"><h3>Plano de situación</h3>${planoUI()}</div>
+  <div class="card"><h3>Fotografías de referencia</h3>${fachadasUI()}</div>
+  <div class="card"><h3>Portada</h3><label class="chk" style="border:0"><input type="checkbox" data-t="o" data-k="portada" ${e.portada!==false?'checked':''}>Incluir portada y fotografías de referencia en el PDF</label><p class="mut">La portada lleva los datos generales, la fecha, el plano de situación y la primera fotografía. Si hay más fotografías, van en una página aparte.</p></div>
   <div class="card"><h3>Logos de este expediente (cabecera del PDF, derecha)</h3>${e.logos.map((l,i)=>`<div style="display:inline-block;text-align:center;margin:4px 8px 4px 0"><img src="${l.data}" style="max-height:50px;max-width:140px;display:block;border:1px solid #ddd;padding:3px"><button class="red" onclick="delLogo(${i})">✕</button></div>`).join('')}
   <label>Añadir logos</label><input type="file" accept="image/*" multiple onchange="addLogos(this)"><p class="mut">El logo del estudio (izquierda) se configura en Ajustes.</p></div>
   <button class="sec" onclick="go('home')">Volver</button><button onclick="generarPDF('${e.id}',this)">📄 Generar PDF</button><button class="sec" onclick="exportarExp()">📤 Exportar expediente</button><button class="red" onclick="delExp()">Borrar expediente</button>`}
+const btnFile=(txt,extra,fn,sec)=>`<label style="display:inline-block;background:${sec?'#e3e8ef':VERDE};color:${sec?VERDE:'#fff'};padding:11px 14px;border-radius:8px;margin:4px 4px 4px 0">${txt}<input type="file" accept="image/*" ${extra} hidden onchange="${fn}"></label>`;
+function planoUI(){const e=C(),im=e.plano;return `<div>${im?`<img src="${im.data}" style="max-width:100%;max-height:220px;display:block;margin:6px 0;border-radius:6px"><input type="text" data-t="o" data-k="planoPie" value="${esc(e.planoPie)}" placeholder="Pie de imagen (opcional)"><button class="red" onclick="delImg('plano')">✕ Quitar</button>`:''}<div>${btnFile('🖼 '+(im?'Cambiar plano':'Añadir plano'),'',"setImg('plano',this)",1)}</div></div>`}
+function fachadasUI(){const e=C();return `<div>${e.fachadas.map((im,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #eee"><img src="${im.data}" style="width:96px;border-radius:6px"><div style="flex:1"><input type="text" value="${esc(im.pie)}" placeholder="${i===0?'Fachada principal':'Fotografía '+(i+1)}" oninput="C().fachadas[${i}].pie=this.value;save()"><button class="sec" onclick="moveFach(${i},-1)">↑</button><button class="sec" onclick="moveFach(${i},1)">↓</button><button class="red" onclick="delFach(${i})">✕</button></div></div>`).join('')}<div>${btnFile('📷 Hacer foto','capture="environment"',"addFach(this)")}${btnFile('🖼 Galería','multiple',"addFach(this)",1)}</div><p class="mut">La primera foto es la principal y sale en la portada.</p></div>`}
+async function setImg(k,inp){const f=inp.files[0];if(!f)return;try{const r=await reduce(f,1800,'image/jpeg',.85);C()[k]={data:r.data,w:r.w,h:r.h};save();render()}catch(e){alert('Error con la imagen: '+e.message)}inp.value=''}
+function delImg(k){delete C()[k];save();render()}
+async function addFach(inp){try{for(const f of [...inp.files]){const r=await reduce(f,1280,'image/jpeg');C().fachadas.push({data:r.data,w:r.w,h:r.h,pie:''})}}catch(e){alert('Error con la imagen: '+e.message)}inp.value='';save();render()}
+function delFach(i){C().fachadas.splice(i,1);save();render()}
+function moveFach(i,d){const f=C().fachadas,j=i+d;if(j<0||j>=f.length)return;[f[i],f[j]]=[f[j],f[i]];save();render()}
 const m2r=x=>Math.round(x/100)/100,rd2=v=>Math.round(v*100)/100,fm2=v=>v.toFixed(2).replace('.',',');
 function huecoAreas(r){const a={e:[],h:[]};(r.huecos||[]).forEach(h=>{try{const v=hueCm(h).area;(h.tipo==='e'?a.e:a.h).push({h,v})}catch(_){}});return a}
 function supPlanta(p){const rooms=[],escs=[];let util=0,esc=0,hf=0,ok=0;
@@ -2689,6 +2700,44 @@ function supPage(e,ch,idx,tot,imgs,k){
   const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
   if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
   return o}
+function refImg(d,imgs){if(!d||!d.data)return null;try{const im={name:'Pt'+(imgs.length+1),bin:atob(d.data.split(',')[1]),w:d.w,h:d.h,side:'P'};imgs.push(im);return im}catch(_){return null}}
+function refList(e,imgs){const l=[];if(e.plano){const im=refImg(e.plano,imgs);if(im)l.push({im,cap:e.planoPie||'Plano de situación'})}(e.fachadas||[]).forEach((f,i)=>{const im=refImg(f,imgs);if(im)l.push({im,cap:f.pie||(i===0?'Fachada principal':'Fotografía '+(i+1))})});return l}
+function wrapT(t,n){const r=[];let c='';String(t||'').split(/\s+/).filter(Boolean).forEach(x=>{if(c&&(c+' '+x).length>n){r.push(c);c=x}else c=c?c+' '+x:x});if(c)r.push(c);return r}
+function txtW(t,s,b){let w=0;for(const ch of String(t)){w+=/[A-ZÁÉÍÓÚÑ]/.test(ch)?.70:/[ilj.,:;'|!( )]/.test(ch)?.28:/[mwMW]/.test(ch)?.85:.54}return w*s*(b?1.06:1)}
+function refCabecera(e,imgs,lh,y){let o='',xl=40,xr=555;imgs.forEach(im=>{const w=lh*im.w/im.h;if(im.side==='L'){o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xl} ${y} cm /${im.name} Do Q\n`;xl+=w+10}});imgs.filter(im=>im.side==='R').reverse().forEach(im=>{const w=lh*im.w/im.h;xr-=w;o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xr.toFixed(1)} ${y} cm /${im.name} Do Q\n`;xr-=10});return o}
+function refCaja(it,x,y,w,h){const im=it.im,ih=h-16,k=Math.min(w/im.w,ih/im.h),dw=im.w*k,dh=im.h*k,ix=x+(w-dw)/2,iy=y+16+(ih-dh)/2;let c=String(it.cap||'');const mx=Math.floor(w/4);if(c.length>mx)c=c.slice(0,mx-1)+'...';
+  return `q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${ix.toFixed(1)} ${iy.toFixed(1)} cm /${im.name} Do Q\n0.75 G 0.5 w ${ix.toFixed(1)} ${iy.toFixed(1)} ${dw.toFixed(1)} ${dh.toFixed(1)} re S\n0 G\nBT /F1 8 Tf ${(x+w/2-txtW(c,8)/2).toFixed(1)} ${(y+3).toFixed(1)} Td (${latin(c)}) Tj ET\n`}
+function portadaPage(e,idx,tot,imgs,list){
+  const W=595;let o='';const st=S.studio||{};
+  const T=(txt,x,y,size,bold,center)=>{const xx=center?x-txtW(txt,size,bold)/2:x;o+=`BT /${bold?'F2':'F1'} ${size} Tf ${xx.toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
+  o+=refCabecera(e,imgs,40,785);
+  o+='0.79 0.28 0.5 RG 1.5 w 40 770 m 555 770 l S\n0 G\n';
+  T('CROQUIS DE PLANTAS',W/2,712,24,true,true);
+  T(e.nombre||'Expediente',W/2,686,16,true,true);
+  let y=666;wrapT(dirLarga(e),80).forEach(l=>{T(l,W/2,y,12,false,true);y-=15});
+  y-=14;
+  const rows=[['Tipo de elemento',e.tipoElem],['Referencia catastral',e.refCat],['Titular / promotor',e.titular],['Fecha',e.fecha?fmtF(e.fecha):new Date().toLocaleDateString('es-ES')]].filter(r=>r[1]&&String(r[1]).trim());
+  rows.forEach(r=>{const ls=wrapT(r[1],70);T(r[0],40,y,10,true);ls.forEach((l,i)=>{T(l,165,y,10,false);if(i<ls.length-1)y-=13});y-=16});
+  o+=`0.79 0.28 0.5 RG 0.5 w 40 ${(y+6).toFixed(1)} m 555 ${(y+6).toFixed(1)} l S\n0 G\n`;
+  const top=y-10,bot=110,ls=list.slice(0,2);
+  if(ls.length===1)o+=refCaja(ls[0],40,bot,515,top-bot);
+  else if(ls.length===2){o+=refCaja(ls[0],40,bot,250,top-bot);o+=refCaja(ls[1],305,bot,250,top-bot)}
+  if(st.firmante)T(st.firmante,40,64,8,false);
+  const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
+  if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
+  return o}
+function fotosRefPage(e,idx,tot,imgs,grp,k,np){
+  let o='';const st=S.studio||{};
+  const T=(txt,x,y,size,bold)=>{o+=`BT /${bold?'F2':'F1'} ${size} Tf ${x.toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
+  o+=refCabecera(e,imgs,28,802);
+  T('PLANOS · '+(e.nombre||dirCorta(e)||'Expediente'),40,786,14,true);
+  T('Fotografías de referencia'+(np>1?' ('+(k+1)+'/'+np+')':''),40,770,12,true);
+  o+='0.79 0.28 0.5 RG 1 w 40 758 m 555 758 l S\n0 G\n';
+  grp.forEach((it,i)=>{const c=i%2,r=Math.floor(i/2);o+=refCaja(it,c?305:40,745-205*(r+1)-15*r,250,205)});
+  if(st.firmante)T(st.firmante,40,64,8,false);
+  const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
+  if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
+  return o}
 function buildPDF(pages,imgs){
   const W=595,H=842,objs=['<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
   const xo=[];imgs.forEach(im=>{objs.push(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bin.length} >>\nstream\n${im.bin}\nendstream`);xo.push(`/${im.name} ${objs.length} 0 R`)});
@@ -2706,6 +2755,7 @@ async function generarPDF(id,btn,onlyId){const t=btn.textContent;btn.textContent
     const items=[];e.plantas.filter(p=>!onlyId||p.id===onlyId).forEach(p=>{(p.conjs||[]).filter(c=>c.pdf!==false&&c.rooms.length).forEach(c=>items.push([p,c,1]));p.rooms.forEach(r=>items.push([p,r,0]));(p.fichas||[]).forEach(f=>items.push([p,f,4]))});
     if(!items.length){alert('No hay habitaciones croquizadas todavía.');return}
     const imgs=logoImgs(e);
+    const PRE=[];if(e.portada!==false){const rl=refList(e,imgs);PRE.push((i,t)=>portadaPage(e,i,t,imgs,rl));const ex=rl.slice(2),np=Math.ceil(ex.length/6);for(let k=0;k<ex.length;k+=6){const g=ex.slice(k,k+6),kk=k/6;PRE.push((i,t)=>fotosRefPage(e,i,t,imgs,g,kk,np))}}const P0=PRE.length;
     if(items.some(it=>it[2]===4&&it[1].foto)){if(DIR)await permisoDir();for(const it of items){if(it[2]===4&&it[1].foto){btn.textContent='Fotocroquis…';FCIM.set(it[1],await fcPdfImg(e,it[1],imgs,imgs.length+1))}}}
     const nPh=items.reduce((a,it)=>a+(it[2]===0&&it[1].fotos&&it[1].fotos.length&&it[1].fpdf!==false?it[1].fotos.length:0),0);
     let all=items;
@@ -2718,7 +2768,7 @@ async function generarPDF(id,btn,onlyId){const t=btn.textContent;btn.textContent
         if(!r.fotos||!r.fotos.length||r.fpdf===false)continue;
         const list=[];for(const f of r.fotos){btn.textContent='Fotos '+(++c)+'/'+nT;list.push({f,im:await fotoThumb(e,f,imgs,imgs.length+1)})}
         const np=Math.ceil(list.length/12);for(let k=0;k<np;k++)all.push([p,r,2,list.slice(k*12,k*12+12),k,np,list.length])}}
-    const pfl=e.plantas.filter(p=>!onlyId||p.id===onlyId),sch=supChunks(pfl),tch=carpChunks(pfl),hch=hChunks(pfl),tot=all.length+sch.length+tch.length+hch.length;const pages=all.map((it,i)=>{const p=it[0],r=it[1],cf=it[2];return cf===4?(r.foto?fcPage(e,p,r,i+1,tot,imgs,FCIM.get(r)):fichaPage(e,p,r,i+1,tot,imgs)):cf===1?conjPage(e,p,r,i+1,tot,imgs):(cf===2?fotosPage(e,p,r,i+1,tot,imgs,it[3],it[4],it[5],it[6]):(cf===3?detPage(e,p,r,i+1,tot,imgs,it[3],it[4],it[5],it[6]):roomPage(e,p,r,i+1,tot,imgs)))}).concat(sch.map((ch,k)=>supPage(e,ch,all.length+k+1,tot,imgs,k))).concat(tch.map((ch,k)=>tablaPage(e,null,ch,all.length+sch.length+k+1,tot,imgs,k))).concat(hch.map((ch,k)=>huecosPage(e,ch,all.length+sch.length+tch.length+k+1,tot,imgs,k)));
+    const pfl=e.plantas.filter(p=>!onlyId||p.id===onlyId),sch=supChunks(pfl),tch=carpChunks(pfl),hch=hChunks(pfl),tot=P0+all.length+sch.length+tch.length+hch.length;const pages=PRE.map((f,i)=>f(i+1,tot)).concat(all.map((it,i0)=>{const i=i0+P0;const p=it[0],r=it[1],cf=it[2];return cf===4?(r.foto?fcPage(e,p,r,i+1,tot,imgs,FCIM.get(r)):fichaPage(e,p,r,i+1,tot,imgs)):cf===1?conjPage(e,p,r,i+1,tot,imgs):(cf===2?fotosPage(e,p,r,i+1,tot,imgs,it[3],it[4],it[5],it[6]):(cf===3?detPage(e,p,r,i+1,tot,imgs,it[3],it[4],it[5],it[6]):roomPage(e,p,r,i+1,tot,imgs)))})).concat(sch.map((ch,k)=>supPage(e,ch,P0+all.length+k+1,tot,imgs,k))).concat(tch.map((ch,k)=>tablaPage(e,null,ch,P0+all.length+sch.length+k+1,tot,imgs,k))).concat(hch.map((ch,k)=>huecosPage(e,ch,P0+all.length+sch.length+tch.length+k+1,tot,imgs,k)));
     const blob=buildPDF(pages,imgs);
     const pl=onlyId?'_'+String((e.plantas.find(p=>p.id===onlyId)||{}).nombre||'planta').normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,''):'';
     const name='PLANOS_'+String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_')+pl+'.pdf';
