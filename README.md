@@ -110,6 +110,13 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.14 (25/12/2026)
+- **Plato de ducha** (antes «Ducha») entre los sanitarios, y selector de **tipo de sanitario** en su ficha: permite convertir, por ejemplo, una bañera en un plato de ducha sin borrarla y volver a colocarla. Si las medidas eran las de serie, pasan a las del nuevo tipo; si las habías cambiado, se conservan.
+- **Escala de cada hoja de habitación** contando también el barrido de las puertas, para que los arcos no se salgan del dibujo ni invadan el pie. Si fijas una escala en Ajustes, se respeta.
+- **Planta conjunta:** el nombre y la superficie de cada habitación se colocan en un hueco libre, evitando escaleras, huecos, antepechos y puertas. Cuando la suma de superficies de la conjunta difiere de la de las fichas (por retoques o por el fundido), se indica la diferencia al pie. La lista de superficies admite hasta tres líneas.
+- **Portada:** el plano de situación y la fotografía se colocan bajo los datos, con su pie justo debajo.
+- **Resumen de superficies:** la línea sobre el total ya no atraviesa el texto de «Escaleras».
+
 ### v2.13 (24/12/2026)
 - **Datos generales ampliados:** nuevos campos de fecha del levantamiento y referencia catastral, plano de situación (con pie opcional) y fotografías de referencia (con pie, ordenables; la primera es la principal).
 - **Portada en el PDF:** primera página con título, nombre del expediente, dirección, tipo de elemento, referencia catastral, titular, fecha, logos, plano de situación y primera fotografía. Si hay más fotografías, van en una página aparte («Fotografías de referencia», 6 por página). Se puede desactivar en Datos generales («Incluir portada y fotografías de referencia en el PDF»). La numeración de páginas lo tiene en cuenta.

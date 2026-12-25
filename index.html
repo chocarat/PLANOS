@@ -45,7 +45,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='2.13',FECHA_V='24/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='2.14',FECHA_V='25/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -726,7 +726,7 @@ function croquizar(rid,linkTo){
   ov.innerHTML=`<div class="tb"><input id="czn" class="fd" type="text" style="flex:1;min-width:90px;padding:8px;font-size:16px" placeholder="Nombre de la habitación" value="${esc(cz.nombre)}"><input id="czh2" class="fd" type="text" inputmode="decimal" enterkeyhint="done" style="width:84px;padding:8px;font-size:16px" placeholder="Alt. techo m" value="${esc(cz.alt)}"><button class="sec" id="czU">↶</button><button class="sec" id="czmZ" title="Borrar elementos al toque" aria-label="Borrar elementos al toque">🗑</button><button class="sec" id="czx">✕</button><button id="czok" style="background:#fff;color:${VTXT}">✔ Hecho</button><button class="sec" id="czfd" title="Plegar o desplegar herramientas">▾</button></div>
   <div class="tb fd" id="czG" style="padding-top:0"><button class="sec" data-g="h">Habitación</button><button class="sec" data-g="o">Huecos</button><button class="sec" data-g="e">Elementos</button></div>
   <div class="tb fd" id="czP" style="padding-top:0"><div data-p="h" style="display:contents"><button class="sec" id="czF">⌖ Ajustar</button><button class="sec" id="czQ">⊾ Recuadrar</button><button class="sec" id="czmN">＋ Nodo</button><button class="sec" id="czmQ">－ Nodo</button><button class="sec" id="czmL">↔ Medida total</button><button class="sec" id="czmM">▮ Muros</button><button class="sec" id="czmE">✎ Espesor</button><button class="sec" id="czmQs">🔢 Secuencia</button><button class="sec" id="czmQh">📐 Posicionar huecos</button><button class="sec" id="czb">Borrar</button></div><div data-p="o" style="display:none"><button class="sec" id="czmP">🚪 Puerta</button><button class="sec" id="czmC">⇄ Corredera</button><button class="sec" id="czmX">⇉ Corredera ext.</button><button class="sec" id="czmD">🚪🚪 Doble</button><button class="sec" id="czmU">▯ Hueco</button><button class="sec" id="czmW">▭ Ventana</button><button class="sec" id="czmA">▤ Armario</button></div><div data-p="e" style="display:none"><button class="sec" id="czmI">■ Pilar</button><button class="sec" id="czmH">⬚ Escalera / hueco</button><button class="sec" id="czmS">🚿 Sanitarios</button><button class="sec" id="czmR">▬ Tabique / antepecho</button><button class="sec" id="czmT">✏ Notas</button><button class="sec" id="czmK">📍 Detalle</button></div></div>
-  <div class="tb fd" id="czSb" style="padding-top:0;display:none"><button class="sec" data-sn="wc">WC</button><button class="sec" data-sn="bide">Bidé</button><button class="sec" data-sn="lav">Lavabo</button><button class="sec" data-sn="ban">Bañera</button><button class="sec" data-sn="du">Ducha</button></div>
+  <div class="tb fd" id="czSb" style="padding-top:0;display:none"><button class="sec" data-sn="wc">WC</button><button class="sec" data-sn="bide">Bidé</button><button class="sec" data-sn="lav">Lavabo</button><button class="sec" data-sn="ban">Bañera</button><button class="sec" data-sn="du">Plato de ducha</button></div>
   <div class="tb fd" id="czNb" style="padding-top:0;display:none">${NBAR}</div>
   <div id="czi">Dibuja la habitación con el dedo</div><div id="czw"><canvas id="czc"></canvas><div id="czh">Dibuja con el dedo el contorno de la habitación.<br>Se rectificará solo.</div></div>
   <div id="czs"><h3 id="czt">Lado</h3><div class="mut" id="czm" style="margin-bottom:6px"></div><form id="czf" autocomplete="off"><div class="row" id="czr1"><input id="czv" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Medida"><select id="czu"><option value="m">m</option><option value="cm">cm</option></select></div><div class="row" id="czr2"><select id="czq"><option value="tab">Tabique</option><option value="muro">Muro</option></select><input id="cze" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Espesor (cm)"></div><div style="display:flex;gap:6px"><button type="submit" id="czy" style="flex:1">Aceptar</button><button type="button" class="sec" id="czd" style="flex:1">Quitar</button><button type="button" class="sec" id="czk" style="flex:1">Cancelar</button></div></form></div>
@@ -734,7 +734,7 @@ function croquizar(rid,linkTo){
   <div class="row"><input id="czpr" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Giro (°)"><button type="button" class="sec" data-r="45">+45°</button><button type="button" class="sec" data-r="90">+90°</button></div>
   <div class="row"><button type="submit">Aceptar</button><button type="button" class="sec" id="czpq">Sin medidas</button><button type="button" class="red" id="czpe">Eliminar</button><button type="button" class="sec" id="czpk">Cancelar</button></div></form></div>
   <div id="czo"><h3 id="czot">Hueco</h3><form id="czof" autocomplete="off"><div class="row"><input id="czow" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Ancho de hoja (m)"></div>
-  <div class="row" id="czar" style="display:none"><input id="czafo" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Fondo (m)"><label class="chk" style="border:0;margin:0;flex:1"><input type="checkbox" id="czaem" style="flex:none;padding:0">Empotrado</label><input id="czatl" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Tabique (cm)"></div><div class="row" id="czvf" style="display:none"><input id="czoalt" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Alto (m)"><select id="czonh" style="display:none;font-size:18px;flex:1;padding:9px"><option value="2">2 hojas</option><option value="3">3 hojas</option><option value="4">4 hojas</option><option value="5">5 hojas</option><option value="6">6 hojas</option></select><input id="czoalf" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Antepecho (m)"><label class="chk" style="border:0;margin:0;flex:1"><input type="checkbox" id="czoper" style="flex:none;padding:0">Persiana</label></div><div class="row" id="czos"><select id="czosub"><option value="abatible">Abatible (P)</option><option value="corredera">Corredera (PC)</option><option value="cext">Corredera exterior (PE)</option><option value="hueco">Hueco sin carpintería (H)</option><option value="doble">Doble (PD)</option></select></div><div class="row" id="czdh" style="display:none"><input id="czdh1" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Hoja 1 (m)"><input id="czdh2" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Hoja 2 (m)"></div>
+  <div class="row" id="czar" style="display:none"><input id="czafo" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Fondo (m)"><label class="chk" style="border:0;margin:0;flex:1"><input type="checkbox" id="czaem" style="flex:none;padding:0">Empotrado</label><input id="czatl" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Tabique (cm)"></div><div class="row" id="czsnr" style="display:none"><select id="czsn" style="font-size:18px;flex:1;padding:9px"><option value="wc">WC</option><option value="bide">Bidé</option><option value="lav">Lavabo</option><option value="ban">Bañera</option><option value="du">Plato de ducha</option></select></div><div class="row" id="czvf" style="display:none"><input id="czoalt" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Alto (m)"><select id="czonh" style="display:none;font-size:18px;flex:1;padding:9px"><option value="2">2 hojas</option><option value="3">3 hojas</option><option value="4">4 hojas</option><option value="5">5 hojas</option><option value="6">6 hojas</option></select><input id="czoalf" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Antepecho (m)"><label class="chk" style="border:0;margin:0;flex:1"><input type="checkbox" id="czoper" style="flex:none;padding:0">Persiana</label></div><div class="row" id="czos"><select id="czosub"><option value="abatible">Abatible (P)</option><option value="corredera">Corredera (PC)</option><option value="cext">Corredera exterior (PE)</option><option value="hueco">Hueco sin carpintería (H)</option><option value="doble">Doble (PD)</option></select></div><div class="row" id="czdh" style="display:none"><input id="czdh1" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Hoja 1 (m)"><input id="czdh2" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Hoja 2 (m)"></div>
   <div class="row" id="czoc"><button type="button" class="sec" data-w="0,62">0,62</button><button type="button" class="sec" data-w="0,72">0,72</button><button type="button" class="sec" data-w="0,82">0,82</button><button type="button" class="sec" data-w="0,92">0,92</button></div>
   <div class="row"><input id="czod1" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Dist. inicio (m)"><input id="czod2" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Dist. fin (m)"></div>
   <div class="row"><button type="submit" id="czoy">Aceptar</button><button type="button" class="red" id="czoe">Eliminar</button><button type="button" class="sec" id="czosw" style="display:none">⟲ Girar</button><button type="button" class="sec" id="czok2">Cancelar</button></div></form></div>
@@ -974,7 +974,7 @@ function croquizar(rid,linkTo){
     cz.opSheet=i;q('#czot').textContent=opLab(o,lmap())+' · '+(o.sn?SANN[o.sn]:'Armario')+' · lado '+(o.edge+1);
     q('#czow').placeholder='Largo (m)';q('#czow').value=m2(o.w);q('#czod1').placeholder='Dist. inicio (m)';q('#czod1').value=m2(g.tr1);q('#czod2').placeholder='Dist. fin (m)';q('#czod2').value=m2(g.tr2);
     cz.opOrig={d1:q('#czod1').value,d2:q('#czod2').value};q('#czafo').value=m2(o.d||60);q('#czaem').checked=!!o.emp;q('#czatl').value=String(o.tl>0?o.tl:5).replace('.',',');
-    q('#czos').style.display='none';q('#czoc').style.display='none';q('#czar').style.display='flex';{const isn=!!o.sn;q('#czaem').parentNode.style.display=isn?'none':'';q('#czatl').style.display=isn?'none':'';q('#czosw').style.display=isn?'':'none'}q('#czo').style.display='block';setTimeout(()=>{q('#czow').focus();q('#czow').select()},50)}
+    q('#czos').style.display='none';q('#czoc').style.display='none';q('#czar').style.display='flex';{const isn=!!o.sn;q('#czsnr').style.display=isn?'flex':'none';if(isn)q('#czsn').value=o.sn;q('#czaem').parentNode.style.display=isn?'none':'';q('#czatl').style.display=isn?'none':'';q('#czosw').style.display=isn?'':'none'}q('#czo').style.display='block';setTimeout(()=>{q('#czow').focus();q('#czow').select()},50)}
   function applyAr(i){const R=cz.room,o=R.openings[i],c=compute(R),L=dist(c.P[o.edge],c.P[(o.edge+1)%c.n]),pre=JSON.stringify(R);
     const mt=(s,z)=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)&&(z?v>=0:v>0)?(v>=10?v:v*100):null};
     const tw=q('#czow').value.trim(),t1=q('#czod1').value.trim(),t2=q('#czod2').value.trim(),fo=q('#czafo').value.trim(),tlx=q('#czatl').value.trim();
@@ -987,12 +987,12 @@ function croquizar(rid,linkTo){
     else if(t2&&t2!==cz.opOrig.d2){const v=mt(t2,1);if(v===null){toast('Distancia no válida');return}pos=L-w-v}
     pos=Math.max(0,Math.min(L-w,pos));pos=arSnap(c,{edge:o.edge,w,sn:o.sn},pos);
     if(!opOk(R.openings,o.edge,{w,tipo:'armario'},pos,L,o)){toast('Se solapa con otro armario');return}
-    o.w=Math.round(w*10)/10;o.pos=Math.round(pos*10)/10;o.d=Math.round(dp*10)/10;o.emp=o.sn?false:q('#czaem').checked;o.tl=tl;
+    o.w=Math.round(w*10)/10;o.pos=Math.round(pos*10)/10;o.d=Math.round(dp*10)/10;if(o.sn&&SANN[q('#czsn').value])o.sn=q('#czsn').value;o.emp=o.sn?false:q('#czaem').checked;o.tl=tl;
     cz.undo.push(pre);if(cz.undo.length>60)cz.undo.shift();updUndo();cz.dirty=true;closeOpSheet()}
   function fillVf(o){const d=S.fmt.vd||{},vn=o.tipo==='ventana',pu=o.tipo==='puerta',cx=pu&&o.sub==='cext';q('#czvf').style.display=(vn||pu)?'flex':'none';q('#czoalf').style.display=vn?'':'none';q('#czonh').style.display=cx?'':'none';q('#czoper').parentNode.style.display=(vn||cx)?'':'none';q('#czoalt').placeholder=pu?(o.sub==='hueco'?'Alto del hueco (m)':'Alto de puerta (m)'):'Alto (m)';
     if(pu){q('#czoalt').value=m2(opAlt(o));if(cx){q('#czonh').value=String(o.nh||2);q('#czoper').checked=!!o.per}return}if(!vn)return;const g=(k)=>o[k]!=null?o[k]:d[k];q('#czoalt').value=g('alt')!=null?m2(g('alt')):'';q('#czoalf').value=g('alf')!=null?m2(g('alf')):m2(antepDef());q('#czoper').checked=!!g('per')}
   function readVf(o,grp){const a=parseM(q('#czoalt').value),f=parseM(q('#czoalf').value),pe=q('#czoper').checked;grp.forEach(x=>{if(a!=null)x.alt=a;else delete x.alt;if(f!=null)x.alf=f;else delete x.alf;x.per=pe});S.fmt.vd=Object.assign({},S.fmt.vd,{alt:a,alf:f,per:pe})}
-  function openOpSheet(i,focus){q('#czdh').style.display='none';q('#czar').style.display='none';q('#czvf').style.display='none';q('#czosw').style.display='none';if(cz.room.openings[i].tipo==='armario'){openArSheet(i);return}if(cz.room.openings[i].cid){openCorSheet(i);return}q('#czod1').placeholder='Dist. inicio (m)';q('#czod2').placeholder='Dist. fin (m)';const R=cz.room,o=R.openings[i],c=compute(R),g=opSegs(c,R.edges.map(espOf),o);if(!g){toast('El hueco no cabe en el lado');return}
+  function openOpSheet(i,focus){q('#czsnr').style.display='none';q('#czdh').style.display='none';q('#czar').style.display='none';q('#czvf').style.display='none';q('#czosw').style.display='none';if(cz.room.openings[i].tipo==='armario'){openArSheet(i);return}if(cz.room.openings[i].cid){openCorSheet(i);return}q('#czod1').placeholder='Dist. inicio (m)';q('#czod2').placeholder='Dist. fin (m)';const R=cz.room,o=R.openings[i],c=compute(R),g=opSegs(c,R.edges.map(espOf),o);if(!g){toast('El hueco no cabe en el lado');return}
     cz.opSheet=i;const nm=o.tipo==='ventana'?'Ventana':(o.sub==='corredera'?'Puerta corredera':o.sub==='hueco'?'Hueco sin carpintería':o.sub==='cext'?'Puerta corredera exterior':o.sub==='doble'?'Puerta doble':'Puerta');
     q('#czot').textContent=opLab(o,lmap())+' · '+nm+' · lado '+(o.edge+1);
     q('#czow').placeholder=o.sub==='doble'?'Ancho total (m)':(o.tipo==='ventana'?'Ancho del hueco (m)':'Ancho de hoja (m)');
@@ -1021,6 +1021,7 @@ function croquizar(rid,linkTo){
   q('#czoc').addEventListener('click',e=>{const b=e.target.closest('button');if(b){q('#czow').value=b.dataset.w}});
   q('#czoe').onclick=()=>{const i=cz.opSheet;if(i==null)return;pushUndo();{const o0=cz.room.openings[i];cz.room.openings=cz.room.openings.filter(x=>o0.cid?x.cid!==o0.cid:x!==o0)}cz.dirty=true;closeOpSheet()};
   q('#czok2').onclick=closeOpSheet;
+  q('#czsn').onchange=()=>{const o=cz.room.openings[cz.opSheet];if(!o||!o.sn)return;const d0=SNDIM[o.sn],d1=SNDIM[q('#czsn').value],w=parseM(q('#czow').value),f=parseM(q('#czafo').value);if(d0&&d1&&w===d0[0]&&f===d0[1]){q('#czow').value=m2(d1[0]);q('#czafo').value=m2(d1[1])}};
   q('#czosw').onclick=()=>{const a=q('#czow').value,b=q('#czafo').value;q('#czow').value=b;q('#czafo').value=a};
   function pilHitIdx(p){const R=cz.room;if(!R||!(R.pilares||[]).length)return -1;const c=compute(R);if(!c.hasScale)return -1;let best=-1;
     for(let i=R.pilares.length-1;i>=0;i--){const Z=solvePil(c,R.pilares[i]).corners.map(S2);let ins=true,sgn=0;
@@ -1458,7 +1459,7 @@ function layoutPlanta(p){
 
 
 // ===== Sanitarios (como armarios, con símbolo propio) =====
-const SNDIM={wc:[40,70],bide:[36,56],lav:[60,45],ban:[170,80],du:[100,100]},SANN={wc:'WC',bide:'Bidé',lav:'Lavabo',ban:'Bañera',du:'Ducha'},SNPRE={wc:'WC',bide:'BD',lav:'LV',ban:'BA',du:'DU'};
+const SNDIM={wc:[40,70],bide:[36,56],lav:[60,45],ban:[170,80],du:[100,100]},SANN={wc:'WC',bide:'Bidé',lav:'Lavabo',ban:'Bañera',du:'Plato de ducha'},SNPRE={wc:'WC',bide:'BD',lav:'LV',ban:'BA',du:'DU'};
 function san(o,rect){
   const R0=rect[0],R1=rect[1],R3=rect[3],w=o.w,d=o.d||60,ux=(R1.x-R0.x)/w,uy=(R1.y-R0.y)/w,vx=(R3.x-R0.x)/d,vy=(R3.y-R0.y)/d;
   const P=(a,b)=>({x:R0.x+ux*a+vx*b,y:R0.y+uy*a+vy*b}),m=Math.min(w,d),F='#e6f0f7';
@@ -2487,8 +2488,10 @@ function roomPage(e,p,r,idx,tot,imgs){
   const d=new Date();let l3='Fecha: '+(p.fecha?fmtF(p.fecha):d.toLocaleDateString('es-ES'));
   if(!c.hasScale){T(l3,40,756,10,false);T('Sin medidas: no se puede dibujar a escala.',40,500,12,false);return o}
   const tt=r.edges.map(espOf),OP=offsetPoly(c.P,tt),OE2=offEnds(c.P,tt);let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;c.P.concat(OP).forEach(q=>{minx=Math.min(minx,q.x);miny=Math.min(miny,q.y);maxx=Math.max(maxx,q.x);maxy=Math.max(maxy,q.y)});
-  const aw=435,ah=450,fits=n=>(maxx-minx)*cmpt/n<=aw&&(maxy-miny)*cmpt/n<=ah;let N=500;
-  const fx=+S.fmt.escala;if(fx&&fits(fx))N=fx;else for(const n of [10,20,25,50,75,100,125,150,200,250,300,400,500]){if(fits(n)){N=n;break}}
+  const cw0=maxx-minx,ch0=maxy-miny;
+  (r.openings||[]).forEach(op=>{const g=opSegs(c,tt,op,2);if(g)opShapePts(g).forEach(q=>{minx=Math.min(minx,q.x);miny=Math.min(miny,q.y);maxx=Math.max(maxx,q.x);maxy=Math.max(maxy,q.y)})});
+  const aw=435,ah=450,fits=n=>(maxx-minx)*cmpt/n<=aw&&(maxy-miny)*cmpt/n<=ah,fitsC=n=>cw0*cmpt/n<=aw&&ch0*cmpt/n<=ah;let N=500;
+  const fx=+S.fmt.escala;if(fx&&fitsC(fx))N=fx;else for(const n of [10,20,25,50,75,100,125,150,200,250,300,400,500]){if(fits(n)){N=n;break}}
   T(l3+'    Escala 1:'+N+' (A4)',40,756,10,false);
   T('Superficie: '+(c.area/1e4).toFixed(2).replace('.',',')+' m²'+(c.hueA>0?' (descontados '+(c.hueA/1e4).toFixed(2).replace('.',',')+' m² de huecos)':'')+'   Perímetro: '+fmtM(c.perim)+(c.known?'   Error de cierre: '+c.err.toFixed(1).replace('.',',')+' cm':''),40,742,10,false);
   o+='0.79 0.28 0.5 RG 1 w 40 734 m 555 734 l S\n';
@@ -2571,10 +2574,15 @@ function conjPage(e,p,cj,idx,tot,imgs){
       const sp=opShapePts(s).map(z=>({x:X(z),y:Y(z)}));if(sp.length)OB.push(bboxOf(sp));
       if(!op.dup&&!op.cid&&!s.ar){const lq={x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+7/k),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+7/k)},lw=opLab(op,LMAP).length*3.5+2;OB.push({a:X(lq)-lw/2,c:X(lq)+lw/2,b:Y(lq)-4.5,d:Y(lq)+4.5})}});
     (x.g.r.pilares||[]).forEach(pp=>{const q=solvePil(c,pp);OB.push(bboxOf(q.corners.map(z=>({x:X(z),y:Y(z)}))))});
-    (x.g.r.tramos||[]).forEach(t=>{OB.push(bboxOf(trGeo(t).pts.map(z=>({x:X(z),y:Y(z)}))))});
+    (x.g.r.tramos||[]).forEach(t=>{const bb=bboxOf(trGeo(t).pts.map(z=>({x:X(z),y:Y(z)})));bb.b-=10;bb.d+=10;OB.push(bb)});
     (x.g.r.huecos||[]).forEach(h=>{const g=hueGeo(c,h);OB.push(bboxOf(g.pts.map(z=>({x:X(z),y:Y(z)}))))});
-    {let cx=0,cy=0;x.P.forEach(z=>{cx+=X(z);cy+=Y(z)});cx/=c.n;cy/=c.n;const nmL=(x.rm.nombre||'Habitación').length*4+2,arL=(m2s(c.area)+' m²').length*3.5+2;
-      OB.push({a:cx-nmL/2,c:cx+nmL/2,b:cy-6,d:cy+6},{a:cx-arL/2,c:cx+arL/2,b:cy+2,d:cy+12})}});
+    });
+  const hitB=(r,list)=>list.reduce((sum,q)=>{const w=Math.min(r.c,q.c)-Math.max(r.a,q.a),h=Math.min(r.d,q.d)-Math.max(r.b,q.b);return sum+(w>0&&h>0?w*h:0)},0);
+  gs.forEach(x=>{const c=x.g.c,poly=x.P.map(z=>({x:X(z),y:Y(z)}));let cx=0,cy=0;poly.forEach(z=>{cx+=z.x;cy+=z.y});cx/=poly.length;cy/=poly.length;
+    const bw=Math.max((x.rm.nombre||'Habitación').length*4.4,(m2s(c.area)+' m²').length*3.6)+2,cds=[{x:cx,y:cy}];
+    [10,20,30,42,56].forEach(rr=>{for(let a=0;a<8;a++){const t=a*Math.PI/4;cds.push({x:cx+rr*Math.cos(t),y:cy+rr*Math.sin(t)})}});
+    let best=null,bs=1e18;for(const q of cds){if(!inPoly(q,poly))continue;const bx={a:q.x-bw/2,c:q.x+bw/2,b:q.y-7,d:q.y+11},sc=hitB(bx,OB);if(sc<bs){bs=sc;best=q}if(sc===0)break}
+    x.lb=best||{x:cx,y:cy};OB.push({a:x.lb.x-bw/2,c:x.lb.x+bw/2,b:x.lb.y-7,d:x.lb.y+11})});
   gs.forEach(x=>{const c=x.g.c,tt=x.g.tt;
     (x.g.r.openings||[]).forEach(op=>{const s=opSegs(c,tt,op,0.8/k);if(!s)return;
       if(s.ar&&op.sn){o+=sanPdf(san(op,s.ar.rect),pl)}
@@ -2597,14 +2605,15 @@ function conjPage(e,p,cj,idx,tot,imgs){
       const fs=[fr,.5,.3,.7,.2,.8,.12,.88].filter((v,q,ar)=>ar.indexOf(v)===q),cds=[];
       [-1,1].forEach(sg=>fs.forEach(f=>{const dd=sg<0?7:10+tt[i]*k;cds.push({x:ax+(bx-ax)*f+nx*sg*dd,y:ay+(by-ay)*f+ny*sg*dd})}));
       const tx=fmtM(L),pt=PLC(tx,6.5,cds);T(tx,pt.x,pt.y-2.5,6.5,false,true)}
-    o+='0.2 0.05 0.12 rg\n';T(x.rm.nombre||'Habitación',cx,cy+3,8,true,true);T(m2s(c.area)+' m²',cx,cy-6,7,false,true)});
+    o+='0.2 0.05 0.12 rg\n';{const lb=x.lb||{x:cx,y:cy};T(x.rm.nombre||'Habitación',lb.x,lb.y+3,8,true,true);T(m2s(c.area)+' m²',lb.x,lb.y-6,7,false,true)}});
   if(shG)o+=cotasGenPdf(gs,X,Y,{minx,miny,maxx,maxy});
   if(!cj.nOff)o+=notePdf(cj.notes,X,Y);
   o+='0 g\n';const bl=100*k;o+=`0.2 0.05 0.12 RG 1 w 40 100 m ${(40+bl).toFixed(1)} 100 l S\n`;T('1 m',40,104,8,false);T('Espesores: muro (oscuro) · tabique (claro) · '+(shG?(shH?'cotas generales (cara interior) y por habitación':'cotas generales a cara interior, en m'):'cotas interiores')+'',200,104,8,false);
   const wrap=(s,n)=>{const out=[];let l='';String(s).split(' ').forEach(w=>{if((l+' '+w).length>n&&l){out.push(l);l=w}else l=l?l+' '+w:w});if(l)out.push(l);return out};
   const hu=[];cj.rooms.forEach(rm=>(rm.openings||[]).forEach(op=>{if(!op.dup)hu.push(op)}));
   const hp=[cntOps(hu,LMAP),cntPil([].concat(...cj.rooms.map(rm=>rm.pilares||[]))),cntHue([].concat(...cj.rooms.map(rm=>rm.huecos||[])))].filter(Boolean).join(' · ');
-  wrap('Superficies: '+gs.map(x=>(x.rm.nombre||'Hab.')+' '+m2s(x.g.c.area)+' m²').join(' · '),115).slice(0,2).forEach((l,i)=>T(l,40,128-i*9,7.5,false));
+  let nota='';{const fr=gs.map(x=>(p.rooms||[]).find(q=>q.id===x.rm.id));if(fr.length&&fr.every(Boolean)){const cc=fr.map(r=>compute(r));if(cc.every(q=>q.hasScale)){const uF=rd2(cc.reduce((a,q)=>a+m2r(q.area),0)),uC=rd2(gs.reduce((a,x)=>a+m2r(x.g.c.area),0)),df=rd2(uC-uF);if(Math.abs(df)>=0.01)nota=' Diferencia con las fichas por ajustes de la conjunta: '+(df>0?'+':'-')+fm2(Math.abs(df))+' m² (suma de las fichas: '+fm2(uF)+' m²).'}}}
+  wrap('Superficies: '+gs.map(x=>(x.rm.nombre||'Hab.')+' '+m2s(x.g.c.area)+' m²').join(' · ')+'.'+nota,125).slice(0,3).forEach((l,i)=>T(l,40,128-i*8,7,false));
   if(hp)wrap('Huecos, pilares y escaleras (los compartidos cuentan una vez): '+hp,115).slice(0,2).forEach((l,i)=>T(l,40,88-i*8,8,false));
   T('Croquis de campo. Medidas tomadas con distanciómetro láser. Planta conjunta compuesta a partir de las fichas de cada habitación.',40,72,7,false);
   if(st.firmante)T(st.firmante,40,63,8,false);
@@ -2692,7 +2701,7 @@ function supPage(e,ch,idx,tot,imgs,k){
     if(it.k==='r'){T(it.t,52,y-6,8,false);TR(it.v,8,y-6,false);y-=12;return}
     if(it.k==='n'){T(it.t,52,y-6,7,false);y-=12;return}
     if(it.k==='s'){o+='0.88 G 0.3 w 300 '+(y+4).toFixed(1)+' m 555 '+(y+4).toFixed(1)+' l S\n';T(it.t,52,y-7,8,true);TR(it.v,8,y-7,true);y-=it.g;return}
-    o+='0.3 G 0.6 w 300 '+(y+6).toFixed(1)+' m 555 '+(y+6).toFixed(1)+' l S\n';T(it.t,52,y-8,9,true);TR(it.v,9,y-8,true);y-=it.g});
+    o+='0.3 G 0.6 w 300 '+(y+3).toFixed(1)+' m 555 '+(y+3).toFixed(1)+' l S\n';T(it.t,52,y-8,9,true);TR(it.v,9,y-8,true);y-=it.g});
   o+='0 g\n';
   T('Superficies en m². Superficie útil = suma de los recintos, una vez descontadas escaleras y huecos de forjado; las escaleras se suman aparte en el total.',40,96,7,false);
   T('Las habitaciones sin medir o sin cerrar no computan. Los huecos de forjado se descuentan pero no se suman al total.',40,87,7,false);
@@ -2705,8 +2714,8 @@ function refList(e,imgs){const l=[];if(e.plano){const im=refImg(e.plano,imgs);if
 function wrapT(t,n){const r=[];let c='';String(t||'').split(/\s+/).filter(Boolean).forEach(x=>{if(c&&(c+' '+x).length>n){r.push(c);c=x}else c=c?c+' '+x:x});if(c)r.push(c);return r}
 function txtW(t,s,b){let w=0;for(const ch of String(t)){w+=/[A-ZÁÉÍÓÚÑ]/.test(ch)?.70:/[ilj.,:;'|!( )]/.test(ch)?.28:/[mwMW]/.test(ch)?.85:.54}return w*s*(b?1.06:1)}
 function refCabecera(e,imgs,lh,y){let o='',xl=40,xr=555;imgs.forEach(im=>{const w=lh*im.w/im.h;if(im.side==='L'){o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xl} ${y} cm /${im.name} Do Q\n`;xl+=w+10}});imgs.filter(im=>im.side==='R').reverse().forEach(im=>{const w=lh*im.w/im.h;xr-=w;o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xr.toFixed(1)} ${y} cm /${im.name} Do Q\n`;xr-=10});return o}
-function refCaja(it,x,y,w,h){const im=it.im,ih=h-16,k=Math.min(w/im.w,ih/im.h),dw=im.w*k,dh=im.h*k,ix=x+(w-dw)/2,iy=y+16+(ih-dh)/2;let c=String(it.cap||'');const mx=Math.floor(w/4);if(c.length>mx)c=c.slice(0,mx-1)+'...';
-  return `q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${ix.toFixed(1)} ${iy.toFixed(1)} cm /${im.name} Do Q\n0.75 G 0.5 w ${ix.toFixed(1)} ${iy.toFixed(1)} ${dw.toFixed(1)} ${dh.toFixed(1)} re S\n0 G\nBT /F1 8 Tf ${(x+w/2-txtW(c,8)/2).toFixed(1)} ${(y+3).toFixed(1)} Td (${latin(c)}) Tj ET\n`}
+function refCaja(it,x,y,w,h,up){const im=it.im,ih=h-16,k=Math.min(w/im.w,ih/im.h),dw=im.w*k,dh=im.h*k,ix=x+(w-dw)/2,iy=up?y+h-dh:y+16+(ih-dh)/2,cy0=up?iy-12:y+3;let c=String(it.cap||'');const mx=Math.floor(w/4);if(c.length>mx)c=c.slice(0,mx-1)+'...';
+  return `q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${ix.toFixed(1)} ${iy.toFixed(1)} cm /${im.name} Do Q\n0.75 G 0.5 w ${ix.toFixed(1)} ${iy.toFixed(1)} ${dw.toFixed(1)} ${dh.toFixed(1)} re S\n0 G\nBT /F1 8 Tf ${(x+w/2-txtW(c,8)/2).toFixed(1)} ${cy0.toFixed(1)} Td (${latin(c)}) Tj ET\n`}
 function portadaPage(e,idx,tot,imgs,list){
   const W=595;let o='';const st=S.studio||{};
   const T=(txt,x,y,size,bold,center)=>{const xx=center?x-txtW(txt,size,bold)/2:x;o+=`BT /${bold?'F2':'F1'} ${size} Tf ${xx.toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
@@ -2720,8 +2729,8 @@ function portadaPage(e,idx,tot,imgs,list){
   rows.forEach(r=>{const ls=wrapT(r[1],70);T(r[0],40,y,10,true);ls.forEach((l,i)=>{T(l,165,y,10,false);if(i<ls.length-1)y-=13});y-=16});
   o+=`0.79 0.28 0.5 RG 0.5 w 40 ${(y+6).toFixed(1)} m 555 ${(y+6).toFixed(1)} l S\n0 G\n`;
   const top=y-10,bot=110,ls=list.slice(0,2);
-  if(ls.length===1)o+=refCaja(ls[0],40,bot,515,top-bot);
-  else if(ls.length===2){o+=refCaja(ls[0],40,bot,250,top-bot);o+=refCaja(ls[1],305,bot,250,top-bot)}
+  if(ls.length===1)o+=refCaja(ls[0],40,bot,515,top-bot,1);
+  else if(ls.length===2){o+=refCaja(ls[0],40,bot,250,top-bot,1);o+=refCaja(ls[1],305,bot,250,top-bot,1)}
   if(st.firmante)T(st.firmante,40,64,8,false);
   const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
   if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
