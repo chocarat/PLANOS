@@ -110,6 +110,13 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.17 (26/12/2026)
+- **Rótulos de recinto en la conjunta:** el nombre y la superficie se colocan en un lugar donde quepan enteros dentro del recinto, sin pisar muros (propios o de vecinos), puertas y su barrido, escaleras y huecos de forjado, pilares, antepechos, armarios ni sanitarios. Si el recinto es pequeño, el rótulo se reduce hasta un 72 % antes de aceptar un solape; si aun así no cabe, se elige el lugar con menos solape.
+- **Cotas interiores:** además de evitar muros, evitan los mismos elementos.
+
+### v2.16 (26/12/2026)
+- **Cotas interiores de la conjunta:** ya no se colocan sobre muros ni tabiques (ni propios ni de recintos vecinos, que pueden solaparse cuando hay descuadres). Si en un recinto no hay un sitio limpio para una cota, esa cota se omite.
+
 ### v2.15 (26/12/2026)
 - **Planta conjunta más limpia:** en la hoja de la conjunta ya no se escribe la información de escaleras, huecos de forjado, antepechos, barandillas y tabiques sueltos (nombre, medidas y superficie): basta con su grafismo. Las hojas de cada habitación siguen mostrándola completa. Se mantienen el nombre y la superficie de cada recinto y las cotas exteriores.
 - **Cotas interiores:** en el modo de cotas «generales» se añade a cada recinto su largo y su ancho entre paredes opuestas, con línea fina gris y letra pequeña. Se colocan en un lugar libre, evitando rótulos, huecos y puertas. No salen en los modos «por habitación» y «generales y por habitación», que ya acotan cada lado.

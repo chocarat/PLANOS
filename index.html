@@ -45,7 +45,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='2.15',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='2.17',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -2545,7 +2545,7 @@ function roomPage(e,p,r,idx,tot,imgs){
   if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
   return o}
 
-function cotasInt(x,X,Y,OB,hitB,k){
+function cotasInt(x,X,Y,OB,hitB,k,WP){
   const P=x.P,n=P.length;if(n<3||x.g.c.area<15000)return '';
   let bi=0,bl=0;for(let i=0;i<n;i++){const l=dist(P[i],P[(i+1)%n]);if(l>bl){bl=l;bi=i}}
   const A=P[bi],B=P[(bi+1)%n],u={x:(B.x-A.x)/bl,y:(B.y-A.y)/bl},v={x:-u.y,y:u.x},pj=(q,w)=>q.x*w.x+q.y*w.y;
@@ -2558,6 +2558,8 @@ function cotasInt(x,X,Y,OB,hitB,k){
       const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,th=Math.atan2(b.y-a.y,b.x-a.x),cs=Math.abs(Math.cos(th)),sn=Math.abs(Math.sin(th));
       const lineB={a:Math.min(a.x,b.x)-1,c:Math.max(a.x,b.x)+1,b:Math.min(a.y,b.y)-1,d:Math.max(a.y,b.y)+1};
       const txtB={a:mx-(cs*tw+sn*SZ)/2,c:mx+(cs*tw+sn*SZ)/2,b:my-(sn*tw+cs*SZ)/2+2,d:my+(sn*tw+cs*SZ)/2+2};
+      const dl=Math.hypot(b.x-a.x,b.y-a.y)||1,pts=[];for(let q=1.5;q<=dl-1.5;q+=3)pts.push({x:a.x+(b.x-a.x)*q/dl,y:a.y+(b.y-a.y)*q/dl});[[txtB.a,txtB.b],[txtB.a,txtB.d],[txtB.c,txtB.b],[txtB.c,txtB.d],[mx,(txtB.b+txtB.d)/2]].forEach(z=>pts.push({x:z[0],y:z[1]}));
+      if(pts.some(q=>WP.some(P=>inPoly(q,P))))continue;
       const sc=hitB(lineB,OB)+hitB(txtB,OB);if(sc<bs){bs=sc;best={a,b,txt,tw,mx,my,th,lineB,txtB}}if(sc===0)break}
     if(!best)return;const {a,b,txt,tw,mx,my}=best;let th=best.th;if(th>Math.PI/2||th<-Math.PI/2)th+=Math.PI;
     const ca=Math.cos(th),sa=Math.sin(th),tx=mx-ca*tw/2-sa*3.2,ty=my-sa*tw/2+ca*3.2,L=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/L*2.5,ny=(b.x-a.x)/L*2.5;
@@ -2598,12 +2600,32 @@ function conjPage(e,p,cj,idx,tot,imgs){
     (x.g.r.huecos||[]).forEach(h=>{const g=hueGeo(c,h);OB.push(bboxOf(g.pts.map(z=>({x:X(z),y:Y(z)}))))});
     });
   const hitB=(r,list)=>list.reduce((sum,q)=>{const w=Math.min(r.c,q.c)-Math.max(r.a,q.a),h=Math.min(r.d,q.d)-Math.max(r.b,q.b);return sum+(w>0&&h>0?w*h:0)},0);
-  gs.forEach(x=>{const c=x.g.c,poly=x.P.map(z=>({x:X(z),y:Y(z)}));let cx=0,cy=0;poly.forEach(z=>{cx+=z.x;cy+=z.y});cx/=poly.length;cy/=poly.length;
-    const bw=Math.max((x.rm.nombre||'Habitación').length*4.4,(m2s(c.area)+' m²').length*3.6)+2,cds=[{x:cx,y:cy}];
-    [10,20,30,42,56].forEach(rr=>{for(let a=0;a<8;a++){const t=a*Math.PI/4;cds.push({x:cx+rr*Math.cos(t),y:cy+rr*Math.sin(t)})}});
-    let best=null,bs=1e18;for(const q of cds){if(!inPoly(q,poly))continue;const bx={a:q.x-bw/2,c:q.x+bw/2,b:q.y-7,d:q.y+11},sc=hitB(bx,OB);if(sc<bs){bs=sc;best=q}if(sc===0)break}
-    x.lb=best||{x:cx,y:cy};OB.push({a:x.lb.x-bw/2,c:x.lb.x+bw/2,b:x.lb.y-7,d:x.lb.y+11})});
-  const ints=(shG&&!shH)?gs.map(x=>cotasInt(x,X,Y,OB,hitB,k)).join(''):'';
+  const WP=[],OBP=[],OBL=[],tp=pts=>pts.map(z=>({x:X(z),y:Y(z)}));
+  gs.forEach(y=>y.P.forEach((_,i)=>{const j=(i+1)%y.P.length;WP.push(tp([y.P[i],y.P[j],y.E[i],y.S[i]]))}));
+  gs.forEach(x=>{const c=x.g.c,tt=x.g.tt;
+    (x.g.r.openings||[]).forEach(op=>{if(op.dup)return;const s=opSegs(c,tt,op,0.8/k);if(!s)return;
+      if(s.pocket)OBP.push(tp(s.pocket));
+      if(s.leaves)s.leaves.forEach((l,ii)=>OBP.push(tp(l.concat((s.arcs||[])[ii]||[]))));
+      else if(s.leaf&&s.arc)OBP.push(tp(s.leaf.concat(s.arc)));
+      if(s.ar)OBP.push(tp(s.ar.rect));
+      if(!op.cid&&!s.ar){const lq={x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+7/k),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+7/k)},lw=opLab(op,LMAP).length*3.5+2;OBL.push({a:X(lq)-lw/2,c:X(lq)+lw/2,b:Y(lq)-4.5,d:Y(lq)+4.5})}});
+    (x.g.r.pilares||[]).forEach(pp=>OBP.push(tp(solvePil(c,pp).corners)));
+    (x.g.r.tramos||[]).forEach(t=>{const pp=tp(trGeo(t).pts);OBP.push(pp);const bb=bboxOf(pp);bb.b-=3;bb.d+=3;bb.a-=3;bb.c+=3;OBL.push(bb)});
+    (x.g.r.huecos||[]).forEach(h=>OBP.push(tp(hueGeo(c,h).pts)))});
+  const bad=(q,poly)=>!inPoly(q,poly)||OBP.some(P=>inPoly(q,P))||WP.some(P=>inPoly(q,P));
+  gs.forEach(x=>{const c=x.g.c,poly=tp(x.P),bb0=bboxOf(poly);let cx=0,cy=0;poly.forEach(z=>{cx+=z.x;cy+=z.y});cx/=poly.length;cy/=poly.length;
+    const nm=x.rm.nombre||'Habitación',ar=m2s(c.area)+' m²';let best=null;
+    for(const f of [1,.85,.72]){const bw=Math.max(nm.length*4.4,ar.length*3.6)*f+2;let bs=1e18,bq=null,fallback=null,fs=1e18;
+      for(let gx=bb0.a;gx<=bb0.c;gx+=4)for(let gy=bb0.b;gy<=bb0.d;gy+=4){const box={a:gx-bw/2,c:gx+bw/2,b:gy-7*f,d:gy+11*f};
+        let pen=0;for(let u=0;u<=4;u++)for(let v=0;v<=2;v++){if(bad({x:box.a+(box.c-box.a)*u/4,y:box.b+(box.d-box.b)*v/2},poly))pen++}
+        const ov=hitB(box,OBL),dd=Math.hypot(gx-cx,gy-cy);
+        if(pen===0&&ov===0){if(dd<bs){bs=dd;bq={x:gx,y:gy}}}
+        else{const sc=pen*1000+ov+dd*.01;if(sc<fs){fs=sc;fallback={x:gx,y:gy}}}}
+      if(bq){best={q:bq,f,bw};break}
+      if(f===.72)best={q:fallback||{x:cx,y:cy},f,bw}}
+    x.lb=best.q;x.lf=best.f;OBL.push({a:best.q.x-best.bw/2,c:best.q.x+best.bw/2,b:best.q.y-7*best.f,d:best.q.y+11*best.f});OB.push(OBL[OBL.length-1])});
+  const WPo=WP.concat(OBP);
+  const ints=(shG&&!shH)?gs.map(x=>cotasInt(x,X,Y,OB,hitB,k,WPo)).join(''):'';
   gs.forEach(x=>{const c=x.g.c,tt=x.g.tt;
     (x.g.r.openings||[]).forEach(op=>{const s=opSegs(c,tt,op,0.8/k);if(!s)return;
       if(s.ar&&op.sn){o+=sanPdf(san(op,s.ar.rect),pl)}
@@ -2626,7 +2648,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
       const fs=[fr,.5,.3,.7,.2,.8,.12,.88].filter((v,q,ar)=>ar.indexOf(v)===q),cds=[];
       [-1,1].forEach(sg=>fs.forEach(f=>{const dd=sg<0?7:10+tt[i]*k;cds.push({x:ax+(bx-ax)*f+nx*sg*dd,y:ay+(by-ay)*f+ny*sg*dd})}));
       const tx=fmtM(L),pt=PLC(tx,6.5,cds);T(tx,pt.x,pt.y-2.5,6.5,false,true)}
-    o+='0.2 0.05 0.12 rg\n';{const lb=x.lb||{x:cx,y:cy};T(x.rm.nombre||'Habitación',lb.x,lb.y+3,8,true,true);T(m2s(c.area)+' m²',lb.x,lb.y-6,7,false,true)}});
+    o+='0.2 0.05 0.12 rg\n';{const lb=x.lb||{x:cx,y:cy},lf=x.lf||1;T(x.rm.nombre||'Habitación',lb.x,lb.y+3*lf,8*lf,true,true);T(m2s(c.area)+' m²',lb.x,lb.y-6*lf,7*lf,false,true)}});
   if(shG)o+=cotasGenPdf(gs,X,Y,{minx,miny,maxx,maxy});
   o+=ints;
   if(!cj.nOff)o+=notePdf(cj.notes,X,Y);
