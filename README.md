@@ -110,6 +110,14 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.19 (26/12/2026)
+- **Lados curvos (fase 1):** nuevo modo «⌒ Curva» en el grupo Habitación. Se toca un lado de la habitación (o de una escalera/hueco), aparece un punto azul en el centro del arco y se arrastra para curvarlo hacia fuera o hacia dentro. Máximo un semicírculo (180°). La barra inferior permite dar la **flecha** en cifras, fijar un **semicírculo**, **invertir** el sentido o volver a **recto**.
+- **Cálculo:** la superficie suma o resta el segmento circular. El perímetro usa la longitud del arco. En el lado se rotula la cuerda (la medida del láser) y, entre paréntesis, la longitud del arco. Al mover un nodo, el arco conserva su proporción (flecha/cuerda).
+- **Dibujo:** muros con espesor concéntricos al arco, también en la planta conjunta, la ficha, el visor y el DXF (polilíneas). Las cotas interiores y los rótulos de la conjunta respetan el recinto curvo.
+- **Escaleras y huecos:** el contorno también admite lados curvos; los peldaños se recortan contra la curva (los peldaños en abanico llegarán más adelante).
+- **Límites actuales:** no se pueden colocar puertas, ventanas ni armarios sobre un lado curvo (ni curvar un lado que ya los tenga). Partir un lado con «＋ Nodo» o quitar un nodo lo devuelve a recto. Los lados curvos no entran en las correcciones automáticas de medianeras de la fusión.
+- Incluye las mejoras de la v2.18 (aviso de superficies en cabecera de la conjunta) y de la v2.17 (rótulos y cotas sin solapes).
+
 ### v2.18 (26/12/2026)
 - **Aviso de superficies en la conjunta:** si la superficie útil de la planta conjunta difiere de la suma de las fichas, la cabecera de la hoja lo indica a la derecha de la escala: «Planta conjunta con reajustes: superficie ±X m² respecto a las fichas (Y m²), por pequeños reajustes debidos a descuadres». Antes iba al pie y podía cortarse. Compara las habitaciones que siguen existiendo en las fichas.
 
