@@ -110,6 +110,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.18 (26/12/2026)
+- **Aviso de superficies en la conjunta:** si la superficie útil de la planta conjunta difiere de la suma de las fichas, la cabecera de la hoja lo indica a la derecha de la escala: «Planta conjunta con reajustes: superficie ±X m² respecto a las fichas (Y m²), por pequeños reajustes debidos a descuadres». Antes iba al pie y podía cortarse. Compara las habitaciones que siguen existiendo en las fichas.
+
 ### v2.17 (26/12/2026)
 - **Rótulos de recinto en la conjunta:** el nombre y la superficie se colocan en un lugar donde quepan enteros dentro del recinto, sin pisar muros (propios o de vecinos), puertas y su barrido, escaleras y huecos de forjado, pilares, antepechos, armarios ni sanitarios. Si el recinto es pequeño, el rótulo se reduce hasta un 72 % antes de aceptar un solape; si aun así no cabe, se elige el lugar con menos solape.
 - **Cotas interiores:** además de evitar muros, evitan los mismos elementos.

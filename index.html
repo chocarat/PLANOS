@@ -45,7 +45,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='2.17',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='2.18',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -2656,8 +2656,9 @@ function conjPage(e,p,cj,idx,tot,imgs){
   const wrap=(s,n)=>{const out=[];let l='';String(s).split(' ').forEach(w=>{if((l+' '+w).length>n&&l){out.push(l);l=w}else l=l?l+' '+w:w});if(l)out.push(l);return out};
   const hu=[];cj.rooms.forEach(rm=>(rm.openings||[]).forEach(op=>{if(!op.dup)hu.push(op)}));
   const hp=[cntOps(hu,LMAP),cntPil([].concat(...cj.rooms.map(rm=>rm.pilares||[]))),cntHue([].concat(...cj.rooms.map(rm=>rm.huecos||[])))].filter(Boolean).join(' · ');
-  let nota='';{const fr=gs.map(x=>(p.rooms||[]).find(q=>q.id===x.rm.id));if(fr.length&&fr.every(Boolean)){const cc=fr.map(r=>compute(r));if(cc.every(q=>q.hasScale)){const uF=rd2(cc.reduce((a,q)=>a+m2r(q.area),0)),uC=rd2(gs.reduce((a,x)=>a+m2r(x.g.c.area),0)),df=rd2(uC-uF);if(Math.abs(df)>=0.01)nota=' Diferencia con las fichas por ajustes de la conjunta: '+(df>0?'+':'-')+fm2(Math.abs(df))+' m² (suma de las fichas: '+fm2(uF)+' m²).'}}}
-  wrap('Superficies: '+gs.map(x=>(x.rm.nombre||'Hab.')+' '+m2s(x.g.c.area)+' m²').join(' · ')+'.'+nota,125).slice(0,3).forEach((l,i)=>T(l,40,128-i*8,7,false));
+  let nota='';{const mt=gs.map(x=>({x,r:(p.rooms||[]).find(q=>q.id===x.rm.id)})).filter(z=>z.r).map(z=>({x:z.x,c:compute(z.r)})).filter(z=>z.c.hasScale);if(mt.length){const uF=rd2(mt.reduce((a,z)=>a+m2r(z.c.area),0)),uC=rd2(mt.reduce((a,z)=>a+m2r(z.x.g.c.area),0)),df=rd2(uC-uF);if(Math.abs(df)>=0.01)nota='Planta conjunta con reajustes: superficie '+(df>0?'+':'-')+fm2(Math.abs(df))+' m² respecto a las fichas ('+fm2(uF)+' m²), por pequeños reajustes debidos a descuadres.'}}
+  if(nota)wrap(nota,66).slice(0,2).forEach((l,i)=>T(l,290,764-i*8,7,true));
+  wrap('Superficies: '+gs.map(x=>(x.rm.nombre||'Hab.')+' '+m2s(x.g.c.area)+' m²').join(' · ')+'.',125).slice(0,3).forEach((l,i)=>T(l,40,128-i*8,7,false));
   if(hp)wrap('Huecos, pilares y escaleras (los compartidos cuentan una vez): '+hp,115).slice(0,2).forEach((l,i)=>T(l,40,88-i*8,8,false));
   T('Croquis de campo. Medidas tomadas con distanciómetro láser. Planta conjunta compuesta a partir de las fichas de cada habitación.',40,72,7,false);
   if(st.firmante)T(st.firmante,40,63,8,false);
