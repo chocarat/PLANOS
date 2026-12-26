@@ -110,6 +110,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.21 (26/12/2026)
+- **Escaleras con peldaños en abanico:** al dibujar el recorrido de una escalera con un trazo en curva (arco de círculo de 35° a 300°), se reconoce como arco y los peldaños salen radiales, repartidos de forma uniforme a lo largo de la línea de recorrido y recortados contra el contorno del hueco (recto o curvo). Un trazo recto o quebrado funciona como hasta ahora. Se guarda también en la planta conjunta.
+
 ### v2.20 (26/12/2026)
 - **Ventanas y huecos abiertos en lados curvos:** se colocan tocando el lado curvo en los modos «▭ Ventana» y «▯ Hueco». La posición y el ancho se miden a lo largo del arco (cara interior), y se pueden arrastrar por la curva con pulsación larga, como en los lados rectos. Las jambas son radiales y las líneas de la ventana siguen el arco (PDF, visor, DXF y pantalla).
 - **Siguen fuera de los lados curvos:** puertas (abatibles, dobles, correderas) y armarios/sanitarios. Si un lado ya los tiene, no se puede curvar hasta borrarlos. En los lados curvos no se muestran las distancias a las esquinas ni funcionan «Secuencia» y «Posicionar huecos».

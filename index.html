@@ -45,7 +45,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='2.20',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='2.21',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -249,6 +249,23 @@ function rdp(pts,eps){if(pts.length<3)return pts.slice();let dm=0,ix=0;const a=p
   for(let i=1;i<pts.length-1;i++){const d=ptSegDist(pts[i],a,b);if(d>dm){dm=d;ix=i}}
   if(dm>eps){const l=rdp(pts.slice(0,ix+1),eps),r=rdp(pts.slice(ix),eps);return l.slice(0,-1).concat(r)}return [a,b]}
 function rayPoly(o,d,P){let best=null;for(let i=0;i<P.length;i++){const r=segInter(o,{x:o.x+d.x,y:o.y+d.y},P[i],P[(i+1)%P.length]);if(r&&r.t>.01&&r.u>=0&&r.u<=1&&(best===null||r.t<best))best=r.t}return best}
+function stairArc(raw,P,eps){
+  if(!raw||raw.length<8)return null;let tot=0;for(let i=0;i<raw.length-1;i++)tot+=dist(raw[i],raw[i+1]);if(tot<60)return null;
+  const N=raw.length;let sx=0,sy=0;raw.forEach(q=>{sx+=q.x;sy+=q.y});const mx=sx/N,my=sy/N;let suu=0,suv=0,svv=0,suuu=0,svvv=0,suvv=0,svuu=0;
+  raw.forEach(q=>{const u=q.x-mx,v=q.y-my;suu+=u*u;suv+=u*v;svv+=v*v;suuu+=u*u*u;svvv+=v*v*v;suvv+=u*v*v;svuu+=v*u*u});
+  const det=suu*svv-suv*suv;if(Math.abs(det)<1e-9)return null;
+  const rx=.5*(suuu+suvv),ry=.5*(svvv+svuu),uc=(rx*svv-ry*suv)/det,vc=(ry*suu-rx*suv)/det,C={x:mx+uc,y:my+vc};
+  const rr=raw.map(q=>dist(q,C)),R=rr.reduce((a,b)=>a+b,0)/N;if(!(R>25)||R>2000)return null;
+  let mxd=0;rr.forEach(r=>{mxd=Math.max(mxd,Math.abs(r-R))});if(mxd>.09*R)return null;
+  const an=raw.map(q=>Math.atan2(q.y-C.y,q.x-C.x));let acc=[an[0]];for(let i=1;i<N;i++){let d=an[i]-an[i-1];while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;acc.push(acc[i-1]+d)}
+  const span=acc[N-1]-acc[0],sgn=span>0?1:-1;if(Math.abs(span)<35*Math.PI/180||Math.abs(span)>300*Math.PI/180)return null;
+  let back=0;for(let i=1;i<N;i++)if((acc[i]-acc[i-1])*sgn<-.05)back++;if(back>N*.1)return null;
+  const a0=acc[0],a1=acc[N-1],m=Math.max(6,Math.ceil(Math.abs(span)/(5*Math.PI/180))),out=[];
+  for(let k=0;k<=m;k++){const t=a0+(a1-a0)*k/m;out.push({x:C.x+R*Math.cos(t),y:C.y+R*Math.sin(t)})}
+  const ext=(o,d)=>{const t=rayPoly(o,d,P);return t!==null&&t<150?{x:o.x+d.x*t,y:o.y+d.y*t}:o};
+  const tg=t=>({x:-Math.sin(t)*sgn,y:Math.cos(t)*sgn});
+  const e0=tg(a0),e1=tg(a1);out[0]=ext(out[0],{x:-e0.x,y:-e0.y});out[m]=ext(out[m],e1);
+  return out}
 function stairPath(raw,P,eps){
   let V=rdp(raw,eps);if(V.length<2)return null;
   for(let j=1;j<V.length-1;){if(dist(V[j],V[j-1])<eps*1.5||dist(V[j],V[j+1])<eps*1.5)V.splice(j,1);else j++}
@@ -287,7 +304,7 @@ function centerPath(P,V,w){const a=w/2,lim=a*1.6,m=V.length-1;if(m<1)return V;co
   out.push({x:V[m].x+sh(ln[m-1]||fl).x,y:V[m].y+sh(ln[m-1]||fl).y});return out}
 function stairLayout(P,V,h){try{
   if(!V||V.length<2)return null;
-  V=centerPath(P,V,+h.anc>0?+h.anc:90);
+  if(!h.rcArc)V=centerPath(P,V,+h.anc>0?+h.anc:90);
   const w=(+h.anc>0?+h.anc:90),a=w/2,n=Math.max(0,parseInt(h.pel)||0),mode=h.mes==='c'?'c':'m',m=V.length-1,d=[],L=[],S0=[];let tot=0;
   for(let i=0;i<m;i++){const l=dist(V[i],V[i+1])||1e-6;L.push(l);d.push({x:(V[i+1].x-V[i].x)/l,y:(V[i+1].y-V[i].y)/l});S0.push(tot);tot+=l}
   const nl=v=>({x:-v.y,y:v.x}),cor=[];
@@ -1123,9 +1140,9 @@ function croquizar(rid,linkTo){
   q('#czgr0').onclick=()=>{const i=cz.hueSheet;if(i==null)return;pushUndo();cz.room.huecos[i].rec=undefined;cz.room.huecos[i].pf=undefined;cz.dirty=true;openHueSheet(i)};
   function recUp(){const raw=cz.rcSt;cz.rcSt=null;const R=cz.room,hi=cz.recH,h=R&&R.huecos?R.huecos[hi]:null;
     if(!h||!raw||raw.length<4){cz.mode='n';setMode('n');toast('Recorrido cancelado');return}
-    const c=compute(R),g=hueGeo(c,h),k=cz.tr.k*cz.view.z,path=stairPath(raw,g.pts,10/k);
+    const c=compute(R),g=hueGeo(c,h),k=cz.tr.k*cz.view.z,arcP=stairArc(raw,g.Q||g.pts,10/k),path=arcP||stairPath(raw,g.pts,10/k);
     if(!path){draw();toast('Recorrido demasiado corto: vuelve a dibujarlo (toca sin arrastrar para cancelar)');return}
-    pushUndo();h.rec=path.map(z=>({x:z.x-g.t.x,y:z.y-g.t.y}));h.pf=undefined;if(!(+h.anc>0))h.anc=stairWidthGuess(g.area,path);if(!h.mes)h.mes='m';h.dir='';cz.dirty=true;
+    pushUndo();h.rec=path.map(z=>({x:z.x-g.t.x,y:z.y-g.t.y}));if(arcP)h.rcArc=true;else delete h.rcArc;h.pf=undefined;if(!(+h.anc>0))h.anc=stairWidthGuess(g.area,path);if(!h.mes)h.mes='m';h.dir='';cz.dirty=true;
     cz.mode='n';setMode('n');openHueSheet(hi)}
   q('#czgf').addEventListener('submit',e=>{e.preventDefault();applyHue()});
   ['#czgn','#czgx'].forEach(id=>q(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.keyCode===13){e.preventDefault();applyHue()}}));
@@ -2186,7 +2203,7 @@ function fundirCalc(p,tol){
     return ids.map(id=>{const w=W[id],r=w.r,phi=Math.atan2(w.T.s,w.T.c),g0=lay.G[id];
       return {id,nombre:nm(id),P:w.P,edges:r.edges.map((e,i)=>({tipo:w.tp[i],esp:w.tt[i],arc:e.arc||0})),
         openings:(r.openings||[]).map(o=>Object.assign(JSON.parse(JSON.stringify(o)),(r.link&&r.link.m==='door'&&r.link.ob===o.id)?{dup:true}:{})),
-        pilares:(r.pilares||[]).map(pl=>{const q=solvePil(g0.c,pl),c=xf(w.T,{x:q.cx,y:q.cy});return {id:pl.id,x:c.x,y:c.y,w:pl.w,h:pl.h,rd:pl.rd,rot:(pl.rot||0)+phi,cons:[]}}),huecos:(r.huecos||[]).map(h=>{const q=hueGeo(g0.c,h);return {id:h.id,tipo:h.tipo,pel:h.pel,dir:h.dir,sen:h.sen,txt:h.txt,pts:q.pts.map(z=>xf(w.T,z)),arcs:q.arcs,arr:q.arr?q.arr.map(z=>xf(w.T,z)):null,rec:q.st?q.st.path.map(z=>xf(w.T,z)):null,anc:h.anc,mes:h.mes}}),tramos:(r.tramos||[]).map(t=>({id:t.id,tipo:t.tipo,esp:t.esp,alt:t.alt,txt:t.txt,a:xf(w.T,t.a),b:xf(w.T,t.b)}))}})};
+        pilares:(r.pilares||[]).map(pl=>{const q=solvePil(g0.c,pl),c=xf(w.T,{x:q.cx,y:q.cy});return {id:pl.id,x:c.x,y:c.y,w:pl.w,h:pl.h,rd:pl.rd,rot:(pl.rot||0)+phi,cons:[]}}),huecos:(r.huecos||[]).map(h=>{const q=hueGeo(g0.c,h);return {id:h.id,tipo:h.tipo,pel:h.pel,dir:h.dir,sen:h.sen,txt:h.txt,pts:q.pts.map(z=>xf(w.T,z)),arcs:q.arcs,rcArc:h.rcArc,arr:q.arr?q.arr.map(z=>xf(w.T,z)):null,rec:q.st?q.st.path.map(z=>xf(w.T,z)):null,anc:h.anc,mes:h.mes}}),tramos:(r.tramos||[]).map(t=>({id:t.id,tipo:t.tipo,esp:t.esp,alt:t.alt,txt:t.txt,a:xf(w.T,t.a),b:xf(w.T,t.b)}))}})};
   let notesOut=[];
   const hasNotes=ids.some(id=>{const r=lay.G[id].r;return !r.nOff&&(r.notes||[]).length});
   const build2=sel=>{const rooms=build(sel),W=mkW();notesOut=[];
