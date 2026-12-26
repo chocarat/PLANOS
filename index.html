@@ -1531,8 +1531,6 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
   if(window.ResizeObserver){cz.ro=new ResizeObserver(()=>{if(cz&&document.body.contains(ov))resize()});cz.ro.observe(q('#czw'))}
 }
 
-let psRL=false;
-function guiaRelink(p){if(!p.guia||!p.rooms.some(r=>r.gd))return;const sv=gd;gd={p,g:p.guia,nm:{},fc:null,v:{z:1,x:0,y:0},undo:[]};gdChanged();try{gdGenerar(true)}catch(e){console.error(e)}gd=sv}
 const PSUB=o=>o.sub||'abatible';
 function puertaMirror(o,anti){const s=PSUB(o);if(s==='hueco')return 0;const sw=o.sw||0,inw=sw<=1;
   if(s==='doble')return 1-(sw%2);
@@ -1541,21 +1539,35 @@ function puertaMirror(o,anti){const s=PSUB(o);if(s==='hueco')return 0;const sw=o
 function puertaTw(p,r,o){const out=[];p.rooms.forEach(q=>{if(q.id===r.id)return;(q.openings||[]).forEach(t=>{if(t.tipo==='armario'||t.cid)return;
     const byG=o.gdid&&t.gdid===o.gdid,byL=(r.link&&r.link.m==='door'&&r.link.to===q.id&&r.link.ob===o.id&&r.link.oa===t.id)||(q.link&&q.link.m==='door'&&q.link.to===r.id&&q.link.oa===o.id&&q.link.ob===t.id);
     if(byG||byL)out.push({q,t})})});return out}
+function puertaNueva(p,r,o){if(!r.gd||!p.guia||r.edges.length!==r.gd.n||o.tipo!=='puerta'||o.cid)return 0;const sv=gd;let res=0;
+  gd={p,g:p.guia,nm:{},fc:null,undo:[],v:{z:1,x:0,y:0}};
+  try{gdChanged();const F=gdFaces().inner,k=p.guia.k||1,f=F.find(x=>inPoly(r.gd.c,x.poly));if(!f)return 0;const b=gdBuild(f,k);if(!b||o.edge>=b.m)return 0;
+    const i=o.edge,cr=compute(r),Lr=cr.lens[i],fr=Math.max(0,Math.min(1,(o.pos+o.w/2)/(Lr||1))),V=b.V,V2=V[(i+1)%b.m],Pg={x:V[i].x+(V2.x-V[i].x)*fr,y:V[i].y+(V2.y-V[i].y)*fr};
+    let best=null;b.seq[i].t.forEach(tid=>{const t=p.guia.T.find(q=>q.id===tid),A=gd.nm[t.a],Bn=gd.nm[t.b],dx=Bn.x-A.x,dy=Bn.y-A.y,l2=dx*dx+dy*dy||1,u=Math.max(.02,Math.min(.98,((Pg.x-A.x)*dx+(Pg.y-A.y)*dy)/l2)),qq={x:A.x+u*dx,y:A.y+u*dy},d=Math.hypot(qq.x-Pg.x,qq.y-Pg.y);if(!best||d<best.d)best={t,u,d,q:qq}});
+    if(!best)return 0;const other=F.find(g=>g!==f&&g.hs.some(h=>h.t.id===best.t.id)),gid=uid();best.t.d=best.t.d||[];best.t.d.push({id:gid,t:best.u});o.gdid=gid;o.ed=true;
+    if(!other)return 0;const q=p.rooms.find(x=>x.id!==r.id&&x.gd&&inPoly(x.gd.c,other.poly));if(!q||q.edges.length!==q.gd.n)return 0;
+    const bq=gdBuild(other,k);if(!bq)return 0;const j=bq.runOf[best.t.id];if(j==null)return 0;const W2=bq.V[(j+1)%bq.m],Lg=Math.hypot(W2.x-bq.V[j].x,W2.y-bq.V[j].y)||1,frq=((best.q.x-bq.V[j].x)*bq.D[j].x+(best.q.y-bq.V[j].y)*bq.D[j].y)/Lg,Lq=compute(q).lens[j];
+    const t={id:'g'+gid,edge:j,pos:0,w:Math.min(o.w,Lq-10),tipo:'puerta',sub:o.sub||'abatible',sw:puertaMirror(o,true),gdid:gid,ed:true};['nh','per','w1'].forEach(kk=>{if(o[kk]!==undefined)t[kk]=o[kk]});
+    if(!(t.w>=30))return 0;t.pos=Math.round(Math.max(5,Math.min(Lq-t.w-5,frq*Lq-t.w/2))*10)/10;q.openings=q.openings||[];
+    const fp=freePos(q.openings,j,t,t.pos,Lq,null);if(fp!=null)t.pos=Math.round(fp*10)/10;q.openings.push(t);res=1;if(fp==null)setTimeout(()=>toast('Revisa la posición de la puerta en «'+(q.nombre||'la otra habitación')+'»: no cabe libre'),400);
+    if(q.link&&q.link.to===r.id&&q.link.m!=='door')q.link={to:r.id,m:'door',oa:o.id,ob:t.id};else if(r.link&&r.link.to===q.id&&r.link.m!=='door')r.link={to:q.id,m:'door',oa:t.id,ob:o.id};
+    setTimeout(()=>toast('Puerta creada también en «'+(q.nombre||'otra habitación')+'»'),120)}
+  catch(er){console.error(er)}finally{gd=sv}return res}
+let psRL=false;
+function guiaRelink(p){if(!p.guia||!p.rooms.some(r=>r.gd))return;const sv=gd;gd={p,g:p.guia,nm:{},fc:null,v:{z:1,x:0,y:0},undo:[]};gdChanged();try{gdGenerar(true)}catch(e){console.error(e)}gd=sv}
 function puertaSync(p,old,r){if(!old)return 0;let n=0;const nms=[],nm=q=>q.nombre||'otra habitación',isD=o=>o.tipo==='puerta'&&!o.cid;
-  // sustitución: una puerta compartida borrada y otra creada en el mismo sitio
   const oldIds=new Set((old.openings||[]).map(x=>x.id)),pool=(r.openings||[]).filter(o=>isD(o)&&!oldIds.has(o.id));
   (old.openings||[]).forEach(oo=>{if(!isD(oo)||(r.openings||[]).some(o=>o.id===oo.id))return;if(!puertaTw(p,old,oo).length)return;
     const ov=o=>Math.min(oo.pos+oo.w,o.pos+o.w)-Math.max(oo.pos,o.pos);
     const c=pool.filter(o=>o.edge===oo.edge&&ov(o)>=.3*Math.min(oo.w,o.w)).sort((a,b)=>ov(b)-ov(a))[0];
-    if(c){pool.splice(pool.indexOf(c),1);c.id=oo.id;if(oo.gdid)c.gdid=oo.gdid;if(r.link&&r.link.m==='door'&&r.link.ob===oo.id)r.link.ob=oo.id}});
-  // cambios: ancho, posición, giro, tipo
+    if(c){pool.splice(pool.indexOf(c),1);c.id=oo.id;if(oo.gdid)c.gdid=oo.gdid}});
+  pool.forEach(o=>{if(puertaNueva(p,r,o))n++});
   (r.openings||[]).forEach(o=>{if(!isD(o))return;const oo=(old.openings||[]).find(x=>x.id===o.id);if(!oo)return;
     if(oo.w===o.w&&oo.pos===o.pos&&oo.sw===o.sw&&PSUB(oo)===PSUB(o))return;o.ed=true;
     puertaTw(p,r,o).forEach(({q,t})=>{const cr=compute(r),cq=compute(q),anti=polySg(cr.P)===polySg(cq.P),dl=(o.pos+o.w/2)-(oo.pos+oo.w/2),Lq=cq.lens[t.edge]||0;
       const w=o.w,center=t.pos+t.w/2+(anti?-dl:dl);t.w=w;t.pos=Math.round(Math.max(5,Math.min(Math.max(5,Lq-w-5),center-w/2))*10)/10;
       if(o.sw!==oo.sw||PSUB(oo)!==PSUB(o)){if(o.sub)t.sub=o.sub;else delete t.sub;['nh','per','w1'].forEach(k=>{if(o[k]!==undefined)t[k]=o[k];else delete t[k]});t.sw=puertaMirror(o,anti)}
       t.ed=true;n++;if(!nms.includes(nm(q)))nms.push(nm(q))})});
-  // borrados sin sustituir
   (old.openings||[]).forEach(oo=>{if(!isD(oo)||(r.openings||[]).some(o=>o.id===oo.id))return;const tw=puertaTw(p,old,oo);
     if(oo.gdid&&r.gd)r.gd.rm=(r.gd.rm||[]).concat(oo.gdid);if(!tw.length)return;
     if(!confirm('Has quitado una puerta compartida con «'+tw.map(x=>nm(x.q)).join('», «')+'». ¿Quitarla también en esa habitación?'))return;
@@ -1564,6 +1576,7 @@ function puertaSync(p,old,r){if(!old)return 0;let n=0;const nms=[],nm=q=>q.nombr
       if(!nms.includes(nm(q)))nms.push(nm(q));n++});
     if(oo.gdid&&p.guia)p.guia.T.forEach(t=>{t.d=(t.d||[]).filter(d=>d.id!==oo.gdid)})});
   if(n)setTimeout(()=>toast('Puerta actualizada también en «'+nms.join('», «')+'»'),120);return n}
+
 // ===== Planta boceto (3.0) =====
 let gd=null;
 const GDH={
@@ -1638,6 +1651,7 @@ function gdBuild(f,k){const nm=gd.nm;
   for(let i=0;i<m;i++){const a=V[i],b=V[(i+1)%m],l=Math.hypot(b.x-a.x,b.y-a.y);if(l<.5/k||(b.x-a.x)*D[i].x+(b.y-a.y)*D[i].y<=0)return null}
   const runOf={};seq.forEach((s,i)=>s.t.forEach(id=>runOf[id]=i));return {seq,V,D,runOf,m}}
 const gdDoorW=()=>parseM(dv('puerta'))||72;
+
 function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();const F=gdFaces().inner,k=g.k||1;
   if(!F.length){if(!quiet)toast('No hay recintos cerrados: cierra los perímetros');return}
   if(!g.ks&&!quiet&&!confirm('Aún no has fijado la escala con una cota real (herramienta Escala). ¿Generar con la escala provisional?'))return;
@@ -1662,14 +1676,16 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
       const C={x:A.x+(Bn.x-A.x)*d.t,y:A.y+(Bn.y-A.y)*d.t},Lg=Math.hypot(V[(i+1)%m].x-V[i].x,V[(i+1)%m].y-V[i].y),fr=((C.x-V[i].x)*D[i].x+(C.y-V[i].y)*D[i].y)/(Lg||1),Lr=c.lens[i];
       let pos=Math.max(5,Math.min(Lr-w-5,fr*Lr-w/2));if(Lr-w-5<5)return;const o={id:'g'+d.id,edge:i,pos:Math.round(pos*10)/10,w:Math.round(w*10)/10,tipo:'puerta',sub:'abatible',sw:0,gdid:d.id};
       if(opOk(r.openings,i,o,o.pos,Lr,null))r.openings.push(o)})}))});
-  // adyacencias
   const byT={};B.forEach((x,fi)=>{if(!x.b)return;Object.keys(x.b.runOf).forEach(tid=>{(byT[tid]=byT[tid]||[]).push({fi,run:x.b.runOf[tid]})})});
   const adj=[];Object.keys(byT).forEach(tid=>{const a=byT[tid];if(a.length===2&&a[0].fi!==a[1].fi){const t=g.T.find(q=>q.id===tid);adj.push({a:a[0],b:a[1],t,door:(t.d||[])[0]||null})}});
+  adj.forEach(e=>{if(!e.door)return;const a=B[e.a.fi],b=B[e.b.fi];if(!a.room||!b.room)return;const oa=a.room.openings.find(o=>o.gdid===e.door.id),ob=b.room.openings.find(o=>o.gdid===e.door.id);if(!oa||!ob||oa.ed||ob.ed)return;
+    if(a.keep&&b.keep)return;let Pm,Sc;if(a.keep)[Pm,Sc]=[[a,oa],[b,ob]];else if(b.keep)[Pm,Sc]=[[b,ob],[a,oa]];else [Pm,Sc]=Math.abs(a.f.A)<=Math.abs(b.f.A)?[[a,oa],[b,ob]]:[[b,ob],[a,oa]];
+    if(!Pm[0].keep)Pm[1].sw=0;if(!Sc[0].keep)Sc[1].sw=puertaMirror(Pm[1],true)});
   B.forEach(x=>{if(x.room&&!x.keep)delete x.room.link});
   const reach=(a,b)=>{let c=a,n=0;while(c&&n++<300){if(c.id===b.id)return true;const l=c.link;c=l&&l.m&&l.m!=='none'?p.rooms.find(y=>y.id===l.to):null}return false};
   const okB=B.filter(x=>x.b&&x.room),seed=okB.slice().sort((u,v)=>p.rooms.indexOf(u.room)-p.rooms.indexOf(v.room))[0];
   const vis=new Set(seed?[B.indexOf(seed)]:[]),qq=seed?[B.indexOf(seed)]:[];let nLk=0;
-  const mkLink=(P,C,e)=>{ // P padre, C hijo (índices en B), e adyacencia
+  const mkLink=(P,C,e)=>{
     const bp=B[P],bc=B[C],ep=(e.a.fi===P?e.a:e.b),ec=(e.a.fi===C?e.a:e.b),rp=bp.room,rc=bc.room;
     if(e.door){const op=rp.openings.find(o=>o.gdid===e.door.id),oc=rc.openings.find(o=>o.gdid===e.door.id);if(op&&oc){oc.w=op.w;return {to:rp.id,m:'door',oa:op.id,ob:oc.id}}}
     const okE=b=>!b.keep||b.room.edges.length===b.room.gd.n;if(!okE(bp)||!okE(bc))return null;
@@ -1724,6 +1740,7 @@ function gdTap(s){const w={x:(s.x-gd.v.x)/gd.v.z,y:(s.y-gd.v.y)/gd.v.z},z=gd.v.z
     if(gd.stale&&gd.p.rooms.some(r=>r.gd)){gdGenerar(true);const f2=gdHitFace(w);rm=f2?gdRoomOf(f2):rm}
     if(!rm)return;gdClose(true);croquizar(rm.id,null,true);return}}
 function gdClose(keep){if(!gd)return;const g=gd.g;g.vw=keep?{z:gd.v.z,x:gd.v.x,y:gd.v.y}:null;if(gd.ro)gd.ro.disconnect();window.removeEventListener('resize',gd.rs);gd.ov.remove();gd=null;render()}
+
 function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
   const ov=document.createElement('div');ov.className='ann';ov.id='gd';
   ov.innerHTML=`<div class="tb"><b style="color:#fff;flex:1;padding-left:6px;min-width:90px">Planta boceto</b><button class="sec" id="gdU">↶</button><button class="sec" id="gdx">✕</button><button id="gdok" style="background:#fff;color:${VTXT}">✔ Hecho</button></div>
@@ -1731,7 +1748,7 @@ function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
   <div class="tb" style="padding-top:0"><button class="sec" id="gdim">🖼 Imagen</button><label style="color:#fff;font-size:13px">Opacidad <input id="gdop" type="range" min="10" max="100" value="${Math.round(g.op*100)}" style="width:90px;vertical-align:middle"></label><button class="sec" id="gdqi">Quitar imagen</button><button id="gdgen" style="background:#fff;color:${VTXT}">⚙ Generar recintos</button></div>
   <div id="gdi">…</div><div id="czw"><canvas id="gdc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>`;
   document.body.appendChild(ov);
-  gd={p,g,ov,cv:ov.querySelector('#gdc'),mode:modo||(g.N.length?'rec':'mur'),undo:[],ptrs:new Map(),v:g.vw?{...g.vw}:{z:1,x:0,y:0},snap:JSON.stringify({g:g,rooms:p.rooms}),im:null,nm:{},fc:null,stroke:null,act:null,ch:false};
+  gd={p,g,ov,cv:ov.querySelector('#gdc'),mode:modo||(g.N.length?'rec':'mur'),undo:[],ptrs:new Map(),v:g.vw?{...g.vw}:{z:1,x:0,y:0},snap:JSON.stringify({g:g,rooms:p.rooms}),im:null,nm:{},fc:null,stroke:null,act:null,ch:false,stale:false};
   gd.ctx=gd.cv.getContext('2d');gd.dp=window.devicePixelRatio||1;gdChanged();
   const resize=()=>{const r=gd.cv.getBoundingClientRect();gd.cv.width=r.width*gd.dp;gd.cv.height=r.height*gd.dp;gdDraw()};gd.rs=resize;window.addEventListener('resize',resize);
   if(window.ResizeObserver){gd.ro=new ResizeObserver(()=>{if(gd&&document.body.contains(gd.ov))resize()});gd.ro.observe(gd.cv.parentNode)}
