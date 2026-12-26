@@ -1524,12 +1524,46 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
   const cerrar=()=>{const bk=cz&&cz.back;window.removeEventListener('resize',resize);if(cz&&cz.ro)cz.ro.disconnect();ov.remove();cz=null;render();if(bk)setTimeout(()=>guiaAbrir('rec'),20)};
   q('#czx').onclick=()=>{if(!cz.dirty||confirm('¿Salir sin guardar los cambios de esta habitación?'))cerrar()};
   q('#czok').onclick=()=>{if(!cz.room){if(cz.isNew||confirm('No hay dibujo: se borrará la habitación.')){if(!cz.isNew){const p=cz.planta;p.rooms=p.rooms.filter(x=>x.id!==rid)}save();cerrar()}return}
-    const p=cz.planta,r=cz.room;r.nombre=cz.nombre.trim();if(cz.back&&r.gd){const c0=compute(r);if(cz.dirty||c0.mCount>0)r.gd.def=true}{const hv=parseM(cz.alt);if(hv!=null){r.ht=hv;S.fmt.hT=hv}else delete r.ht}const i=p.rooms.findIndex(x=>x.id===r.id);if(i>=0)p.rooms[i]=r;else p.rooms.push(r);const askL=(i<0&&cz.linkTo)?r.id:null;if(askL&&!r.link)r.link={to:cz.linkTo,m:'none'};save();cerrar();if(askL)setTimeout(()=>abrirEnlace(askL),50)};
+    const p=cz.planta,r=cz.room;r.nombre=cz.nombre.trim();if(r.gd){const c0=compute(r);if(cz.dirty||c0.mCount>0)r.gd.def=true}
+    puertaSync(p,p.rooms.find(x=>x.id===r.id),r);{const hv=parseM(cz.alt);if(hv!=null){r.ht=hv;S.fmt.hT=hv}else delete r.ht}const i=p.rooms.findIndex(x=>x.id===r.id);if(i>=0)p.rooms[i]=r;else p.rooms.push(r);const askL=(i<0&&cz.linkTo)?r.id:null;if(askL&&!r.link)r.link={to:cz.linkTo,m:'none'};save();if(psRL){psRL=false;guiaRelink(p)}cerrar();if(askL)setTimeout(()=>abrirEnlace(askL),50)};
   if(cz.back)q('#czok').textContent='✔ Hecho · a la planta';
   updUndo();{let g0='h',f0=false;try{g0=localStorage.getItem('planos_grp')||'h';f0=localStorage.getItem('planos_fold')==='1'}catch(_){}showG(['h','o','e'].includes(g0)?g0:'h');setFold(f0)}window.addEventListener('resize',resize);setTimeout(resize,30);
   if(window.ResizeObserver){cz.ro=new ResizeObserver(()=>{if(cz&&document.body.contains(ov))resize()});cz.ro.observe(q('#czw'))}
 }
 
+let psRL=false;
+function guiaRelink(p){if(!p.guia||!p.rooms.some(r=>r.gd))return;const sv=gd;gd={p,g:p.guia,nm:{},fc:null,v:{z:1,x:0,y:0},undo:[]};gdChanged();try{gdGenerar(true)}catch(e){console.error(e)}gd=sv}
+const PSUB=o=>o.sub||'abatible';
+function puertaMirror(o,anti){const s=PSUB(o);if(s==='hueco')return 0;const sw=o.sw||0,inw=sw<=1;
+  if(s==='doble')return 1-(sw%2);
+  if(s==='corredera'||s==='cext'){const par=sw%2;return (inw?2:0)+(anti?1-par:par)}
+  const hs=(sw===0||sw===3),inw2=!inw,hs2=anti?!hs:hs;return inw2?(hs2?0:1):(hs2?3:2)}
+function puertaTw(p,r,o){const out=[];p.rooms.forEach(q=>{if(q.id===r.id)return;(q.openings||[]).forEach(t=>{if(t.tipo==='armario'||t.cid)return;
+    const byG=o.gdid&&t.gdid===o.gdid,byL=(r.link&&r.link.m==='door'&&r.link.to===q.id&&r.link.ob===o.id&&r.link.oa===t.id)||(q.link&&q.link.m==='door'&&q.link.to===r.id&&q.link.oa===o.id&&q.link.ob===t.id);
+    if(byG||byL)out.push({q,t})})});return out}
+function puertaSync(p,old,r){if(!old)return 0;let n=0;const nms=[],nm=q=>q.nombre||'otra habitación',isD=o=>o.tipo==='puerta'&&!o.cid;
+  // sustitución: una puerta compartida borrada y otra creada en el mismo sitio
+  const oldIds=new Set((old.openings||[]).map(x=>x.id)),pool=(r.openings||[]).filter(o=>isD(o)&&!oldIds.has(o.id));
+  (old.openings||[]).forEach(oo=>{if(!isD(oo)||(r.openings||[]).some(o=>o.id===oo.id))return;if(!puertaTw(p,old,oo).length)return;
+    const ov=o=>Math.min(oo.pos+oo.w,o.pos+o.w)-Math.max(oo.pos,o.pos);
+    const c=pool.filter(o=>o.edge===oo.edge&&ov(o)>=.3*Math.min(oo.w,o.w)).sort((a,b)=>ov(b)-ov(a))[0];
+    if(c){pool.splice(pool.indexOf(c),1);c.id=oo.id;if(oo.gdid)c.gdid=oo.gdid;if(r.link&&r.link.m==='door'&&r.link.ob===oo.id)r.link.ob=oo.id}});
+  // cambios: ancho, posición, giro, tipo
+  (r.openings||[]).forEach(o=>{if(!isD(o))return;const oo=(old.openings||[]).find(x=>x.id===o.id);if(!oo)return;
+    if(oo.w===o.w&&oo.pos===o.pos&&oo.sw===o.sw&&PSUB(oo)===PSUB(o))return;o.ed=true;
+    puertaTw(p,r,o).forEach(({q,t})=>{const cr=compute(r),cq=compute(q),anti=polySg(cr.P)===polySg(cq.P),dl=(o.pos+o.w/2)-(oo.pos+oo.w/2),Lq=cq.lens[t.edge]||0;
+      const w=o.w,center=t.pos+t.w/2+(anti?-dl:dl);t.w=w;t.pos=Math.round(Math.max(5,Math.min(Math.max(5,Lq-w-5),center-w/2))*10)/10;
+      if(o.sw!==oo.sw||PSUB(oo)!==PSUB(o)){if(o.sub)t.sub=o.sub;else delete t.sub;['nh','per','w1'].forEach(k=>{if(o[k]!==undefined)t[k]=o[k];else delete t[k]});t.sw=puertaMirror(o,anti)}
+      t.ed=true;n++;if(!nms.includes(nm(q)))nms.push(nm(q))})});
+  // borrados sin sustituir
+  (old.openings||[]).forEach(oo=>{if(!isD(oo)||(r.openings||[]).some(o=>o.id===oo.id))return;const tw=puertaTw(p,old,oo);
+    if(oo.gdid&&r.gd)r.gd.rm=(r.gd.rm||[]).concat(oo.gdid);if(!tw.length)return;
+    if(!confirm('Has quitado una puerta compartida con «'+tw.map(x=>nm(x.q)).join('», «')+'». ¿Quitarla también en esa habitación?'))return;
+    psRL=true;tw.forEach(({q,t})=>{q.openings=q.openings.filter(z=>z!==t);if(t.gdid&&q.gd)q.gd.rm=(q.gd.rm||[]).concat(t.gdid);
+      p.rooms.forEach(z=>{if(z.link&&z.link.m==='door'&&((z.link.to===q.id&&z.link.oa===t.id)||(z.id===q.id&&z.link.ob===t.id)||(z.id===r.id&&z.link.ob===oo.id)||(z.link.to===r.id&&z.link.oa===oo.id)))z.link={to:z.link.to,m:'none'}});
+      if(!nms.includes(nm(q)))nms.push(nm(q));n++});
+    if(oo.gdid&&p.guia)p.guia.T.forEach(t=>{t.d=(t.d||[]).filter(d=>d.id!==oo.gdid)})});
+  if(n)setTimeout(()=>toast('Puerta actualizada también en «'+nms.join('», «')+'»'),120);return n}
 // ===== Planta boceto (3.0) =====
 let gd=null;
 const GDH={
@@ -1545,7 +1579,7 @@ const GDH={
  man:'VISTA: arrastra para desplazar. Pellizca o usa la rueda para ampliar.'};
 function guiaDef(p){if(!p.guia)p.guia={v:1,img:null,op:.5,fondo:[],N:[],T:[],k:1,ks:false,vw:null};const g=p.guia;g.fondo=g.fondo||[];g.N=g.N||[];g.T=g.T||[];if(!(g.k>0))g.k=1;if(g.op==null)g.op=.5;return g}
 function gdSnap(){const g=gd.g;return JSON.stringify({N:g.N,T:g.T,fondo:g.fondo,k:g.k,ks:g.ks})}
-function gdPush(){gd.undo.push(gdSnap());if(gd.undo.length>60)gd.undo.shift();gd.ch=true;clearTimeout(gd.sv);gd.sv=setTimeout(()=>{if(gd)save()},900)}
+function gdPush(){gd.undo.push(gdSnap());if(gd.undo.length>60)gd.undo.shift();gd.ch=true;gd.stale=true;clearTimeout(gd.sv);gd.sv=setTimeout(()=>{if(gd)save()},900)}
 function gdUndo(){const s=gd.undo.pop();if(!s){toast('Nada que deshacer');return}const o=JSON.parse(s),g=gd.g;g.N=o.N;g.T=o.T;g.fondo=o.fondo;g.k=o.k;g.ks=o.ks;gdChanged();gdDraw()}
 function gdChanged(){gd.nm={};gd.g.N.forEach(n=>gd.nm[n.id]=n);gd.fc=null}
 function gdMkNode(x,y){const n={id:uid(),x:Math.round(x*100)/100,y:Math.round(y*100)/100};gd.g.N.push(n);gd.nm[n.id]=n;gd.fc=null;return n}
@@ -1604,9 +1638,9 @@ function gdBuild(f,k){const nm=gd.nm;
   for(let i=0;i<m;i++){const a=V[i],b=V[(i+1)%m],l=Math.hypot(b.x-a.x,b.y-a.y);if(l<.5/k||(b.x-a.x)*D[i].x+(b.y-a.y)*D[i].y<=0)return null}
   const runOf={};seq.forEach((s,i)=>s.t.forEach(id=>runOf[id]=i));return {seq,V,D,runOf,m}}
 const gdDoorW=()=>parseM(dv('puerta'))||72;
-function gdGenerar(){const p=gd.p,g=gd.g;gdChanged();const F=gdFaces().inner,k=g.k||1;
-  if(!F.length){toast('No hay recintos cerrados: cierra los perímetros');return}
-  if(!g.ks&&!confirm('Aún no has fijado la escala con una cota real (herramienta Escala). ¿Generar con la escala provisional?'))return;
+function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();const F=gdFaces().inner,k=g.k||1;
+  if(!F.length){if(!quiet)toast('No hay recintos cerrados: cierra los perímetros');return}
+  if(!g.ks&&!quiet&&!confirm('Aún no has fijado la escala con una cota real (herramienta Escala). ¿Generar con la escala provisional?'))return;
   const B=F.map(f=>({f,b:gdBuild(f,k)}));const old=p.rooms.filter(r=>r.gd),used=new Set();let nNew=0,nUpd=0,nKeep=0,nSkip=0,nDel=0;
   B.forEach(x=>{if(!x.b){nSkip++;return}const f=x.f;let r=old.find(o=>!used.has(o.id)&&o.gd.def&&inPoly(o.gd.c,f.poly))||old.find(o=>!used.has(o.id)&&inPoly(o.gd.c,f.poly));
     if(r){used.add(r.id);x.room=r;if(r.gd.def){x.keep=true;nKeep++;return}nUpd++}else{nNew++;r={id:uid(),nombre:'',edges:[],openings:[],longs:[],pilares:[],huecos:[],tramos:[]};x.room=r;x.isNew=true}});
@@ -1616,12 +1650,18 @@ function gdGenerar(){const p=gd.p,g=gd.g;gdChanged();const F=gdFaces().inner,k=g
   let cnt=p.rooms.filter(r=>r.gd).length;
   B.forEach((x,fi)=>{if(!x.b||x.keep)return;const {V,D,seq,m}=x.b,r=x.room,bb=bboxOf(V),diag=Math.max(1,Math.hypot(bb.c-bb.a,bb.d-bb.b)),fct=400/diag;
     r.edges=seq.map((s,i)=>{const a=V[i],b=V[(i+1)%m];return {ang:Math.atan2(b.y-a.y,b.x-a.x),lenPx:Math.hypot(b.x-a.x,b.y-a.y)*fct,cm:null,esp:Math.round(s.th*10)/10,tipo:s.ext?'muro':'tab'}});
-    r.gs=k/fct;r.longs=[];r.pilares=[];r.huecos=[];r.tramos=[];r.openings=[];
+    const oldOps=(r.openings||[]).filter(o=>o.gdid&&o.ed);r.gs=k/fct;r.longs=[];r.pilares=[];r.huecos=[];r.tramos=[];r.openings=[];
     seq.forEach((s,i)=>s.t.forEach(tid=>{const t=g.T.find(q=>q.id===tid),A=gd.nm[t.a],Bn=gd.nm[t.b];(t.d||[]).forEach(d=>{const w=doors[d.id].w;if(w<40)return;const C={x:A.x+(Bn.x-A.x)*d.t,y:A.y+(Bn.y-A.y)*d.t},Lc=Math.hypot(V[(i+1)%m].x-V[i].x,V[(i+1)%m].y-V[i].y)*k;
       let pos=((C.x-V[i].x)*D[i].x+(C.y-V[i].y)*D[i].y)*k-w/2;pos=Math.max(5,Math.min(Lc-w-5,pos));r.openings.push({id:'g'+d.id,edge:i,pos:Math.round(pos*10)/10,w:Math.round(w*10)/10,tipo:'puerta',sub:'abatible',sw:0,gdid:d.id})})}));
+    oldOps.forEach(od=>{const o=r.openings.find(z=>z.gdid===od.gdid);if(o){o.w=od.w;o.pos=od.pos;o.sw=od.sw;o.sub=od.sub;o.ed=true}});
     if(!r.nombre){cnt++;r.nombre='Recinto '+cnt}
     r.gd={key:x.f.key,c:{x:x.f.c.x,y:x.f.c.y},def:false,n:r.edges.length};
     if(x.isNew)p.rooms.push(r)});
+  B.forEach(x=>{if(!x.b||!x.keep)return;const r=x.room;if(r.edges.length!==r.gd.n)return;r.openings=r.openings||[];const c=compute(r),{V,D,seq,m}=x.b;
+    seq.forEach((s,i)=>s.t.forEach(tid=>{const t=g.T.find(q=>q.id===tid),A=gd.nm[t.a],Bn=gd.nm[t.b];(t.d||[]).forEach(d=>{if(r.openings.some(o=>o.gdid===d.id)||(r.gd.rm||[]).includes(d.id))return;const w=doors[d.id]&&doors[d.id].w;if(!(w>=40))return;
+      const C={x:A.x+(Bn.x-A.x)*d.t,y:A.y+(Bn.y-A.y)*d.t},Lg=Math.hypot(V[(i+1)%m].x-V[i].x,V[(i+1)%m].y-V[i].y),fr=((C.x-V[i].x)*D[i].x+(C.y-V[i].y)*D[i].y)/(Lg||1),Lr=c.lens[i];
+      let pos=Math.max(5,Math.min(Lr-w-5,fr*Lr-w/2));if(Lr-w-5<5)return;const o={id:'g'+d.id,edge:i,pos:Math.round(pos*10)/10,w:Math.round(w*10)/10,tipo:'puerta',sub:'abatible',sw:0,gdid:d.id};
+      if(opOk(r.openings,i,o,o.pos,Lr,null))r.openings.push(o)})}))});
   // adyacencias
   const byT={};B.forEach((x,fi)=>{if(!x.b)return;Object.keys(x.b.runOf).forEach(tid=>{(byT[tid]=byT[tid]||[]).push({fi,run:x.b.runOf[tid]})})});
   const adj=[];Object.keys(byT).forEach(tid=>{const a=byT[tid];if(a.length===2&&a[0].fi!==a[1].fi){const t=g.T.find(q=>q.id===tid);adj.push({a:a[0],b:a[1],t,door:(t.d||[])[0]||null})}});
@@ -1639,7 +1679,7 @@ function gdGenerar(){const p=gd.p,g=gd.g;gdChanged();const F=gdFaces().inner,k=g
     cand.forEach(e=>{const C=e.a.fi===P?e.b.fi:e.a.fi;if(vis.has(C)||!B[C].room)return;const rc=B[C].room;
       if(!B[C].keep){const lk=mkLink(P,C,e);if(lk&&!reach(B[P].room,rc)){rc.link=lk;nLk++}}vis.add(C);qq.push(C)})}
   p.rooms.forEach(r=>{if(r.link&&r.link.m&&r.link.m!=='none'&&!p.rooms.some(y=>y.id===r.link.to))r.link={to:r.link.to,m:'none'}});
-  save();gd.fc=null;gdSetMode('rec');
+  save();gd.fc=null;gd.stale=false;if(quiet){gdDraw();return}gdSetMode('rec');
   toast(nNew+' recinto(s) nuevo(s)'+(nUpd?' · '+nUpd+' actualizado(s)':'')+(nKeep?' · '+nKeep+' ya medido(s) conservado(s)':'')+(nDel?' · '+nDel+' retirado(s)':'')+(nSkip?' · '+nSkip+' demasiado estrecho(s)':'')+' · '+nLk+' enlace(s)')}
 function gdRoomOf(f){return gd.p.rooms.find(r=>r.gd&&inPoly(r.gd.c,f.poly))||null}
 function gdHitFace(w){const F=gdFaces().inner.filter(f=>inPoly(w,f.poly)).sort((a,b)=>Math.abs(a.A)-Math.abs(b.A));return F[0]||null}
@@ -1680,7 +1720,9 @@ function gdTap(s){const w={x:(s.x-gd.v.x)/gd.v.z,y:(s.y-gd.v.y)/gd.v.z},z=gd.v.z
     const h=gdNearT(w,tol);if(!h)return;const t=h.t;gdPush();t.d=t.d||[];t.d.push({id:uid(),t:Math.max(.02,Math.min(.98,h.u))});gdDraw();return}
   if(m==='esc'){const h=gdNearT(w,tol);if(!h)return;const A=gd.nm[h.t.a],B=gd.nm[h.t.b],len=Math.hypot(B.x-A.x,B.y-A.y),unit=localStorage.getItem('planos_unit')==='cm'?'cm':'m';
     gdAsk('Escala del boceto','Longitud real de ese tabique (eje) en '+unit,'',v=>{const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}gdPush();g.k=cm/len;g.ks=true;gdInfo();gdDraw();toast('Escala fijada: '+(g.k).toFixed(2).replace('.',',')+' cm por unidad')});return}
-  if(m==='rec'){const f=gdHitFace(w);if(!f){return}const rm=gdRoomOf(f);if(!rm){toast('Pulsa «Generar recintos» para crear los recintos');return}gdClose(true);croquizar(rm.id,null,true);return}}
+  if(m==='rec'){const f=gdHitFace(w);if(!f){return}let rm=gdRoomOf(f);if(!rm){toast('Pulsa «Generar recintos» para crear los recintos');return}
+    if(gd.stale&&gd.p.rooms.some(r=>r.gd)){gdGenerar(true);const f2=gdHitFace(w);rm=f2?gdRoomOf(f2):rm}
+    if(!rm)return;gdClose(true);croquizar(rm.id,null,true);return}}
 function gdClose(keep){if(!gd)return;const g=gd.g;g.vw=keep?{z:gd.v.z,x:gd.v.x,y:gd.v.y}:null;if(gd.ro)gd.ro.disconnect();window.removeEventListener('resize',gd.rs);gd.ov.remove();gd=null;render()}
 function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
   const ov=document.createElement('div');ov.className='ann';ov.id='gd';
@@ -1724,7 +1766,7 @@ function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
   ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>gdSetMode(b.dataset.m));
   ov.querySelector('#gdU').onclick=gdUndo;
   ov.querySelector('#gdgen').onclick=gdGenerar;
-  ov.querySelector('#gdok').onclick=()=>{save();gdClose(true)};
+  ov.querySelector('#gdok').onclick=()=>{if(gd.stale&&gd.p.rooms.some(r=>r.gd))gdGenerar(true);save();gdClose(true)};
   ov.querySelector('#gdx').onclick=()=>{if(gd.ch||JSON.stringify({g:gd.g,rooms:gd.p.rooms})!==gd.snap){if(!confirm('¿Salir sin guardar los cambios hechos en esta sesión del boceto?'))return;const o=JSON.parse(gd.snap);gd.p.guia=o.g;gd.p.rooms=o.rooms;save()}gdClose(false)};
   ov.querySelector('#gdop').oninput=e=>{g.op=e.target.value/100;gdDraw()};
   ov.querySelector('#gdqi').onclick=()=>{if(!g.img)return;if(!confirm('¿Quitar la imagen de fondo? Los tabiques y recintos se mantienen.'))return;g.img=null;gd.im=null;gdDraw()};
