@@ -110,6 +110,10 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.23 (26/12/2026)
+- **DXF con arcos reales:** los lados curvos de los recintos y de los huecos/escaleras, los muros curvos (cara interior y exterior), las líneas de las ventanas sobre curvas y los barridos de puerta se exportan como arcos (polilíneas con «bulge»), no como polilíneas de tramos cortos. Así en CAD se seleccionan como un solo arco y dan su radio y su centro. La escalera de caracol se exporta con su circunferencia exterior y el poste como círculos (entidad CIRCLE). Los muros se reconstruyen como arcos si cada tramo curvo es un arco de círculo; si no, quedan como polilínea. Unidades: metros, como antes.
+- La planta conjunta en PDF y en pantalla no cambia.
+
 ### v2.22 (26/12/2026)
 - **Escalera de caracol:** nuevo elemento en el grupo «Elementos» (botón «🌀 Caracol»). Se toca el centro dentro de la habitación y se abre su hoja: diámetro exterior, diámetro del poste central, nº de peldaños, giro total (hasta 360°), giro inicial y sentido (horario o antihorario), además de sube/baja y texto. Se dibuja el círculo, los peldaños radiales, la línea de recorrido con su flecha y el poste macizo. Su superficie (πR²) cuenta como escalera, igual que el resto. Aparece en ficha, conjunta, visor y DXF (con el poste como círculo). Se puede mover arrastrándolo con pulsación larga. No se pega a las paredes (la sección es circular).
 - **Recorrido de escalera en curva, más fiable:** el reconocimiento automático del arco tolera más temblor del trazo y descarta mejor las rectas. Al terminar el trazo, un aviso indica si se ha reconocido («Recorrido en curva: peldaños radiales») o si parece curvo pero no se ha reconocido.

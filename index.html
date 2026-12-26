@@ -45,7 +45,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='2.22',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='2.23',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -140,7 +140,7 @@ function opSegsArc(c,tt,o,eps,A,B,fa,L){const fr=arcFrame(A,B,fa,polySg(c.P));if
   const t=tt[o.edge],w=o.w,pos=o.cs==='e'?L-w:(o.cs==='s'?0:Math.max(0,Math.min(L-w,o.pos))),e=eps||0,P=(s,b)=>arcAt(fr,s,b).p;
   const seg=b=>{const m=Math.max(2,Math.ceil(w/(fr.R*Math.PI/36))),out=[];for(let q=0;q<=m;q++)out.push(P(pos+w*q/m,b));return out};
   const sc=pos+w/2,ac=arcAt(fr,sc,0),g={L,pos,w,t,d:ac.tg,no:ac.u,A:{x:ac.p.x-ac.tg.x*sc,y:ac.p.y-ac.tg.y*sc},gap:seg(-e).concat(seg(t).reverse()),jambs:[[P(pos,0),P(pos,t)],[P(pos+w,0),P(pos+w,t)]],m1:P(pos,t/2),m2:P(pos+w,t/2),mp:seg(t/2),lines:[],leaf:null,arc:null,tr1:0,tr2:0,curved:true};
-  if(o.tipo==='ventana')[0,.5,1].forEach(f=>g.lines.push(seg(t*f)));return g}
+  if(o.tipo==='ventana')[0,.5,1].forEach(f=>{const l=seg(t*f);l.arc=fr.cc;g.lines.push(l)});return g}
 function arcSegSum(P,f){if(!f)return 0;let s=0;const n=P.length;for(let i=0;i<n;i++){if(!f[i])continue;const ai=arcInfo(dist(P[i],P[(i+1)%n]),f[i]);if(ai)s+=(f[i]>0?1:-1)*ai.seg}return s}
 function outlinePts(P,f){if(!f||!f.some(v=>v))return P;const sg=polySg(P),n=P.length,o=[];for(let i=0;i<n;i++){const pts=arcPts(P[i],P[(i+1)%n],f[i]||0,sg);for(let k=0;k<pts.length-1;k++)o.push(pts[k])}return o}
 function bandPts(P,S,E,f,i,sg){const n=P.length,j=(i+1)%n,fi=f?f[i]||0:0;if(!fi)return [P[i],P[j],E[i],S[i]];
@@ -2377,29 +2377,44 @@ async function dxfConj(id){
   const LAY=[['MUROS_TABIQUES',7],['INTERIOR',3],['HUECOS',4],['PUERTAS',2],['VENTANAS',5],['ARMARIOS',6],['SANITARIOS',4],['PILARES',1],['ANTEPECHOS',8],['BARANDILLAS',8],['ESCALERAS',6],['HUECOS_FORJADO',5],['COTAS',3],['TEXTOS',7]];
   const out=[],w=(c,v)=>out.push(c+'\n'+v),f=n=>(Math.round(n*U*1e4)/1e4).toFixed(4);
   const poly=(lay,pts,cl)=>{if(!pts||pts.length<2)return;w(0,'POLYLINE');w(8,lay);w(66,1);w(70,cl?1:0);pts.forEach(q=>{w(0,'VERTEX');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0)});w(0,'SEQEND');w(8,lay)};
+  const polyB=(lay,vs,cl)=>{if(!vs||vs.length<2)return;w(0,'POLYLINE');w(8,lay);w(66,1);w(70,cl?1:0);vs.forEach(q=>{w(0,'VERTEX');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);if(q.b)w(42,q.b.toFixed(6))});w(0,'SEQEND');w(8,lay)};
+  const nzA=d=>{while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+  const bulgeOf=(pts,C)=>{let sw=0;for(let k=0;k<pts.length-1;k++)sw+=nzA(Math.atan2(pts[k+1].y-C.y,pts[k+1].x-C.x)-Math.atan2(pts[k].y-C.y,pts[k].x-C.x));return {b:-Math.tan(sw/4),sw}};
+  const polyArc=(lay,pts,C)=>{if(!pts||pts.length<2)return;if(!C){poly(lay,pts,false);return}const bo=bulgeOf(pts,C);if(Math.abs(bo.sw)>5.2||Math.abs(bo.sw)<.01){poly(lay,pts,false);return}polyB(lay,[{x:pts[0].x,y:pts[0].y,b:bo.b},{x:pts[pts.length-1].x,y:pts[pts.length-1].y,b:0}],false)};
+  const bvs=(P,arcs)=>{const sg=polySg(P);return P.map((q,i)=>({x:q.x,y:q.y,b:arcs&&arcs[i]?-sg*2*arcs[i]:0}))};
+  const CIRC=[];
+  const arcify=r=>{const n=r.length,plain=()=>r.map(q=>({x:q.x,y:q.y,b:0}));if(n<4||!CIRC.length)return plain();
+    const on=r.map(q=>{let best=null,bd=1e9;for(const C of CIRC){const d=Math.abs(Math.hypot(q.x-C.c.x,q.y-C.c.y)-C.R);if(d<=C.tol&&d<bd){bd=d;best=C}}return best});
+    let s0=-1;for(let i=0;i<n;i++)if(on[i]!==on[(i-1+n)%n]){s0=i;break}if(s0<0)return plain();
+    const at=k=>r[(s0+k)%n],out=[];let i=0;
+    while(i<n){const C=on[(s0+i)%n];let j=i,sw=0,sgn=0,okr=true;
+      if(C){while(j+1<n&&on[(s0+j+1)%n]===C){const d=nzA(Math.atan2(at(j+1).y-C.c.y,at(j+1).x-C.c.x)-Math.atan2(at(j).y-C.c.y,at(j).x-C.c.x));if(Math.abs(d)>.7||Math.abs(d)<1e-6||(sgn&&Math.sign(d)!==sgn))break;sgn=Math.sign(d);sw+=d;j++}}
+      if(C&&j-i>=2&&Math.abs(sw)<5.8){out.push({x:at(i).x,y:at(i).y,b:-Math.tan(sw/4)});i=j}else{out.push({x:at(i).x,y:at(i).y,b:0});i++}}
+    return out};
   const line=(lay,a,b)=>{w(0,'LINE');w(8,lay);w(10,f(a.x));w(20,f(-a.y));w(30,0);w(11,f(b.x));w(21,f(-b.y));w(31,0)};
   const text=(lay,q,h,tx,rot)=>{w(0,'TEXT');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);w(40,(h*U).toFixed(4));w(1,asc(tx));w(50,(rot||0).toFixed(2));w(72,1);w(11,f(q.x));w(21,f(-q.y));w(31,0);w(73,2)};
   const circle=(lay,q,r)=>{w(0,'CIRCLE');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);w(40,(r*U).toFixed(4))};
   const LMAP=opLabelMap(cj.rooms);
   const WP=[],GP=[],PIL=[];
   cj.rooms.forEach(rm=>{const g=conjG(rm),c=g.c,tt=g.tt,n=c.n,OE=offEnds(c.P,tt,c.arcs),sg=polySg(c.P);
-    poly('INTERIOR',outlinePts(c.P,c.arcs),true);
+    polyB('INTERIOR',bvs(c.P,c.arcs),true);
     const ops=(rm.openings||[]).map(op=>({op,s:opSegs(c,tt,op,0)})).filter(o=>o.s);
     for(let i=0;i<n;i++){const A=c.P[i],B=c.P[(i+1)%n],L=c.lens[i];if(!(L>0))continue;const d={x:(B.x-A.x)/L,y:(B.y-A.y)/L},no={x:sg*d.y,y:-sg*d.x},t=tt[i];
-      WP.push(bandPts(c.P,OE.S,OE.E,c.arcs,i,sg))}
+      WP.push(bandPts(c.P,OE.S,OE.E,c.arcs,i,sg));
+      if(c.arcs[i]){const f1=arcFrame(A,B,c.arcs[i],sg),f2=arcFrame(OE.S[i],OE.E[i],c.arcs[i],sg);[f1,f2].forEach(q=>{if(q)CIRC.push({c:q.cc,R:q.R,tol:.004*q.R+.4})})}}
     ops.forEach(({op,s})=>{
       if(op.tipo!=='armario')GP.push(s.gap);
       if(op.tipo!=='armario'){s.jambs.forEach(j=>line('HUECOS',j[0],j[1]))}
       if(s.ar){if(op.sn)san(op,s.ar.rect).forEach(it=>poly('SANITARIOS',it.p,true));else{poly('ARMARIOS',s.ar.rect,true);s.ar.parts.forEach(pp=>poly('ARMARIOS',pp,true))}return}
-      if(op.sub==='cext'&&op.dup)return;if(op.tipo==='ventana'||op.sub==='cext'){s.lines.forEach(l=>l.length>2?poly(op.tipo==='ventana'?'VENTANAS':'PUERTAS',l,false):line(op.tipo==='ventana'?'VENTANAS':'PUERTAS',l[0],l[1]));return}
+      if(op.sub==='cext'&&op.dup)return;if(op.tipo==='ventana'||op.sub==='cext'){s.lines.forEach(l=>l.arc?polyArc(op.tipo==='ventana'?'VENTANAS':'PUERTAS',l,l.arc):l.length>2?poly(op.tipo==='ventana'?'VENTANAS':'PUERTAS',l,false):line(op.tipo==='ventana'?'VENTANAS':'PUERTAS',l[0],l[1]));return}
       if(op.dup)return;
       if(s.pocket){poly('PUERTAS',s.pocket,true);if(s.leaf)line('PUERTAS',s.leaf[0],s.leaf[1])}
-      else if(s.leaves){s.leaves.forEach(l=>line('PUERTAS',l[0],l[1]));s.arcs.forEach(a=>poly('PUERTAS',a,false))}
-      else if(s.leaf){line('PUERTAS',s.leaf[0],s.leaf[1]);if(s.arc)poly('PUERTAS',s.arc,false)}
+      else if(s.leaves){s.leaves.forEach(l=>line('PUERTAS',l[0],l[1]));s.arcs.forEach((a,ii)=>polyArc('PUERTAS',a,s.leaves[ii]?s.leaves[ii][0]:null))}
+      else if(s.leaf){line('PUERTAS',s.leaf[0],s.leaf[1]);if(s.arc)polyArc('PUERTAS',s.arc,s.leaf?s.leaf[0]:null)}
       if(!op.cid){const q={x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+10),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+10)};text('TEXTOS',q,8,opLab(op,LMAP)+' '+(op.w/100).toFixed(2).replace('.',','),0)}});
     (rm.pilares||[]).forEach(pp=>{const q=solvePil(c,pp);if(pp.rd)circle('PILARES',{x:q.cx,y:q.cy},pp.w/2);else PIL.push(q.corners)});
     (rm.tramos||[]).forEach(t=>{const gt=trGeo(t);if(t.tipo==='t')WP.push(gt.pts);else poly(t.tipo==='a'?'ANTEPECHOS':'BARANDILLAS',gt.pts,true);const lb=trLab(t);if(lb)text('TEXTOS',gt.m,6,lb,0)});
-    (rm.huecos||[]).forEach(h=>{const gh=hueGeo(c,h),ly=h.tipo==='e'?'ESCALERAS':'HUECOS_FORJADO';poly(ly,gh.Q||gh.pts,true);if(h.tipo!=='e')gh.pts.forEach(q=>line(ly,gh.cen,q));const ar=hueArrow(gh.arr);if(ar){line(ly,ar.l[0],ar.l[1]);poly(ly,ar.head,true)}
+    (rm.huecos||[]).forEach(h=>{const gh=hueGeo(c,h),ly=h.tipo==='e'?'ESCALERAS':'HUECOS_FORJADO';if(h.car&&gh.st)circle(ly,gh.cen,h.car.R);else polyB(ly,bvs(gh.pts,gh.arcs),true);if(h.tipo!=='e')gh.pts.forEach(q=>line(ly,gh.cen,q));const ar=hueArrow(gh.arr);if(ar){line(ly,ar.l[0],ar.l[1]);poly(ly,ar.head,true)}
       if(gh.st){gh.st.steps.forEach(sg=>line(ly,sg[0],sg[1]));gh.st.edges.forEach(sg=>line(ly,sg[0],sg[1]));if(gh.st.post&&gh.st.post.r>0)circle(ly,gh.st.post.c,gh.st.post.r);for(let i=0;i<gh.st.path.length-1;i++)line(ly,gh.st.path[i],gh.st.path[i+1]);if(gh.st.head)poly(ly,gh.st.head,true)}text('TEXTOS',gh.cen,8,hueLab(h),0)});
     let cx=0,cy=0;c.P.forEach(z=>{cx+=z.x;cy+=z.y});cx/=n;cy/=n;
     for(let i=0;i<n;i++){const A=c.P[i],B=c.P[(i+1)%n],L=c.lens[i];if(L<40)continue;const d={x:(B.x-A.x)/L,y:(B.y-A.y)/L};let nx=-d.y,ny=d.x;
@@ -2409,7 +2424,7 @@ async function dxfConj(id){
     text('TEXTOS',{x:cx,y:cy+8},14,rm.nombre||'Habitacion',0);text('TEXTOS',{x:cx,y:cy-10},10,(c.area/1e4).toFixed(2).replace('.',',')+' m2',0)});
   let wallP=WP.slice(),rest=PIL.slice(),chg=true;
   while(chg){chg=false;rest=rest.filter(pp=>{if(wallP.some(w=>pgTouch(pp,w,.5))){wallP.push(pp);chg=true;return false}return true})}
-  pgBool(wallP,GP,.25).forEach(r=>poly('MUROS_TABIQUES',r,true));
+  pgBool(wallP,GP,.25).forEach(r=>polyB('MUROS_TABIQUES',arcify(r),true));
   rest.forEach(pp=>poly('PILARES',pp,true));
   const head=['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC','0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n'+LAY.length+'\n'+LAY.map(l=>'0\nLAYER\n2\n'+l[0]+'\n70\n0\n62\n'+l[1]+'\n6\nCONTINUOUS').join('\n')+'\n0\nENDTAB\n0\nENDSEC','0\nSECTION\n2\nENTITIES'];
   const txt=head.join('\n')+'\n'+out.join('\n')+'\n0\nENDSEC\n0\nEOF\n';
