@@ -110,6 +110,11 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.22 (26/12/2026)
+- **Escalera de caracol:** nuevo elemento en el grupo «Elementos» (botón «🌀 Caracol»). Se toca el centro dentro de la habitación y se abre su hoja: diámetro exterior, diámetro del poste central, nº de peldaños, giro total (hasta 360°), giro inicial y sentido (horario o antihorario), además de sube/baja y texto. Se dibuja el círculo, los peldaños radiales, la línea de recorrido con su flecha y el poste macizo. Su superficie (πR²) cuenta como escalera, igual que el resto. Aparece en ficha, conjunta, visor y DXF (con el poste como círculo). Se puede mover arrastrándolo con pulsación larga. No se pega a las paredes (la sección es circular).
+- **Recorrido de escalera en curva, más fiable:** el reconocimiento automático del arco tolera más temblor del trazo y descarta mejor las rectas. Al terminar el trazo, un aviso indica si se ha reconocido («Recorrido en curva: peldaños radiales») o si parece curvo pero no se ha reconocido.
+- **Nuevo botón «⌒ Recorrido curvo»** en la hoja de la escalera: fuerza el arco. Se dibuja un solo trazo del arranque al final y la app traza el arco de círculo que pasa por el inicio, el punto medio y el final, aunque el trazo sea muy irregular. Si no se puede ajustar (trazo casi recto, o que va y vuelve), avisa y permite repetir.
+
 ### v2.21 (26/12/2026)
 - **Escaleras con peldaños en abanico:** al dibujar el recorrido de una escalera con un trazo en curva (arco de círculo de 35° a 300°), se reconoce como arco y los peldaños salen radiales, repartidos de forma uniforme a lo largo de la línea de recorrido y recortados contra el contorno del hueco (recto o curvo). Un trazo recto o quebrado funciona como hasta ahora. Se guarda también en la planta conjunta.
 
