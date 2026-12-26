@@ -110,6 +110,10 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.20 (26/12/2026)
+- **Ventanas y huecos abiertos en lados curvos:** se colocan tocando el lado curvo en los modos «▭ Ventana» y «▯ Hueco». La posición y el ancho se miden a lo largo del arco (cara interior), y se pueden arrastrar por la curva con pulsación larga, como en los lados rectos. Las jambas son radiales y las líneas de la ventana siguen el arco (PDF, visor, DXF y pantalla).
+- **Siguen fuera de los lados curvos:** puertas (abatibles, dobles, correderas) y armarios/sanitarios. Si un lado ya los tiene, no se puede curvar hasta borrarlos. En los lados curvos no se muestran las distancias a las esquinas ni funcionan «Secuencia» y «Posicionar huecos».
+
 ### v2.19 (26/12/2026)
 - **Lados curvos (fase 1):** nuevo modo «⌒ Curva» en el grupo Habitación. Se toca un lado de la habitación (o de una escalera/hueco), aparece un punto azul en el centro del arco y se arrastra para curvarlo hacia fuera o hacia dentro. Máximo un semicírculo (180°). La barra inferior permite dar la **flecha** en cifras, fijar un **semicírculo**, **invertir** el sentido o volver a **recto**.
 - **Cálculo:** la superficie suma o resta el segmento circular. El perímetro usa la longitud del arco. En el lado se rotula la cuerda (la medida del láser) y, entre paréntesis, la longitud del arco. Al mover un nodo, el arco conserva su proporción (flecha/cuerda).
