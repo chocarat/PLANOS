@@ -110,6 +110,10 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v2.15 (26/12/2026)
+- **Planta conjunta más limpia:** en la hoja de la conjunta ya no se escribe la información de escaleras, huecos de forjado, antepechos, barandillas y tabiques sueltos (nombre, medidas y superficie): basta con su grafismo. Las hojas de cada habitación siguen mostrándola completa. Se mantienen el nombre y la superficie de cada recinto y las cotas exteriores.
+- **Cotas interiores:** en el modo de cotas «generales» se añade a cada recinto su largo y su ancho entre paredes opuestas, con línea fina gris y letra pequeña. Se colocan en un lugar libre, evitando rótulos, huecos y puertas. No salen en los modos «por habitación» y «generales y por habitación», que ya acotan cada lado.
+
 ### v2.14 (25/12/2026)
 - **Plato de ducha** (antes «Ducha») entre los sanitarios, y selector de **tipo de sanitario** en su ficha: permite convertir, por ejemplo, una bañera en un plato de ducha sin borrarla y volver a colocarla. Si las medidas eran las de serie, pasan a las del nuevo tipo; si las habías cambiado, se conservan.
 - **Escala de cada hoja de habitación** contando también el barrido de las puertas, para que los arcos no se salgan del dibujo ni invadan el pie. Si fijas una escala en Ajustes, se respeta.

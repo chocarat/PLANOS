@@ -45,7 +45,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='2.14',FECHA_V='25/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='2.15',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -348,29 +348,29 @@ function hueSnap(c,h,tol){const hc=hueCm(h),Pl=hc.P,sg=polySg(c.P);let tx=h.x||0
       if(!ok)continue;if(!best||Math.abs(gap)<Math.abs(best.gap))best={i,n,gap}}
     if(!best)break;tx+=best.n.x*best.gap;ty+=best.n.y*best.gap;cons.push({edge:best.i,d:0});used.push(best.n)}
   return {x:tx,y:ty,cons}}
-function huePdf(g,h,X,Y){const f=n=>n.toFixed(1),P=g.pts.map(q=>[X(q),Y(q)]),isE=h.tipo==='e',txt=[];let cx=0,cy=0;P.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=P.length;cy/=P.length;
+function huePdf(g,h,X,Y,pl){const f=n=>n.toFixed(1),P=g.pts.map(q=>[X(q),Y(q)]),isE=h.tipo==='e',txt=[];let cx=0,cy=0;P.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=P.length;cy/=P.length;
   const path=P.map((q,i)=>`${f(q[0])} ${f(q[1])} ${i?'l':'m'}`).join('\n')+'\n';
   let o=(isE?'0.96 0.92 0.83 rg':'0.91 0.94 0.98 rg')+' 0.2 0.05 0.12 RG 0.9 w\n'+(isE?'':'[3 2] 0 d\n')+path+'h B\n[] 0 d\n';
   if(!isE){o+='0.5 G 0.4 w\n';P.forEach(q=>{o+=`${f(cx)} ${f(cy)} m ${f(q[0])} ${f(q[1])} l S\n`})}
   if(g.st)o+=stairPdf(g.st,X,Y);const ar=hueArrow(g.arr);if(ar){const a=[X(ar.l[0]),Y(ar.l[0])],b=[X(ar.l[1]),Y(ar.l[1])],hd=ar.head.map(q=>[X(q),Y(q)]);o+=`0.55 0.35 0.1 RG 0.55 0.35 0.1 rg 1 w ${f(a[0])} ${f(a[1])} m ${f(b[0])} ${f(b[1])} l S\n${hd.map((q,i)=>`${f(q[0])} ${f(q[1])} ${i?'l':'m'}`).join('\n')}\nh f\n`}
-  o+='0.5 G 0.5 w\n';g.dims.forEach(dm=>{const a=[X(dm.a),Y(dm.a)],b=[X(dm.b),Y(dm.b)];o+=`${f(a[0])} ${f(a[1])} m ${f(b[0])} ${f(b[1])} l S\n`;txt.push([(dm.d/100).toFixed(2).replace('.',','),(a[0]+b[0])/2+3,(a[1]+b[1])/2+3,7,false,false])});
+  o+='0.5 G 0.5 w\n';(pl?[]:g.dims).forEach(dm=>{const a=[X(dm.a),Y(dm.a)],b=[X(dm.b),Y(dm.b)];o+=`${f(a[0])} ${f(a[1])} m ${f(b[0])} ${f(b[1])} l S\n`;txt.push([(dm.d/100).toFixed(2).replace('.',','),(a[0]+b[0])/2+3,(a[1]+b[1])/2+3,7,false,false])});
   P.forEach((a,i)=>{const b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<24)return;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;let nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny}
     txt.push([(g.est&&g.est[i]?'~':'')+(g.lens[i]/100).toFixed(2).replace('.',','),mx-nx*6,my-ny*6-2.5,6.5,false,true])});
   txt.push([hueLab(h)+(g.st&&g.st.nt>1?' · '+g.st.nt+' tramos':''),cx,cy+2,7,true,true],[(g.area/1e4).toFixed(2).replace('.',',')+' m2',cx,cy-6,6.5,false,true]);
-  return {s:o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG 1 w\n',txt}}
+  return {s:o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG 1 w\n',txt:pl?[]:txt}}
 function hueInside(c,pts){return pts.every(q=>inPoly(q,c.P)||ptDistPoly(q,c.P)<=2)}
 function cntHue(hs){const g={};(hs||[]).forEach(h=>{const k=h.tipo==='e'?'Escalera'+(String(h.pel||'').trim()?' ('+String(h.pel).trim()+' pel.)':''):'Hueco de forjado';g[k]=(g[k]||0)+1});const k=Object.keys(g);return k.length?k.map(x=>x+' x'+g[x]).join(', '):''}
 const TRN={t:'Tabique',a:'Antepecho',b:'Barandilla'};
 function trGeo(t){const dx=t.b.x-t.a.x,dy=t.b.y-t.a.y,L=Math.hypot(dx,dy)||1,d={x:dx/L,y:dy/L},n={x:-d.y,y:d.x},h=(t.esp>0?t.esp:espDef('tab'))/2;
   return {L,d,n,h,pts:[{x:t.a.x+n.x*h,y:t.a.y+n.y*h},{x:t.b.x+n.x*h,y:t.b.y+n.y*h},{x:t.b.x-n.x*h,y:t.b.y-n.y*h},{x:t.a.x-n.x*h,y:t.a.y-n.y*h}],m:{x:(t.a.x+t.b.x)/2,y:(t.a.y+t.b.y)/2}}}
 function trLab(t){const x=[];if(t.tipo!=='t')x.push(TRN[t.tipo]+(t.alt>0?' h='+mG(t.alt):''));else if(t.alt>0)x.push('h='+mG(t.alt));if(t.txt)x.push(t.txt);return x.join(' · ')}
-function trPdf(t,X,Y){const g=trGeo(t),P=g.pts.map(q=>[X(q),Y(q)]),f=n=>n.toFixed(1),path=P.map((q,i)=>`${f(q[0])} ${f(q[1])} ${i?'l':'m'}`).join('\n')+'\nh ';
+function trPdf(t,X,Y,pl){const g=trGeo(t),P=g.pts.map(q=>[X(q),Y(q)]),f=n=>n.toFixed(1),path=P.map((q,i)=>`${f(q[0])} ${f(q[1])} ${i?'l':'m'}`).join('\n')+'\nh ';
   let o='0.2 0.05 0.12 RG 0.2 0.05 0.12 rg 0.9 w\n';
   if(t.tipo==='t')o+='0.74 g\n'+path+'B\n';else{if(t.tipo==='b')o+='[3 2] 0 d\n';o+=path+'S\n[] 0 d\n'}
   const m=[X(g.m),Y(g.m)],e={x:g.m.x+g.n.x*g.h,y:g.m.y+g.n.y*g.h},q2=[X(e),Y(e)],hp=Math.hypot(q2[0]-m[0],q2[1]-m[1])||1,u2=[(q2[0]-m[0])/hp,(q2[1]-m[1])/hp],txt=[],hz=Math.abs(u2[0])>.5;
   const put=(s,size,line)=>{const hw=s.length*size*.25,off=hp+4;let x=m[0]+u2[0]*off,y=m[1]+u2[1]*off;if(hz){x+=Math.sign(u2[0])*hw;y-=line*7}else{y+=u2[1]*(size*.4+line*7)}txt.push([s,x,y-2.5,size,false,true])};
   put(mG(g.L),6.5,0);const lb=trLab(t);if(lb)put(lb,6,1);
-  return {s:o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG 1 w\n',txt}}
+  return {s:o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG 1 w\n',txt:pl?[]:txt}}
 function cntAll(r,map){return [cntOps(r.openings||[],map),cntPil(r.pilares||[]),cntHue(r.huecos||[])].filter(Boolean).join(' · ')}
 function inPoly(pt,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){if((P[i].y>pt.y)!==(P[j].y>pt.y)&&pt.x<(P[j].x-P[i].x)*(pt.y-P[i].y)/(P[j].y-P[i].y)+P[i].x)c=!c}return c}
 function compute(room){
@@ -2545,6 +2545,26 @@ function roomPage(e,p,r,idx,tot,imgs){
   if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
   return o}
 
+function cotasInt(x,X,Y,OB,hitB,k){
+  const P=x.P,n=P.length;if(n<3||x.g.c.area<15000)return '';
+  let bi=0,bl=0;for(let i=0;i<n;i++){const l=dist(P[i],P[(i+1)%n]);if(l>bl){bl=l;bi=i}}
+  const A=P[bi],B=P[(bi+1)%n],u={x:(B.x-A.x)/bl,y:(B.y-A.y)/bl},v={x:-u.y,y:u.x},pj=(q,w)=>q.x*w.x+q.y*w.y;
+  const chord=(d,w,t)=>{const hs=[];for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],ta=pj(a,w)-t,tb=pj(b,w)-t;if((ta<0&&tb>=0)||(tb<0&&ta>=0)){const f=ta/(ta-tb);hs.push(pj({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f},d))}}
+    hs.sort((p,q)=>p-q);let best=null;for(let j=0;j+1<hs.length;j+=2){const L=hs[j+1]-hs[j];if(!best||L>best.L)best={a:hs[j],b:hs[j+1],L}}return best};
+  const SZ=5.5,f1=z=>z.toFixed(1);let o='';
+  [[u,v],[v,u]].forEach(([d,w])=>{const ws=P.map(q=>pj(q,w)),lo=Math.min(...ws),hi=Math.max(...ws);let best=null,bs=1e18;
+    for(const fr of [.28,.72,.15,.85,.5,.4,.6,.08,.92]){const t=lo+(hi-lo)*fr,ch=chord(d,w,t);if(!ch||ch.L<60||ch.L*k<24)continue;
+      const p1={x:d.x*ch.a+w.x*t,y:d.y*ch.a+w.y*t},p2={x:d.x*ch.b+w.x*t,y:d.y*ch.b+w.y*t},a={x:X(p1),y:Y(p1)},b={x:X(p2),y:Y(p2)},txt=mG(ch.L),tw=txt.length*SZ*.5;
+      const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,th=Math.atan2(b.y-a.y,b.x-a.x),cs=Math.abs(Math.cos(th)),sn=Math.abs(Math.sin(th));
+      const lineB={a:Math.min(a.x,b.x)-1,c:Math.max(a.x,b.x)+1,b:Math.min(a.y,b.y)-1,d:Math.max(a.y,b.y)+1};
+      const txtB={a:mx-(cs*tw+sn*SZ)/2,c:mx+(cs*tw+sn*SZ)/2,b:my-(sn*tw+cs*SZ)/2+2,d:my+(sn*tw+cs*SZ)/2+2};
+      const sc=hitB(lineB,OB)+hitB(txtB,OB);if(sc<bs){bs=sc;best={a,b,txt,tw,mx,my,th,lineB,txtB}}if(sc===0)break}
+    if(!best)return;const {a,b,txt,tw,mx,my}=best;let th=best.th;if(th>Math.PI/2||th<-Math.PI/2)th+=Math.PI;
+    const ca=Math.cos(th),sa=Math.sin(th),tx=mx-ca*tw/2-sa*3.2,ty=my-sa*tw/2+ca*3.2,L=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/L*2.5,ny=(b.x-a.x)/L*2.5;
+    o+=`0.55 G 0.25 w ${f1(a.x)} ${f1(a.y)} m ${f1(b.x)} ${f1(b.y)} l S ${f1(a.x-nx)} ${f1(a.y-ny)} m ${f1(a.x+nx)} ${f1(a.y+ny)} l S ${f1(b.x-nx)} ${f1(b.y-ny)} m ${f1(b.x+nx)} ${f1(b.y+ny)} l S\n`;
+    o+=`0.35 g BT /F1 ${SZ} Tf ${f1(ca)} ${f1(sa)} ${f1(-sa)} ${f1(ca)} ${f1(tx)} ${f1(ty)} Tm (${latin(txt)}) Tj ET\n`;
+    OB.push(best.lineB,best.txtB)});
+  return o?o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n':''}
 function conjPage(e,p,cj,idx,tot,imgs){
   const W=595,H=842,cmpt=28.3465;let o='';
   const T=(txt,x,y,size,bold,center)=>{const w=center?txt.length*size*0.5/2:0;o+=`BT /${bold?'F2':'F1'} ${size} Tf ${(x-w).toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
@@ -2583,6 +2603,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
     [10,20,30,42,56].forEach(rr=>{for(let a=0;a<8;a++){const t=a*Math.PI/4;cds.push({x:cx+rr*Math.cos(t),y:cy+rr*Math.sin(t)})}});
     let best=null,bs=1e18;for(const q of cds){if(!inPoly(q,poly))continue;const bx={a:q.x-bw/2,c:q.x+bw/2,b:q.y-7,d:q.y+11},sc=hitB(bx,OB);if(sc<bs){bs=sc;best=q}if(sc===0)break}
     x.lb=best||{x:cx,y:cy};OB.push({a:x.lb.x-bw/2,c:x.lb.x+bw/2,b:x.lb.y-7,d:x.lb.y+11})});
+  const ints=(shG&&!shH)?gs.map(x=>cotasInt(x,X,Y,OB,hitB,k)).join(''):'';
   gs.forEach(x=>{const c=x.g.c,tt=x.g.tt;
     (x.g.r.openings||[]).forEach(op=>{const s=opSegs(c,tt,op,0.8/k);if(!s)return;
       if(s.ar&&op.sn){o+=sanPdf(san(op,s.ar.rect),pl)}
@@ -2597,8 +2618,8 @@ function conjPage(e,p,cj,idx,tot,imgs){
       o+='0.2 0.05 0.12 rg\n'});
     (x.g.r.pilares||[]).forEach(pp=>{const q=solvePil(c,pp),ccx=X({x:q.cx,y:q.cy}),ccy=Y({x:q.cx,y:q.cy});
       o+='0.2 g\n'+(pp.rd?circ(ccx,ccy,pp.w/2*k)+'f\n':pl(q.corners)+'h f\n')+'0.2 0.05 0.12 rg\n'});
-    (x.g.r.tramos||[]).forEach(t=>{const z=trPdf(t,X,Y);o+=z.s;z.txt.forEach(a=>T(a[0],a[1],a[2],a[3],a[4],a[5]))});
-    (x.g.r.huecos||[]).forEach(h=>{const g=hueGeo(c,h),z=huePdf(g,h,X,Y);o+=z.s;z.txt.forEach(a=>T(a[0],a[1],a[2],a[3],a[4],a[5]));o+='0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'});
+    (x.g.r.tramos||[]).forEach(t=>{const z=trPdf(t,X,Y,1);o+=z.s});
+    (x.g.r.huecos||[]).forEach(h=>{const g=hueGeo(c,h),z=huePdf(g,h,X,Y,1);o+=z.s;z.txt.forEach(a=>T(a[0],a[1],a[2],a[3],a[4],a[5]));o+='0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'});
     let cx=0,cy=0;x.P.forEach(z=>{cx+=X(z);cy+=Y(z)});cx/=c.n;cy/=c.n;
     if(shH)for(let i=0;i<c.n;i++){const a=x.P[i],b=x.P[(i+1)%c.n],L=c.lens[i];if(L*k<16)continue;const ax=X(a),ay=Y(a),bx=X(b),by=Y(b),fr=edgeLabelFrac(c,i,x.g.r.openings),mx0=ax+(bx-ax)*fr,my0=ay+(by-ay)*fr;let nx=-(by-ay),ny=bx-ax;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
       if((mx0-cx)*nx+(my0-cy)*ny<0){nx=-nx;ny=-ny}
@@ -2607,6 +2628,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
       const tx=fmtM(L),pt=PLC(tx,6.5,cds);T(tx,pt.x,pt.y-2.5,6.5,false,true)}
     o+='0.2 0.05 0.12 rg\n';{const lb=x.lb||{x:cx,y:cy};T(x.rm.nombre||'Habitación',lb.x,lb.y+3,8,true,true);T(m2s(c.area)+' m²',lb.x,lb.y-6,7,false,true)}});
   if(shG)o+=cotasGenPdf(gs,X,Y,{minx,miny,maxx,maxy});
+  o+=ints;
   if(!cj.nOff)o+=notePdf(cj.notes,X,Y);
   o+='0 g\n';const bl=100*k;o+=`0.2 0.05 0.12 RG 1 w 40 100 m ${(40+bl).toFixed(1)} 100 l S\n`;T('1 m',40,104,8,false);T('Espesores: muro (oscuro) · tabique (claro) · '+(shG?(shH?'cotas generales (cara interior) y por habitación':'cotas generales a cara interior, en m'):'cotas interiores')+'',200,104,8,false);
   const wrap=(s,n)=>{const out=[];let l='';String(s).split(' ').forEach(w=>{if((l+' '+w).length>n&&l){out.push(l);l=w}else l=l?l+' '+w:w});if(l)out.push(l);return out};
