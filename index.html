@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.0.0-beta.5',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.0.0-beta.6',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -159,8 +159,9 @@ function offEnds(P,t,f){const n=P.length;let ar=0;for(let i=0;i<n;i++){const a=P
       const t1={x:cs*dx+sn*nx,y:cs*dy+sn*ny},t2={x:cs*dx-sn*nx,y:cs*dy-sn*ny};Ds.push(t1);De.push(t2);Ns.push({x:sg*t1.y,y:-sg*t1.x});Ne.push({x:sg*t2.y,y:-sg*t2.x})}else{Ds.push(D[i]);De.push(D[i]);Ns.push(N[i]);Ne.push(N[i])}}
   for(let i=0;i<n;i++){const p=P[i],h=(i-1+n)%n,cr=De[h].x*Ds[i].y-De[h].y*Ds[i].x;
     const B0={x:p.x+Ns[i].x*t[i],y:p.y+Ns[i].y*t[i]},A0={x:p.x+Ne[h].x*t[h],y:p.y+Ne[h].y*t[h]};
-    if(Math.abs(cr)<1e-6){S[i]=B0;E[h]=A0;continue}
-    const u=((B0.x-A0.x)*Ds[i].y-(B0.y-A0.y)*Ds[i].x)/cr,q={x:A0.x+u*De[h].x,y:A0.y+u*De[h].y};S[i]=q;E[h]=q}
+    if(Math.abs(cr)<2e-3){S[i]=B0;E[h]=A0;continue}
+    const u=((B0.x-A0.x)*Ds[i].y-(B0.y-A0.y)*Ds[i].x)/cr,q={x:A0.x+u*De[h].x,y:A0.y+u*De[h].y};
+    if(Math.hypot(q.x-p.x,q.y-p.y)>3*Math.max(t[i],t[h],8)){S[i]=B0;E[h]=A0;continue}S[i]=q;E[h]=q}
   return {S,E}}
 function offsetPoly(P,t,f){const {S,E}=offEnds(P,t,f),n=P.length,o=[],sg=polySg(P),ad=q=>{if(!o.length||dist(o[o.length-1],q)>1e-6)o.push(q)};
   for(let i=0;i<n;i++){const fi=f?f[i]||0:0;if(fi)arcPts(S[i],E[i],fi,sg).forEach(ad);else{ad(S[i]);ad(E[i])}}
@@ -760,7 +761,7 @@ function vPlanta(){const e=C(),p=PL();
   return `${avisoPendF()}<div class="card"><b>${esc(e.nombre)||'(sin nº de expediente)'}</b>
   ${fl('nombre','Nombre (Planta baja, Planta 1, Cubierta…)',{t:'k'})}
   <div><label>Fecha</label><input type="date" data-t="k" data-k="fecha" value="${esc(p.fecha)}"></div></div>
-  <div class="card"><h3>Planta boceto</h3><div class="mut">Calca muros y tabiques sobre un boceto (jpg o dibujado a mano) y genera los recintos ya enlazados. Después los vas midiendo uno a uno.${p.guia&&p.guia.T.length?'<br>'+p.guia.T.length+' tabiques · '+p.rooms.filter(r=>r.gd).length+' recinto(s) del boceto · '+p.rooms.filter(r=>r.gd&&r.gd.def).length+' medido(s)':''}</div><button class="big" style="margin-top:6px" onclick="guiaAbrir()">🗺 ${p.guia&&p.guia.T.length?'Abrir':'Crear'} planta boceto</button></div>
+  <div class="card"><h3>Planta boceto</h3><div class="mut">Calca muros y tabiques sobre un boceto (jpg o dibujado a mano) y genera los recintos ya enlazados. Después los vas midiendo uno a uno.${p.guia&&p.guia.T.length?'<br>'+p.guia.T.length+' tabiques · '+p.rooms.filter(r=>r.gd).length+' recinto(s) del boceto · '+p.rooms.filter(r=>r.gd&&r.gd.def).length+' medido(s)':''}</div><button class="big" style="margin-top:6px" onclick="guiaAbrir()">🗺 ${p.guia&&p.guia.T.length?'Abrir':'Crear'} planta boceto</button>${p.guia&&(p.guia.ex||[]).length?`<button class="sec" style="margin-top:6px" onclick="guiaRestaurar()">↺ Recuperar ${p.guia.ex.length} recinto(s) excluido(s)</button>`:''}</div>
   <div class="card"><h3>Habitaciones</h3><button class="big" onclick="croquizar()">✏ + Habitación (croquizar)</button>${p.rooms.length?`<button class="big" style="margin-top:6px" onclick="nuevaContigua()">＋ Habitación contigua</button><button class="sec big" style="margin-top:6px" onclick="verPlanta()">🗺 Ver planta completa</button>`:''}
   ${supLinea(p)}
   ${p.rooms.map((r,i)=>{const c=compute(r);const t=c.hasScale?(c.known?(c.area/1e4).toFixed(2).replace('.',',')+' m² · cierre '+c.err.toFixed(1).replace('.',',')+' cm':'medidas incompletas'):'sin medir';
@@ -772,7 +773,8 @@ function vPlanta(){const e=C(),p=PL();
   <div class="card"><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF de esta planta</button></div>
   <div class="bar"><button class="big" onclick="go('plantas','${e.id}')">✔ Hecho</button></div>`}
 function delHab(id){const p=PL(),r=p.rooms.find(x=>x.id===id);
-  if(r&&r.gd&&p.guia){if(confirm('«'+(r.nombre||'sin nombre')+'» es un recinto del boceto y volvería a generarse solo.\n\n¿Reiniciarlo? Se borran sus medidas y se rehace desde el boceto, ya ajustado a lo medido en los demás.\n(Para eliminarlo del todo, quita sus tabiques en la planta boceto.)')){r.gd.def=false;r.edges.forEach(e=>{e.cm=null});r.longs=[];r.gd.dv={};guiaRelink(p);save();render();toast('Recinto reiniciado desde el boceto')}return}
+  if(r&&r.gd&&p.guia){if(confirm('«'+(r.nombre||'sin nombre')+'» es un recinto del boceto y volvería a generarse solo.\n\n¿Reiniciarlo? Se borran sus medidas y se rehace desde el boceto, ya ajustado a lo medido en los demás.\n(Si prefieres quitarlo para dibujarlo a mano, pulsa Cancelar.)')){r.gd.def=false;r.edges.forEach(e=>{e.cm=null});r.longs=[];r.gd.dv={};guiaRelink(p);save();render();toast('Recinto reiniciado desde el boceto');return}
+    if(confirm('¿Quitar «'+(r.nombre||'sin nombre')+'» de la planta boceto? Se borra y no se volverá a generar; podrás crear el recinto a mano y enlazarlo.\nPodrás recuperarlo después desde la tarjeta de la planta boceto.')){(p.guia.ex=p.guia.ex||[]).push({x:r.gd.c.x,y:r.gd.c.y});p.rooms=p.rooms.filter(x=>x.id!==id);guiaRelink(p);save();render();toast('Recinto quitado del boceto')}return}
   if(r&&confirm('¿Borrar la habitación «'+(r.nombre||'sin nombre')+'»?')){p.rooms=p.rooms.filter(x=>x.id!==id);save();render()}}
 function moveHab(i,d){const a=PL().rooms,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
 
@@ -1574,7 +1576,8 @@ function gdEspSync(p,old,r){if(!p.guia||!r.gd)return;const sv=gd;gd={p,g:p.guia,
       const bq=gdBuild(o,k);if(!bq||bq.m!==q.edges.length)return;const j=bq.runOf[tid];if(j!=null&&q.edges[j])q.edges[j].esp=e.esp})});psRL=true}
   catch(er){console.error(er)}finally{gd=sv}}
 let psRL=false;
-function guiaRelink(p){if(!p.guia||!p.rooms.some(r=>r.gd))return;const sv=gd;gd={p,g:p.guia,nm:{},fc:null,v:{z:1,x:0,y:0},undo:[]};gdChanged();try{gdGenerar(true)}catch(e){console.error(e)}gd=sv}
+function guiaRestaurar(){const p=PL();if(!p.guia||!(p.guia.ex||[]).length)return;if(!confirm('¿Volver a incluir los '+p.guia.ex.length+' recinto(s) excluidos del boceto? Se generarán de nuevo, sin medidas.'))return;p.guia.ex=[];guiaRelink(p);save();render();toast('Recintos recuperados del boceto')}
+function guiaRelink(p){if(!p.guia||!(p.rooms.some(r=>r.gd)||(p.guia.ex||[]).length))return;const sv=gd;gd={p,g:p.guia,nm:{},fc:null,v:{z:1,x:0,y:0},undo:[]};gdChanged();try{gdGenerar(true)}catch(e){console.error(e)}gd=sv}
 function puertaSync(p,old,r){if(!old)return 0;let n=0;const nms=[],nm=q=>q.nombre||'otra habitación',isD=o=>o.tipo==='puerta'&&!o.cid;
   const oldIds=new Set((old.openings||[]).map(x=>x.id)),pool=(r.openings||[]).filter(o=>isD(o)&&!oldIds.has(o.id));
   (old.openings||[]).forEach(oo=>{if(!isD(oo)||(r.openings||[]).some(o=>o.id===oo.id))return;if(!puertaTw(p,old,oo).length)return;
@@ -1653,7 +1656,7 @@ function gdFaces(){if(gd.fc)return gd.fc;const g=gd.g,nm=gd.nm;let T=g.T.filter(
   H.forEach(h=>{if(seen.has(h))return;const hs=[];let c=h,gu=0;do{seen.add(c);hs.push(c);c=nxt(c)}while(c!==h&&gu++<5000);if(c!==h)return;
     const pts=hs.map(x=>nm[x.a]);let A=0;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];A+=p.x*q.y-q.x*p.y});A/=2;faces.push({hs,pts,poly:pts.map(p=>({x:p.x,y:p.y})),A})});
   const deg={};T.forEach(t=>{deg[t.a]=(deg[t.a]||0)+1;deg[t.b]=(deg[t.b]||0)+1});
-  const isIn=f=>f.A>1e-6,inner=faces.filter(f=>isIn(f)&&new Set(f.hs.map(x=>x.t.id)).size===f.hs.length),ext=new Set();
+  const isIn=f=>f.A>1e-6,inner=faces.filter(f=>isIn(f)&&new Set(f.hs.map(x=>x.t.id)).size===f.hs.length&&!(g.ex||[]).some(pt=>inPoly(pt,f.poly))),ext=new Set();
   faces.forEach(f=>{if(!isIn(f))f.hs.forEach(h=>ext.add(h.t.id))});
   inner.forEach(f=>{f.key=f.hs.map(x=>x.t.id).sort().join('.');f.c=gdInner(f.poly)});
   return gd.fc={inner,ext,all:faces,deg}}
@@ -1664,7 +1667,7 @@ const gdEspD=ext=>ext?(+dv('espMuro')||30):(+dv('espTab')||10);
 function gdTh(t){return (t.e>0)?t.e:gdEspD(gdFaces().ext.has(t.id))}
 function gdBuild(f,k){const nm=gd.gm||gd.nm;
   let seq=f.hs.map(h=>({t:[h.t.id],a:h.a,b:h.b,th:gdTh(h.t),ext:gd.fc.ext.has(h.t.id)}));
-  const dir=s=>{if(s.step)return s.dv;const A=nm[s.a],B=nm[s.b],l=Math.hypot(B.x-A.x,B.y-A.y)||1;return {x:(B.x-A.x)/l,y:(B.y-A.y)/l}};
+  const nm0=gd.nm,dir=s=>{if(s.step)return s.dv;const A=nm0[s.a],B=nm0[s.b],l=Math.hypot(B.x-A.x,B.y-A.y)||1;return {x:(B.x-A.x)/l,y:(B.y-A.y)/l}};
   let ch=true;while(ch&&seq.length>3){ch=false;for(let i=0;i<seq.length;i++){const s=seq[i],j=(i+1)%seq.length,n2=seq[j],d1=dir(s),d2=dir(n2);
     if(Math.abs(d1.x*d2.y-d1.y*d2.x)<.0087&&d1.x*d2.x+d1.y*d2.y>0&&gd.fc.deg[s.b]===2&&Math.abs(s.th-n2.th)<.01){s.t=s.t.concat(n2.t);s.b=n2.b;s.th=Math.max(s.th,n2.th);s.ext=s.ext||n2.ext;seq.splice(j,1);ch=true;break}}}
   seq.forEach(s=>{s.thG=s.th});
@@ -1727,7 +1730,7 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
     seq.forEach((s,i)=>s.t.forEach(tid=>{const t=g.T.find(q=>q.id===tid),A=(gd.gm||gd.nm)[t.a],Bn=(gd.gm||gd.nm)[t.b];(t.d||[]).forEach(d=>{const w=doors[d.id].w;if(w<40)return;const C={x:A.x+(Bn.x-A.x)*d.t,y:A.y+(Bn.y-A.y)*d.t},Lc=Math.hypot(V[(i+1)%m].x-V[i].x,V[(i+1)%m].y-V[i].y)*k;
       let pos=((C.x-V[i].x)*D[i].x+(C.y-V[i].y)*D[i].y)*k-w/2;pos=Math.max(5,Math.min(Lc-w-5,pos));r.openings.push({id:'g'+d.id,edge:i,pos:Math.round(pos*10)/10,w:Math.round(w*10)/10,tipo:'puerta',sub:'abatible',sw:0,gdid:d.id})})}));
     oldOps.forEach(od=>{const o=r.openings.find(z=>z.gdid===od.gdid);if(o){o.w=od.w;o.pos=od.pos;o.sw=od.sw;o.sub=od.sub;o.ed=true}});
-    if(!r.nombre){cnt++;r.nombre='Recinto '+cnt}
+    if(!r.nombre){do{cnt++}while(p.rooms.some(y=>y.nombre==='Recinto '+cnt));r.nombre='Recinto '+cnt}
     r.gd={key:x.f.key,c:{x:x.f.c.x,y:x.f.c.y},def:false,n:r.edges.length,sig:gdSig(x.b)};
     if(x.isNew)p.rooms.push(r)});
   B.forEach(x=>{if(!x.b||!x.keep)return;const r=x.room;if(r.edges.length!==r.gd.n)return;r.openings=r.openings||[];const c=compute(r),{V,D,seq,m}=x.b;
