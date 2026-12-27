@@ -2,17 +2,18 @@
 
 > **Aviso.** Esta aplicación se ha creado para uso personal de su autor y se publica tal cual, sin garantía de ningún tipo. Quien la utilice lo hace bajo su exclusiva responsabilidad. El autor no responde de los daños, pérdidas de datos o perjuicios derivados de su uso, ni de la exactitud de los documentos que genera, que debe revisar y firmar el técnico competente. No sustituye al criterio profesional ni a la normativa aplicable.
 
-PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los trazos, introduces las medidas con el láser y obtiene superficies, un PDF a escala con resumen de carpinterías, un DXF de la planta conjunta y fotos de apoyo al levantamiento. Además admite croquis, alzados, secciones y detalles acotados, fotocroquis (croquis sobre foto) y una tabla para completar los datos de los huecos.
+PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los trazos, introduces las medidas con el láser y obtiene superficies, un PDF a escala con resumen de carpinterías, un DXF de la planta conjunta y fotos de apoyo al levantamiento. Además admite croquis, alzados, secciones y detalles acotados, fotocroquis (croquis sobre foto) y una tabla para completar los datos de los huecos. Desde la versión 3.0 se puede partir de una **planta boceto** trazada sobre un calco: la app genera los recintos ya enlazados y reparte entre ellos cada medida que tomas.
 
 **Abrir la app:** https://chocarat.github.io/PLANOS/
 
 ## Qué hace
 - Croquiza cada **habitación** a mano alzada, con el dedo o el lápiz. El contorno se rectifica a 0°, 90° y 45° y las medidas del láser lo ajustan a escala, con el error de cierre repartido.
+- Traza una **planta boceto** (muros y tabiques sobre un calco o a mano alzada), genera de golpe todos los **recintos** y **coordina las medidas** entre los que comparten pared.
 - Distingue **muros y tabiques** con su espesor, y coloca **huecos y elementos**: puertas (abatible, corredera, corredera exterior, doble, hueco sin carpintería), ventanas (también en esquina), armarios, sanitarios, pilares, escaleras con recorrido, huecos de forjado, tabiques sueltos, antepechos y barandillas.
 - **Mide en secuencia** con un láser que funciona como teclado Bluetooth: eliges el orden de los lados y cada medida pasa sola al siguiente.
 - Añade a cada planta **croquis, alzados, secciones y detalles** acotados, y **fotocroquis**: una foto sobre la que se ponen cotas, textos, flechas y globos.
 - Tiene una **tabla de huecos** editable (apertura, hojas, material, vidrio, persiana, estado) con autorrelleno por referencia.
-- **Enlaza** las habitaciones por una puerta compartida o por una pared con cota y las **funde** en una planta conjunta.
+- **Enlaza** las habitaciones por una puerta compartida o por una pared con cota y las **funde** en una planta conjunta, que se puede **restituir**: alinear muros, unir tabiques dobles y ajustar sobre un trazo.
 - Genera un **PDF A4 a escala** y un **DXF** de la planta conjunta, con capas.
 - Hace fotos en ráfaga por habitación y detalles con foto y nota, guardados en la carpeta del expediente.
 - **Borrado al toque** de elementos (puertas, ventanas, pilares, escaleras, huecos y tramos) con el botón 🗑 del croquizador.
@@ -25,16 +26,40 @@ PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los
 No hay cuenta ni servidor propio. La app se descarga desde GitHub Pages y todos los datos se guardan en el navegador del dispositivo (IndexedDB). Es independiente del resto de apps de la suite, aunque comparten dominio, por lo que no conviene borrar los datos del sitio.
 
 ### Expedientes, plantas y habitaciones
-Un **expediente** reúne los datos generales (nombre de la obra, tipo de elemento, fecha, titular, dirección, referencia catastral, plano de situación, fotografías de referencia, logos y valores por defecto). Cada expediente tiene **plantas**, que se pueden reordenar arrastrando, y cada planta tiene sus habitaciones, sus fichas de croquis y sus plantas conjuntas. La lista de expedientes es solo un índice y los datos de cada uno se cargan al abrirlo.
+Un **expediente** reúne los datos generales (nombre de la obra, tipo de elemento, fecha, titular, dirección, referencia catastral, plano de situación, fotografías de referencia, logos y valores por defecto). Cada expediente tiene **plantas**, que se pueden reordenar arrastrando, y cada planta tiene sus habitaciones, su planta boceto, sus fichas de croquis y sus plantas conjuntas. La lista de expedientes es solo un índice y los datos de cada uno se cargan al abrirlo.
 
 ### Valores por defecto por expediente
 En Datos generales de cada expediente se definen los espesores de muros (30 cm) y tabiques (10 cm), el ancho (0,72 m) y alto (2,03 m) de puerta, el lado del pilar (0,30 m) y el antepecho de las ventanas (1 m). Cada expediente puede tener los suyos; los expedientes anteriores conservan los valores que había en Ajustes.
 
+### Planta boceto
+Sirve para levantar de una vez la distribución de una planta y medirla después recinto a recinto sin perder la coherencia entre ellos. Se abre desde la planta con **Crear planta boceto** (o **Abrir**).
+
+**1. Trazar.** Con el dedo o el lápiz se dibujan los muros y los tabiques, a mano alzada o sobre una imagen de calco (botones Imagen, Opacidad y Quitar imagen). Los trazos se enderezan a rectas. Tras cada trazo, los tabiques casi horizontales o verticales (hasta unos 7° de desviación) se alinean exactamente, moviendo los nodos lo mínimo. Los diagonales no se tocan. Hay herramientas para mover nodos, borrar, cambiar el espesor de un tramo (muro o tabique), colocar puertas y mover la vista.
+
+**2. Escala.** Con la herramienta **Escala** se toca un tramo y se da su medida real. Hasta entonces la escala es provisional.
+
+**3. Generar recintos.** Cada espacio cerrado se convierte en un recinto, ya enlazado a los contiguos por sus puertas o por la pared que comparten. Los recintos medidos se sombrean en verde. Al tocar un recinto se abre su ficha para medirlo y editarlo.
+
+**4. Nodos compartidos.** Donde un tabique toca un muro u otro tabique, ese punto es un vértice de los recintos que lo rodean. Así cada pared compartida tiene los mismos extremos en los dos recintos. Dentro de un lado recto, el espesor mayor fija la cara interior: los tramos alineados de distinto espesor no producen escalones.
+
+**5. Medidas coordinadas.** Las medidas de cada recinto son a cara interior, y el boceto está a ejes. La app convierte unas en otras con los espesores y resuelve toda la planta a la vez:
+- Al medir un lado, se rellena el lado equivalente de los recintos contiguos y el lado opuesto de una estancia rectangular.
+- Si un muro largo da a dos recintos y se miden el muro y uno de ellos, el otro se deduce.
+- Los lados que ninguna medida determina siguen como estimados y se ajustan al resto, de modo que la planta completa no se solapa aunque falten recintos por medir.
+- Si se mide a mano un lado deducido, manda la medida propia.
+- Si dos medidas se contradicen, la app reparte el error y avisa de cuánto y en qué recintos.
+- Cambiar el espesor de un lado compartido lo cambia también en el contiguo y en el boceto.
+
+**6. Lado completo.** En un lado con nodos intermedios (encuentros en T), **↔ Medida total** permite medir de extremo a extremo: se tocan el primer y el último tramo alineados. Los tramos ya medidos o deducidos se respetan y el resto se ajusta hasta completar el total.
+
+**7. Si cambia el boceto.** Los recintos sin medir se rehacen solos. Un recinto ya medido cuya forma cambia en el boceto deja de coordinarse, y la app lo avisa. Se puede borrar un recinto del boceto de dos maneras: **Reiniciar** (se borran sus medidas y se rehace desde el boceto) o **Quitar** (no se vuelve a generar, para crearlo a mano y enlazarlo). Los quitados se recuperan con **↺ Recuperar recintos excluidos**, en la tarjeta de la planta boceto.
+
 ### El croquizador
-Se dibuja el contorno a mano alzada y se mide cada lado. La barra de herramientas está agrupada en Habitación, Huecos y Elementos, y se puede plegar para dejar el lienzo casi a pantalla completa. El botón 🔒 de la barra bloquea el giro de pantalla (activado al abrirlo).
-- **Escala:** un lado sin medir se dibuja discontinuo; con un solo lado sin medir, la app lo calcula. Un botón de medida total deduce los lados intermedios.
+Se dibuja el contorno a mano alzada y se mide cada lado. La barra de herramientas está agrupada en Habitación, Huecos y Elementos, y se puede plegar con el botón ▾/▴ del extremo derecho de la primera fila para dejar el lienzo casi a pantalla completa (la app recuerda si está plegada). El botón 🔒 de la barra bloquea el giro de pantalla (activado al abrirlo).
+- **Escala:** un lado sin medir se dibuja discontinuo; con un solo lado sin medir, la app lo calcula. **Medida total** deduce los lados intermedios entre dos lados paralelos o mide de una vez un lado formado por varios tramos alineados.
 - **Huecos:** cada uno lleva un código (P, PC, PE, PD, H, V, VE, AR…). El número se asigna por ancho creciente y las variantes se numeran P1.1, P1.2… según alto, antepecho y los datos de la tabla de huecos.
-- **Elementos:** pilares con distancias a paredes, escaleras con recorrido dibujado, peldaños y huella media, hueco de forjado y sanitarios.
+- **Elementos:** pilares con distancias a paredes, escaleras con recorrido dibujado (recto, quebrado o en curva con peldaños radiales), escalera de caracol, hueco de forjado y sanitarios.
+- **Lados curvos:** el modo **⌒ Curva** curva un lado de la habitación, de una escalera o de un hueco (hasta un semicírculo). Admite ventanas y huecos abiertos sobre la curva.
 - **Notas a mano alzada** y **detalles** con marcador numerado, foto y nota dictada.
 
 ### Medición en secuencia con láser
@@ -70,11 +95,17 @@ La pestaña **Huecos** del expediente reúne todos los huecos para completarlos 
 - Con datos rellenados, el PDF añade una hoja horizontal de **ficha de huecos y carpinterías**.
 
 ### Enlazar y fundir
-Las habitaciones se enlazan por una puerta compartida (o un hueco sin carpintería) o por una pared compartida con una cota. **Fundir planta** propone correcciones dentro de una tolerancia, avisa de incoherencias y solapes y crea la planta conjunta, que se puede retocar con nodos y espesores.
+Las habitaciones se enlazan por una puerta compartida (o un hueco sin carpintería) o por una pared compartida con una cota. Si vienen de la planta boceto, los enlaces se crean y se recalculan solos al medir, salvo los que se hayan fijado a mano. **Fundir planta** propone correcciones dentro de una tolerancia, avisa de incoherencias y solapes y crea la planta conjunta, que se puede retocar con nodos, espesores, notas y la herramienta Restituir. Si la superficie de la conjunta difiere de la suma de las fichas, la cabecera de la hoja lo indica.
+
+### Restituir la planta conjunta
+En la planta conjunta editable, **⇄ Restituir** resuelve los pequeños descuadres entre recintos medidos por separado. Actúa solo sobre la planta conjunta: las fichas de cada recinto conservan sus medidas, y las superficies de la conjunta pueden variar unos centímetros. Todo se deshace con **↶ Deshacer**. Tiene tres modos:
+- **Alinear:** se tocan los lados que deben quedar en línea y que miran al mismo lado de la pared, por ejemplo un muro exterior continuo, y se pulsa **Aplicar**. Se elige entre **Promedio** o **Manda** uno de los lados. Los demás se desplazan en paralelo y sus lados contiguos se ajustan sin cambiar de dirección.
+- **Unir tabiques:** se toca donde se ven dos paredes pegadas o dobladas entre dos recintos. La app detecta la pareja y ofrece que mande uno, que mande el otro o el promedio. La pared queda con un solo espesor, el mayor de los dos.
+- **Trazo:** se dibuja una línea recta sobre el eje de una pared. Los lados cercanos y casi paralelos se alinean a ella, y las caras enfrentadas se unen en una sola pared. Antes de aplicar se listan los lados captados y cuánto se mueve cada uno. Con dos dedos se mueve y se amplía el plano.
 
 ### PDF y DXF
 - **PDF A4 a escala:** portada opcional con los datos generales, el plano de situación y la fotografía principal; una hoja por planta conjunta y por habitación, con cotas interiores, huecos con su referencia, barra de 1 m y datos del estudio; hojas de detalles y de fotos; fichas de croquis; resumen de carpinterías, resumen de superficies y ficha de huecos.
-- **DXF** de la planta conjunta en formato R12, en metros y a escala 1:1, con capas (muros y tabiques fundidos, huecos, puertas, ventanas, armarios, sanitarios, pilares, antepechos, barandillas, escaleras, cotas y textos).
+- **DXF** de la planta conjunta en formato R12, en metros y a escala 1:1, con capas (muros y tabiques fundidos, huecos, puertas, ventanas, armarios, sanitarios, pilares, antepechos, barandillas, escaleras, cotas y textos). Los lados curvos, los muros curvos, las ventanas sobre curvas y los barridos de puerta se exportan como arcos reales, y la escalera de caracol con su circunferencia y su poste como círculos.
 
 ### Carpeta de guardado
 En Ajustes se elige una carpeta, normalmente dentro de OneDrive (Android con Chrome). La app escribe en ella los PDF, los DXF, las fotos (subcarpeta `Fotos`), la copia automática (`planos-autocopia.json`) y la subcarpeta `Intercambio`, con un JSON por expediente. Sin carpeta, los archivos se descargan.
@@ -92,6 +123,7 @@ Las fotos no van en ninguna copia JSON: están en la subcarpeta `Fotos` de cada 
 | Función | Android (Chrome) | iPad / iPhone (Safari) |
 |---|---|---|
 | Croquizar, medir, enlazar y fundir | Sí | Sí |
+| Planta boceto y Restituir | Sí | Sin probar |
 | Carpeta de guardado, copia e intercambio | Sí | No |
 | PDF y DXF | Se guardan en la carpeta | Se descargan |
 | Láser como teclado Bluetooth | Sí | Sin probar |
@@ -110,6 +142,18 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.0 (27/12/2026)
+- **Planta boceto:** se traza la distribución (muros y tabiques) a mano alzada o sobre un calco, con escala por una cota real, puertas y espesores por tramo. Los tabiques casi ortogonales se alinean solos al trazar. «Generar recintos» crea todos los recintos ya enlazados entre sí por sus puertas o paredes compartidas.
+- **Nodos compartidos:** en los encuentros de tabique con muro o tabique, el punto es un vértice de los recintos contiguos, de modo que cada pared compartida tiene los mismos extremos en los dos. En los tramos alineados de distinto espesor, la cara interior es recta, con el espesor mayor.
+- **Medidas coordinadas:** cada medida a cara interior se convierte con los espesores y se reparte por toda la planta. Se rellenan los lados equivalentes de los recintos contiguos, el lado opuesto de las estancias rectangulares y los lados que se deducen de una medida total más un tramo conocido. Los lados no determinados se ajustan a lo medido, y la planta completa deja de solaparse con solo algunos recintos medidos. Si dos medidas se contradicen, se avisa del error en cm y de los recintos implicados.
+- **Medida total de un lado:** en un lado con nodos intermedios, «↔ Medida total» se toca en el primer y el último tramo alineados para medir de extremo a extremo. El tramo sin medir se completa con el resto.
+- **Espesor compartido:** al cambiar el espesor de un lado compartido, lo hereda el recinto contiguo y el boceto.
+- **Recintos del boceto:** borrar uno ofrece **Reiniciarlo** (se rehace desde el boceto, ya ajustado a lo medido) o **Quitarlo** (no se regenera, para dibujarlo a mano y enlazarlo); los quitados se recuperan desde la tarjeta de la planta boceto. Si el boceto cambia en un recinto ya medido, la app avisa y ese recinto deja de coordinarse.
+- **Enlaces automáticos al día:** los enlaces por cota creados desde el boceto se recalculan al medir, también en los recintos ya medidos. Los enlaces fijados a mano no se tocan.
+- **Restituir la planta conjunta (⇄):** alinear muros eligiendo promedio o cuál manda, unir tabiques dobles y ajustar los lados cercanos a un trazo dibujado sobre el eje de la pared. Actúa solo sobre la planta conjunta y se deshace con ↶.
+- **Bandas de muro sin deformaciones:** el encuentro de lados casi alineados con espesores distintos se corta recto, y los ingletes extremos se limitan, de modo que ya no aparecen cuñas que se alargan hasta espesor cero.
+- **Nombres de recintos:** los recintos nuevos o recuperados toman el primer número libre («Recinto N»), sin repetir nombres.
+
 ### v2.23 (26/12/2026)
 - **DXF con arcos reales:** los lados curvos de los recintos y de los huecos/escaleras, los muros curvos (cara interior y exterior), las líneas de las ventanas sobre curvas y los barridos de puerta se exportan como arcos (polilíneas con «bulge»), no como polilíneas de tramos cortos. Así en CAD se seleccionan como un solo arco y dan su radio y su centro. La escalera de caracol se exporta con su circunferencia exterior y el poste como círculos (entidad CIRCLE). Los muros se reconstruyen como arcos si cada tramo curvo es un arco de círculo; si no, quedan como polilínea. Unidades: metros, como antes.
 - La planta conjunta en PDF y en pantalla no cambia.
