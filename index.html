@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.0.0-beta.6',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.0.0-beta.7',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -2781,14 +2781,14 @@ function verPlanta(){const p=PL(),lay=layoutPlanta(p);
     tap:id=>croquizar(id)})}
 function abrirVisor(cfg){
   const ed=!!cfg.conj,cj=cfg.conj,ov=document.createElement('div');ov.className='ann';
-  ov.innerHTML=`<div class="tb"><b style="color:#fff;flex:1;padding-left:6px;min-width:100px">${esc(cfg.titulo)}</b>${ed?'<button class="sec" id="pvm0">Ver</button><button class="sec" id="pvm1">✥ Nodos</button><button class="sec" id="pvm2">▮ Espesor</button><button class="sec" id="pvm3">✏ Notas</button><button class="sec" id="pvu">↶ Deshacer</button>':''}<button id="pvx" class="sec">✕ Cerrar</button></div><div class="tb" id="pvn" style="display:none;padding-top:0">${NBAR}</div><div id="pvi" style="padding:7px 12px;font-size:14px;background:#fbe4ee;color:#5a0a33"></div><div style="flex:1;position:relative;min-height:0;background:#fff"><canvas id="pvc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>`;
+  ov.innerHTML=`<div class="tb"><b style="color:#fff;flex:1;padding-left:6px;min-width:100px">${esc(cfg.titulo)}</b>${ed?'<button class="sec" id="pvm0">Ver</button><button class="sec" id="pvm1">✥ Nodos</button><button class="sec" id="pvm2">▮ Espesor</button><button class="sec" id="pvm3">✏ Notas</button><button class="sec" id="pvm4">⇄ Restituir</button><button class="sec" id="pvu">↶ Deshacer</button>':''}<button id="pvx" class="sec">✕ Cerrar</button></div><div class="tb" id="pvn" style="display:none;padding-top:0">${NBAR}</div><div class="tb" id="pvr" style="display:none;padding-top:0"><button class="sec" data-rs="ali">≡ Alinear</button><button class="sec" data-rs="uni">⊞ Unir tabiques</button><button class="sec" data-rs="tra">✎ Trazo</button><button class="sec" id="pvra">✔ Aplicar</button><button class="sec" id="pvrc">Limpiar</button></div><div id="pvi" style="padding:7px 12px;font-size:14px;background:#fbe4ee;color:#5a0a33"></div><div style="flex:1;position:relative;min-height:0;background:#fff"><canvas id="pvc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>`;
   document.body.appendChild(ov);
   const cv=ov.querySelector('#pvc'),ctx=cv.getContext('2d'),V={k:1,ox:0,oy:0},LM=opLabelMap((cfg.p||{rooms:[]}).rooms),q=s=>ov.querySelector(s);
-  let R={},mode='ver',sol=[],flag={},undo=[],drag=null,nSt=null,nCol=0,nW=0,nEr=false,penSeen=false;
+  let R={},mode='ver',sol=[],flag={},undo=[],drag=null,nSt=null,nCol=0,nW=0,nEr=false,penSeen=false,rsm='ali',rsel=[],rstk=null,rprev=null;
   const build=()=>{R={};cfg.build().forEach(it=>{R[it.id]={g:it.g,T:it.T,P:it.g.c.P.map(z=>xf(it.T,z)),O:offsetPoly(it.g.c.P,it.g.tt,it.g.c.arcs).map(z=>xf(it.T,z)),S:offEnds(it.g.c.P,it.g.tt,it.g.c.arcs).S.map(z=>xf(it.T,z)),E:offEnds(it.g.c.P,it.g.tt,it.g.c.arcs).E.map(z=>xf(it.T,z)),f:it.g.c.arcs};R[it.id].Q=outlinePts(R[it.id].P,R[it.id].f)});
     sol=solapes(R);flag={};sol.forEach(([a,b])=>{flag[a]=1;flag[b]=1})};
   const nmOf=id=>cfg.nm(R[id].g,id)||'—';
-  const info=()=>{let t=cfg.info();if(sol.length)t+=' · ⚠ SOLAPE: '+sol.map(([a,b])=>nmOf(a)+' / '+nmOf(b)).join(', ');q('#pvi').textContent=t;q('#pvi').style.background=sol.length?'#fff3cd':'#fbe4ee'};
+  const info=()=>{let t=cfg.info();if(ed&&mode==='res')t=resTxt();if(sol.length)t+=' · ⚠ SOLAPE: '+sol.map(([a,b])=>nmOf(a)+' / '+nmOf(b)).join(', ');q('#pvi').textContent=t;q('#pvi').style.background=sol.length?'#fff3cd':'#fbe4ee'};
   const fit=()=>{const r=cv.getBoundingClientRect(),m=30;let a=1e9,b=1e9,c2=-1e9,d=-1e9;
     Object.values(R).forEach(x=>x.O.concat(x.P).forEach(z=>{a=Math.min(a,z.x);b=Math.min(b,z.y);c2=Math.max(c2,z.x);d=Math.max(d,z.y)}));
     const w=Math.max(c2-a,1),h=Math.max(d-b,1);V.k=Math.min((r.width-2*m)/w,(r.height-2*m)/h);V.ox=(r.width-w*V.k)/2-a*V.k;V.oy=(r.height-h*V.k)/2-b*V.k};
@@ -2824,10 +2824,13 @@ function abrirVisor(cfg){
       ctx.font='12px system-ui';ctx.fillStyle='#777';ctx.fillText(g.c.known?(g.c.area/1e4).toFixed(2).replace('.',',')+' m²':'',cs.x,cs.y+9)});
     if(ed&&cj&&!cj.nOff){const nd=(pts,col,wd)=>{poly(pts,0);ctx.lineWidth=NW[wd];ctx.strokeStyle=NCOL[col];ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();ctx.lineCap='butt';ctx.lineJoin='miter'};(cj.notes||[]).forEach(nt=>nd(nt.p,nt.c,nt.w));if(nSt&&!nEr&&nSt.pts.length>1)nd(nSt.pts,nCol,nW)}
     if(ed&&mode==='nodo'){ids.forEach(id=>R[id].P.forEach((z,i)=>{const s2=X(z);ctx.beginPath();ctx.arc(s2.x,s2.y,(drag&&drag.id===id&&drag.i===i)?9:6,0,7);ctx.fillStyle=(drag&&drag.id===id&&drag.i===i)?'#1565c0':'#c9487f';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke()}))}
+    if(ed&&mode==='res'){const hl=(list,col)=>list.forEach(s=>{if(!R[s.id])return;const e=eGeo(s.id,s.i);poly([e.A,e.B],0);ctx.lineWidth=6;ctx.strokeStyle=col;ctx.stroke()});hl(rsel,'#1565c0');if(rprev){hl(rprev.items,'#e65100');poly([rprev.line.a,rprev.line.b],0);ctx.lineWidth=2;ctx.strokeStyle='#1565c0';ctx.setLineDash([8,5]);ctx.stroke();ctx.setLineDash([])}
+      if(rstk&&rstk.pts.length>1){poly(rstk.pts,0);ctx.lineWidth=2;ctx.strokeStyle='#1565c0';ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([])}}
     info()}
-  const setMode=m=>{mode=m;if(ed)[['ver','#pvm0'],['nodo','#pvm1'],['esp','#pvm2'],['nota','#pvm3']].forEach(([k,id])=>{q(id).style.background=mode===k?'#fff':'';q(id).style.color=mode===k?VTXT:''});q('#pvn').style.display=(ed&&mode==='nota')?'flex':'none';draw()};
+  const setMode=m=>{mode=m;rsel=[];rprev=null;rstk=null;if(ed)[['ver','#pvm0'],['nodo','#pvm1'],['esp','#pvm2'],['nota','#pvm3'],['res','#pvm4']].forEach(([k,id])=>{q(id).style.background=mode===k?'#fff':'';q(id).style.color=mode===k?VTXT:''});q('#pvn').style.display=(ed&&mode==='nota')?'flex':'none';if(ed)q('#pvr').style.display=mode==='res'?'flex':'none';draw()};
   const pushU=()=>{undo.push(JSON.stringify({r:cj.rooms,n:cj.notes||[]}));if(undo.length>40)undo.shift()};
-  if(ed){q('#pvm0').onclick=()=>setMode('ver');q('#pvm1').onclick=()=>setMode('nodo');q('#pvm2').onclick=()=>setMode('esp');
+  if(ed){q('#pvm4').onclick=()=>{setMode('res');updRs()};ov.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{rsm=b.dataset.rs;rsel=[];rprev=null;updRs();draw()});q('#pvra').onclick=resAlinear;q('#pvrc').onclick=()=>{rsel=[];draw()};
+    q('#pvm0').onclick=()=>setMode('ver');q('#pvm1').onclick=()=>setMode('nodo');q('#pvm2').onclick=()=>setMode('esp');
     q('#pvu').onclick=()=>{if(!undo.length){toast('Nada que deshacer');return}const sn=JSON.parse(undo.pop());cj.rooms=sn.r;cj.notes=sn.n;save();build();draw()}
     const updNv=()=>{q('[data-nv]').textContent=cj.nOff?'👁 Capa: oculta':'👁 Capa: visible'};window._updNv=updNv;
     const updN=()=>{ov.querySelectorAll('[data-nc]').forEach(b=>{b.style.background=(+b.dataset.nc===nCol&&!nEr)?'#fff':''});ov.querySelectorAll('[data-nw]').forEach(b=>{b.style.background=(+b.dataset.nw===nW)?'#fff':''});q('[data-ne]').style.background=nEr?'#fff':'';updNv()};
@@ -2837,24 +2840,85 @@ function abrirVisor(cfg){
     q('[data-nx]').onclick=()=>{if((cj.notes||[]).length&&confirm('¿Borrar todas las notas de esta planta?')){pushU();cj.notes=[];save();draw()}}}
   const ptrs=new Map();let pz=null,moved=0,sx=0,sy=0;
   const cp=e=>{const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
+  const nearV0=0;
+
+  const rmOf=id=>cj.rooms.find(r=>r.id===id);
+  const eGeo=(id,i)=>{const P=R[id].P,n=P.length,A=P[i],B=P[(i+1)%n],L=dist(A,B)||1,d={x:(B.x-A.x)/L,y:(B.y-A.y)/L},sg=polySg(P);return {id,i,A,B,L,d,no:{x:sg*d.y,y:-sg*d.x},t:R[id].g.tt[i]||0,arc:(R[id].f&&R[id].f[i])||0,m:{x:(A.x+B.x)/2,y:(A.y+B.y)/2}}};
+  const edgesNear=(sp,rad)=>{const out=[];Object.keys(R).forEach(id=>{const P=R[id].P;P.forEach((z,i)=>{const d=ptSegDist(sp,X(z),X(P[(i+1)%P.length]));if(d<rad)out.push({id,i,d})})});return out.sort((a,b)=>a.d-b.d)};
+  const cmT=v=>Math.abs(v).toFixed(1).replace('.',',')+' cm';
+  const rsheet=(title,body,btns)=>{const m=document.createElement('div');m.className='rsheet';m.style.cssText='position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 20px #0005;padding:14px;z-index:95;max-height:62vh;overflow:auto';
+    m.innerHTML='<h3>'+title+'</h3>'+body+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+btns.map((b,i)=>'<button data-b="'+i+'" class="'+(b.sec?'sec':'')+'" style="flex:1;min-width:130px">'+b.t+'</button>').join('')+'</div>';
+    document.body.appendChild(m);btns.forEach((b,i)=>m.querySelector('[data-b="'+i+'"]').onclick=()=>{m.remove();if(b.f)b.f()});return m};
+  const setEdge=(id,i,tp,td)=>{const rm=rmOf(id),n=rm.P.length,a=i,b=(i+1)%n;
+    const proj=q=>{const u=(q.x-tp.x)*td.x+(q.y-tp.y)*td.y;return {x:tp.x+td.x*u,y:tp.y+td.y*u}};
+    const hit=(vi,nb)=>{const P0=rm.P[nb],P1=rm.P[vi],dx=P1.x-P0.x,dy=P1.y-P0.y,l=Math.hypot(dx,dy);if(l<1e-6)return null;const ux=dx/l,uy=dy/l,cr=ux*td.y-uy*td.x;if(Math.abs(cr)<.1)return null;
+      const u=((tp.x-P0.x)*td.y-(tp.y-P0.y)*td.x)/cr;return {x:P0.x+ux*u,y:P0.y+uy*u}};
+    const na=hit(a,(a-1+n)%n)||proj(rm.P[a]),nb=hit(b,(b+1)%n)||proj(rm.P[b]);rm.P[a]=na;rm.P[b]=nb};
+  const unify=(list,t)=>{const mu=list.some(s=>{const e=rmOf(s.id).edges[s.i];return e.tipo==='muro'});list.forEach(s=>{const e=rmOf(s.id).edges[s.i];e.esp=Math.round(t*10)/10;if(mu)e.tipo='muro'})};
+  const avgDir=(G,d0)=>{let sx=0,sy=0;G.forEach(g=>{const s=(g.d.x*d0.x+g.d.y*d0.y)>=0?1:-1;sx+=g.d.x*s*g.L;sy+=g.d.y*s*g.L});const l=Math.hypot(sx,sy)||1;return {x:sx/l,y:sy/l}};
+  const resCommit=()=>{save();build();draw()};
+  function resAlinear(){if(rsel.length<2){toast('Toca al menos dos lados que deban quedar en línea');return}
+    const G=rsel.map(s=>eGeo(s.id,s.i)),g0=G[0];
+    if(G.some(g=>g.arc)){toast('Hay lados curvos: no se pueden alinear');return}
+    if(G.some(g=>g.no.x*g0.no.x+g.no.y*g0.no.y<.98||Math.abs(g.d.x*g0.d.y-g.d.y*g0.d.x)>.12)){toast('Deben ser lados casi paralelos y mirar hacia el mismo lado de la pared');return}
+    const off=G.map(g=>(g.m.x-g0.m.x)*g0.no.x+(g.m.y-g0.m.y)*g0.no.y),mn=Math.min(...off),mx=Math.max(...off);
+    if(mx-mn>80){toast('Están a más de 80 cm entre sí: no parece el mismo muro');return}
+    const avg=off.reduce((a,b)=>a+b,0)/off.length,dAvg=avgDir(G,g0.d);
+    const apply=(tp,td,skip)=>{pushU();G.forEach((g,k)=>{if(k!==skip)setEdge(g.id,g.i,tp,td)});rsel=[];updRs();resCommit()};
+    const lab=g=>esc(nmOf(g.id))+' · lado '+(g.i+1);
+    const btns=[{t:'Promedio (mueve hasta '+cmT(Math.max(...off.map(o=>o-avg)))+')',f:()=>apply({x:g0.m.x+g0.no.x*avg,y:g0.m.y+g0.no.y*avg},dAvg,-1)}];
+    G.forEach((g,k)=>btns.push({t:'Manda '+lab(g),sec:1,f:()=>apply(g.m,g.d,k)}));btns.push({t:'Cancelar',sec:1});
+    rsheet('Alinear '+G.length+' lados','<p class="mut">Desfase entre ellos: '+cmT(mx-mn)+'. Se mueven las caras interiores; las medidas de las fichas no cambian.</p>',btns)}
+  function resUnir(z){const cand=edgesNear(z,32).slice(0,10).map(c=>eGeo(c.id,c.i)).filter(g=>!g.arc);let best=null;
+    for(let a=0;a<cand.length;a++)for(let b=a+1;b<cand.length;b++){const A=cand[a],B=cand[b];if(A.id===B.id)continue;if(A.no.x*B.no.x+A.no.y*B.no.y>-.98)continue;
+      const t0=(B.A.x-A.A.x)*A.d.x+(B.A.y-A.A.y)*A.d.y,t1=(B.B.x-A.A.x)*A.d.x+(B.B.y-A.A.y)*A.d.y,ov=Math.min(A.L,Math.max(t0,t1))-Math.max(0,Math.min(t0,t1));if(ov<10)continue;
+      const s=(B.m.x-A.m.x)*A.no.x+(B.m.y-A.m.y)*A.no.y;if(s<-30||s>45)continue;const sc=Math.abs(s-Math.max(A.t,B.t));if(!best||sc<best.sc)best={A,B,s,sc}}
+    if(!best){toast('Ahí no hay dos paredes enfrentadas de recintos distintos');return}
+    const {A,B,s}=best,t=Math.max(A.t,B.t),dl=t-s,dAvg=avgDir([A,B],A.d);
+    const apply=(f)=>{pushU();f();unify([{id:A.id,i:A.i},{id:B.id,i:B.i}],t);resCommit()};
+    const btns=[{t:'Manda '+esc(nmOf(A.id))+' · lado '+(A.i+1),f:()=>apply(()=>setEdge(B.id,B.i,{x:A.m.x+A.no.x*t,y:A.m.y+A.no.y*t},A.d))},
+      {t:'Manda '+esc(nmOf(B.id))+' · lado '+(B.i+1),f:()=>apply(()=>setEdge(A.id,A.i,{x:B.m.x-A.no.x*t,y:B.m.y-A.no.y*t},B.d))},
+      {t:'Promedio',f:()=>apply(()=>{setEdge(A.id,A.i,{x:A.m.x-A.no.x*dl/2,y:A.m.y-A.no.y*dl/2},dAvg);setEdge(B.id,B.i,{x:B.m.x+A.no.x*dl/2,y:B.m.y+A.no.y*dl/2},dAvg)})},{t:'Cancelar',sec:1}];
+    rsheet('Unir tabiques','<p class="mut">'+esc(nmOf(A.id))+' (lado '+(A.i+1)+') y '+esc(nmOf(B.id))+' (lado '+(B.i+1)+'): separación actual '+cmT(s)+', espesor de la pared '+t+' cm. Hay que mover '+cmT(dl)+'. El lado que no manda se desplaza y sus lados contiguos se ajustan.</p>',btns)}
+  function resStroke(st){const pts=st.pts;if(pts.length<3)return;let mx=0,my=0;pts.forEach(q=>{mx+=q.x;my+=q.y});mx/=pts.length;my/=pts.length;
+    let sxx=0,sxy=0,syy=0;pts.forEach(q=>{const x=q.x-mx,y=q.y-my;sxx+=x*x;sxy+=x*y;syy+=y*y});const ang=.5*Math.atan2(2*sxy,sxx-syy),D={x:Math.cos(ang),y:Math.sin(ang)},nL={x:-D.y,y:D.x};
+    let lo=1e9,hi=-1e9,dev=0;pts.forEach(q=>{const u=(q.x-mx)*D.x+(q.y-my)*D.y;lo=Math.min(lo,u);hi=Math.max(hi,u);dev=Math.max(dev,Math.abs((q.x-mx)*nL.x+(q.y-my)*nL.y))});
+    if((hi-lo)*V.k<50){return}if(dev*V.k>.25*(hi-lo)*V.k+10){toast('El trazo debe ser una línea recta');return}
+    const tol=Math.max(20,16/V.k),cap=[];
+    Object.keys(R).forEach(id=>R[id].P.forEach((_,i)=>{const g=eGeo(id,i);if(g.arc||g.L<8)return;if(Math.abs(g.d.x*D.y-g.d.y*D.x)>.14)return;
+      const ax={x:g.m.x+g.no.x*g.t/2,y:g.m.y+g.no.y*g.t/2},dd=Math.abs((ax.x-mx)*nL.x+(ax.y-my)*nL.y);if(dd>tol)return;
+      const u0=(g.A.x-mx)*D.x+(g.A.y-my)*D.y,u1=(g.B.x-mx)*D.x+(g.B.y-my)*D.y,ov=Math.min(hi,Math.max(u0,u1))-Math.max(lo,Math.min(u0,u1));if(ov<Math.min(20,.3*g.L))return;cap.push(g)}));
+    if(!cap.length){toast('Ningún lado cerca de ese trazo');return}
+    const dN=avgDir(cap,D),both=cap.some(g=>g.no.x*nL.x+g.no.y*nL.y>0)&&cap.some(g=>g.no.x*nL.x+g.no.y*nL.y<0),tU=both?Math.max(...cap.map(g=>g.t)):0;
+    const plan=cap.map(g=>{const t=both?tU:g.t,tp={x:mx-g.no.x*t/2,y:my-g.no.y*t/2},dv=Math.abs((tp.x-g.m.x)*g.no.x+(tp.y-g.m.y)*g.no.y);return {g,t,tp,dv}}).sort((a,b)=>b.dv-a.dv);
+    rprev={items:cap.map(g=>({id:g.id,i:g.i})),line:{a:{x:mx+D.x*lo,y:my+D.y*lo},b:{x:mx+D.x*hi,y:my+D.y*hi}}};draw();
+    const rows=plan.slice(0,10).map(o=>esc(nmOf(o.g.id))+' · lado '+(o.g.i+1)+': '+cmT(o.dv)).join('<br>');
+    rsheet('Restituir sobre el trazo','<p class="mut">'+cap.length+' lado(s) captado(s)'+(both?' · caras enfrentadas: se unen en una sola pared de '+tU+' cm':'')+'. El trazo se toma como eje de la pared. Desplazamientos:<br>'+rows+(plan.length>10?'<br>…':'')+'</p>',
+      [{t:'Aplicar',f:()=>{pushU();plan.forEach(o=>setEdge(o.g.id,o.g.i,o.tp,dN));if(both)unify(cap.map(g=>({id:g.id,i:g.i})),tU);rprev=null;resCommit()}},{t:'Cancelar',sec:1,f:()=>{rprev=null;draw()}}])}
+  const resTxt=()=>rsm==='ali'?'Restituir · Alinear: toca los lados que deben quedar en línea (del mismo lado de la pared) y pulsa Aplicar · seleccionados: '+rsel.length:rsm==='uni'?'Restituir · Unir tabiques: toca donde se ven dos paredes pegadas o dobladas entre dos recintos':'Restituir · Trazo: dibuja una línea recta sobre el eje de la pared; los lados cercanos se alinean a ella (las caras enfrentadas se unen)';
+  const updRs=()=>{ov.querySelectorAll('[data-rs]').forEach(b=>{b.style.background=b.dataset.rs===rsm?'#fff':'';b.style.color=b.dataset.rs===rsm?VTXT:''});q('#pvra').style.display=rsm==='ali'?'':'none';q('#pvrc').style.display=rsm==='ali'?'':'none'};
+  const resTap=z=>{if(rsm==='ali'){const c=edgesNear(z,28)[0];if(!c)return;const k=rsel.findIndex(s=>s.id===c.id&&s.i===c.i);if(k>=0)rsel.splice(k,1);else if(eGeo(c.id,c.i).arc)toast('Lado curvo: no se puede alinear');else rsel.push({id:c.id,i:c.i});draw()}else if(rsm==='uni')resUnir(z)};
   const nearV=sp=>{let b=null,bd=24;Object.keys(R).forEach(id=>R[id].P.forEach((z,i)=>{const d=dist(X(z),sp);if(d<bd){bd=d;b={id,i}}}));return b};
   const nearE=sp=>{let b=null,bd=26;Object.keys(R).forEach(id=>{const P=R[id].P;P.forEach((z,i)=>{const d=ptSegDist(sp,X(z),X(P[(i+1)%P.length]));if(d<bd){bd=d;b={id,i}}})});return b};
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const s0=cp(e);ptrs.set(e.pointerId,s0);
-    if(ptrs.size===1){moved=0;sx=s0.x;sy=s0.y;drag=null;nSt=null;if(ed&&mode==='nodo'){const v=nearV(s0);if(v){drag=v;drag.pushed=false}}
-      if(ed&&mode==='nota'){if(e.pointerType==='pen')penSeen=true;if(e.pointerType==='pen'||!penSeen){if(cj.nOff){cj.nOff=false;window._updNv()}nSt={pts:[inv(s0)]};if(nEr){pushU();noteErase(cj.notes=cj.notes||[],nSt.pts[0],14/V.k)}}}}else{drag=null;nSt=null}pz=null});
+    if(ptrs.size===1){moved=0;sx=s0.x;sy=s0.y;drag=null;nSt=null;rstk=(ed&&mode==='res'&&rsm==='tra')?{pts:[inv(s0)]}:null;if(ed&&mode==='nodo'){const v=nearV(s0);if(v){drag=v;drag.pushed=false}}
+      if(ed&&mode==='nota'){if(e.pointerType==='pen')penSeen=true;if(e.pointerType==='pen'||!penSeen){if(cj.nOff){cj.nOff=false;window._updNv()}nSt={pts:[inv(s0)]};if(nEr){pushU();noteErase(cj.notes=cj.notes||[],nSt.pts[0],14/V.k)}}}}else{drag=null;nSt=null;rstk=null}pz=null});
   cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const o=ptrs.get(e.pointerId),z=cp(e);ptrs.set(e.pointerId,z);
     if(nSt&&ptrs.size===1){const w=inv(z);if(nEr)noteErase(cj.notes||[],w,14/V.k);else{const l=nSt.pts[nSt.pts.length-1];if(dist(w,l)*V.k>2)nSt.pts.push(w)}moved=Math.max(moved,Math.hypot(z.x-sx,z.y-sy));draw();return}
+    if(rstk&&ptrs.size===1){const w=inv(z),l=rstk.pts[rstk.pts.length-1];if(dist(w,l)*V.k>2)rstk.pts.push(w);moved=Math.max(moved,Math.hypot(z.x-sx,z.y-sy));draw();return}
     if(drag&&ptrs.size===1){moved=Math.max(moved,Math.hypot(z.x-sx,z.y-sy));if(moved<4)return;if(!drag.pushed){pushU();drag.pushed=true}
       let w=inv(z);const th=8/V.k;Object.keys(R).forEach(id=>R[id].P.forEach((c3,i)=>{if(id===drag.id&&i===drag.i)return;if(Math.abs(c3.x-w.x)<th)w={x:c3.x,y:w.y};if(Math.abs(c3.y-w.y)<th)w={x:w.x,y:c3.y}}));
       const rm=cj.rooms.find(r=>r.id===drag.id);rm.P[drag.i]={x:w.x,y:w.y};build();draw();return}
     if(ptrs.size===1){V.ox+=z.x-o.x;V.oy+=z.y-o.y;moved=Math.max(moved,Math.hypot(z.x-sx,z.y-sy));draw()}
     else if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};moved=99;
       if(pz){const f=d/pz.d,nk=Math.max(.02,Math.min(50,V.k*f)),r2=nk/V.k;V.ox=m.x-(m.x-V.ox)*r2+(m.x-pz.m.x);V.oy=m.y-(m.y-V.oy)*r2+(m.y-pz.m.y);V.k=nk;draw()}pz={d,m}}});
-  const up=e=>{if(nSt){if(!nEr){pushU();(cj.notes=cj.notes||[]).push({c:nCol,w:nW,p:noteSimp(nSt.pts)})}save();nSt=null;ptrs.delete(e.pointerId);pz=null;draw();return}
+  const up=e=>{if(rstk){const st=rstk;rstk=null;ptrs.delete(e.pointerId);pz=null;draw();resStroke(st);return}
+    if(nSt){if(!nEr){pushU();(cj.notes=cj.notes||[]).push({c:nCol,w:nW,p:noteSimp(nSt.pts)})}save();nSt=null;ptrs.delete(e.pointerId);pz=null;draw();return}
     const z=cp(e),was=ptrs.size===1&&moved<8;ptrs.delete(e.pointerId);pz=null;
     if(drag){if(drag.pushed)save();drag=null;draw();return}
     if(!was)return;
     if(ed&&mode==='esp'){const b=nearE(z);if(b)editEsp(b.id,b.i);return}
+    if(ed&&mode==='res'){resTap(z);return}
     if(cfg.tap&&mode==='ver'){const w=inv(z),id=Object.keys(R).find(i=>inPoly(w,R[i].P));if(id){window.removeEventListener('resize',rs);ov.remove();cfg.tap(id)}}};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);pz=null;drag=null});
   function editEsp(id,i){const rm=cj.rooms.find(r=>r.id===id),ed2=rm.edges[i],m=document.createElement('div');m.style.cssText='position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 20px #0005;padding:14px;z-index:95';
