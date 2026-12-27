@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.0.0',FECHA_V='27/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.0.1',FECHA_V='27/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -774,7 +774,7 @@ function vPlanta(){const e=C(),p=PL();
   <div class="bar"><button class="big" onclick="go('plantas','${e.id}')">✔ Hecho</button></div>`}
 function delHab(id){const p=PL(),r=p.rooms.find(x=>x.id===id);
   if(r&&r.gd&&p.guia){if(confirm('«'+(r.nombre||'sin nombre')+'» es un recinto del boceto y volvería a generarse solo.\n\n¿Reiniciarlo? Se borran sus medidas y se rehace desde el boceto, ya ajustado a lo medido en los demás.\n(Si prefieres quitarlo para dibujarlo a mano, pulsa Cancelar.)')){r.gd.def=false;r.edges.forEach(e=>{e.cm=null});r.longs=[];r.gd.dv={};guiaRelink(p);save();render();toast('Recinto reiniciado desde el boceto');return}
-    if(confirm('¿Quitar «'+(r.nombre||'sin nombre')+'» de la planta boceto? Se borra y no se volverá a generar; podrás crear el recinto a mano y enlazarlo.\nPodrás recuperarlo después desde la tarjeta de la planta boceto.')){(p.guia.ex=p.guia.ex||[]).push({x:r.gd.c.x,y:r.gd.c.y});p.rooms=p.rooms.filter(x=>x.id!==id);guiaRelink(p);save();render();toast('Recinto quitado del boceto')}return}
+    if(confirm('¿Quitar «'+(r.nombre||'sin nombre')+'» de la planta boceto? Se borra y no se volverá a generar; podrás crear el recinto a mano y enlazarlo.\nPodrás recuperarlo después desde la tarjeta de la planta boceto.')){if(r.gd.key)(p.guia.ex=p.guia.ex||[]).push(r.gd.key);p.rooms=p.rooms.filter(x=>x.id!==id);guiaRelink(p);save();render();toast('Recinto quitado del boceto')}return}
   if(r&&confirm('¿Borrar la habitación «'+(r.nombre||'sin nombre')+'»?')){p.rooms=p.rooms.filter(x=>x.id!==id);save();render()}}
 function moveHab(i,d){const a=PL().rooms,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
 
@@ -1611,12 +1611,13 @@ const GDH={
  esp:'ESPESOR: toca un tabique y escribe su espesor en cm.',
  pue:'PUERTA: toca un tabique para colocar una puerta; tócala de nuevo para quitarla.',
  esc:'ESCALA: toca un tabique del que conozcas la longitud real y escríbela.',
+ med:'MEDIR ENTRE NODOS: toca dos nodos (de un mismo tramo o no) y escribe su distancia real entre ejes. El boceto se estira o comprime para ajustarse, manteniendo nodos y ortogonalidad. Toca una medida (azul) para cambiarla o borrarla.',
  rec:'RECINTOS: toca un recinto para medirlo y editarlo. Los ya medidos se sombrean en verde.',
  man:'VISTA: arrastra para desplazar. Pellizca o usa la rueda para ampliar.'};
 function guiaDef(p){if(!p.guia)p.guia={v:1,img:null,op:.5,fondo:[],N:[],T:[],k:1,ks:false,vw:null};const g=p.guia;g.fondo=g.fondo||[];g.N=g.N||[];g.T=g.T||[];if(!(g.k>0))g.k=1;if(g.op==null)g.op=.5;return g}
-function gdSnap(){const g=gd.g;return JSON.stringify({N:g.N,T:g.T,fondo:g.fondo,k:g.k,ks:g.ks})}
+function gdSnap(){const g=gd.g;return JSON.stringify({N:g.N,T:g.T,fondo:g.fondo,k:g.k,ks:g.ks,md:g.md||[]})}
 function gdPush(){gd.undo.push(gdSnap());if(gd.undo.length>60)gd.undo.shift();gd.ch=true;gd.stale=true;gd.g.N.forEach(n=>{delete n.sx;delete n.sy});clearTimeout(gd.sv);gd.sv=setTimeout(()=>{if(gd)save()},900)}
-function gdUndo(){const s=gd.undo.pop();if(!s){toast('Nada que deshacer');return}const o=JSON.parse(s),g=gd.g;g.N=o.N;g.T=o.T;g.fondo=o.fondo;g.k=o.k;g.ks=o.ks;gdChanged();gdDraw()}
+function gdUndo(){const s=gd.undo.pop();if(!s){toast('Nada que deshacer');return}const o=JSON.parse(s),g=gd.g;g.N=o.N;g.T=o.T;g.fondo=o.fondo;g.k=o.k;g.ks=o.ks;g.md=o.md||[];gd.medA=null;gdChanged();gdDraw()}
 function gdChanged(){gd.nm={};gd.g.N.forEach(n=>gd.nm[n.id]=n);gd.gm=gdGm();gd.fc=null}
 function gdGm(){const g=gd.g,k=g.k||1,m={};g.N.forEach(n=>{m[n.id]=(n.sx!=null)?{id:n.id,x:n.sx/k,y:n.sy/k}:n});return m}
 function gdMkNode(x,y){const n={id:uid(),x:Math.round(x*100)/100,y:Math.round(y*100)/100};gd.g.N.push(n);gd.nm[n.id]=n;gd.fc=null;return n}
@@ -1656,20 +1657,24 @@ function gdFaces(){if(gd.fc)return gd.fc;const g=gd.g,nm=gd.nm;let T=g.T.filter(
   H.forEach(h=>{if(seen.has(h))return;const hs=[];let c=h,gu=0;do{seen.add(c);hs.push(c);c=nxt(c)}while(c!==h&&gu++<5000);if(c!==h)return;
     const pts=hs.map(x=>nm[x.a]);let A=0;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];A+=p.x*q.y-q.x*p.y});A/=2;faces.push({hs,pts,poly:pts.map(p=>({x:p.x,y:p.y})),A})});
   const deg={};T.forEach(t=>{deg[t.a]=(deg[t.a]||0)+1;deg[t.b]=(deg[t.b]||0)+1});
-  const isIn=f=>f.A>1e-6,inner=faces.filter(f=>isIn(f)&&new Set(f.hs.map(x=>x.t.id)).size===f.hs.length&&!(g.ex||[]).some(pt=>inPoly(pt,f.poly))),ext=new Set();
+  const isIn=f=>f.A>1e-6,inner0=faces.filter(f=>isIn(f)&&new Set(f.hs.map(x=>x.t.id)).size===f.hs.length),ext=new Set();
   faces.forEach(f=>{if(!isIn(f))f.hs.forEach(h=>ext.add(h.t.id))});
-  inner.forEach(f=>{f.key=f.hs.map(x=>x.t.id).sort().join('.');f.c=gdInner(f.poly)});
-  return gd.fc={inner,ext,all:faces,deg}}
+  inner0.forEach(f=>{f.key=f.hs.map(x=>x.t.id).sort().join('.');f.c=gdInner(f.poly)});
+  if((g.ex||[]).some(e=>typeof e==='object'))g.ex=g.ex.map(e=>{if(typeof e!=='object')return e;const f=inner0.find(x=>inPoly(e,x.poly));return f?f.key:null}).filter(Boolean);
+  const inner=inner0.filter(f=>!(g.ex||[]).includes(f.key)),exf=inner0.filter(f=>(g.ex||[]).includes(f.key));
+  return gd.fc={inner,ext,all:faces,deg,exf}}
 function gdInner(P){let a=0,cx=0,cy=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length],cr=p.x*q.y-q.x*p.y;a+=cr;cx+=(p.x+q.x)*cr;cy+=(p.y+q.y)*cr});
   if(Math.abs(a)>1e-9){const c={x:cx/(3*a),y:cy/(3*a)};if(inPoly(c,P))return c}
   const bb=bboxOf(P);let best=null,bd=1e18;for(let i=1;i<24;i++)for(let j=1;j<24;j++){const q={x:bb.a+(bb.c-bb.a)*i/24,y:bb.b+(bb.d-bb.b)*j/24};if(inPoly(q,P)){const d=Math.hypot(q.x-(bb.a+bb.c)/2,q.y-(bb.b+bb.d)/2);if(d<bd){bd=d;best=q}}}return best||P[0]}
 const gdEspD=ext=>ext?(+dv('espMuro')||30):(+dv('espTab')||10);
 function gdTh(t){return (t.e>0)?t.e:gdEspD(gdFaces().ext.has(t.id))}
-function gdBuild(f,k){const nm=gd.gm||gd.nm;
+function gdBuild(f,k){let b=gdBuild0(f,k,0)||gdBuild0(f,k,1);if(!b&&gd.gm&&gd.gm!==gd.nm){const sv=gd.gm;gd.gm=gd.nm;b=gdBuild0(f,k,0)||gdBuild0(f,k,1);gd.gm=sv;if(b)b.orig=1}return b}
+function gdBuild0(f,k,fb){const nm=gd.gm||gd.nm;
   let seq=f.hs.map(h=>({t:[h.t.id],a:h.a,b:h.b,th:gdTh(h.t),ext:gd.fc.ext.has(h.t.id)}));
   const nm0=gd.nm,dir=s=>{if(s.step)return s.dv;const A=nm0[s.a],B=nm0[s.b],l=Math.hypot(B.x-A.x,B.y-A.y)||1;return {x:(B.x-A.x)/l,y:(B.y-A.y)/l}};
   let ch=true;while(ch&&seq.length>3){ch=false;for(let i=0;i<seq.length;i++){const s=seq[i],j=(i+1)%seq.length,n2=seq[j],d1=dir(s),d2=dir(n2);
-    if(Math.abs(d1.x*d2.y-d1.y*d2.x)<.0087&&d1.x*d2.x+d1.y*d2.y>0&&gd.fc.deg[s.b]===2&&Math.abs(s.th-n2.th)<.01){s.t=s.t.concat(n2.t);s.b=n2.b;s.th=Math.max(s.th,n2.th);s.ext=s.ext||n2.ext;seq.splice(j,1);ch=true;break}}}
+    if(Math.abs(d1.x*d2.y-d1.y*d2.x)<.0087&&d1.x*d2.x+d1.y*d2.y>0&&(fb||gd.fc.deg[s.b]===2)&&Math.abs(s.th-n2.th)<.01){s.t=s.t.concat(n2.t);s.b=n2.b;s.th=Math.max(s.th,n2.th);s.ext=s.ext||n2.ext;seq.splice(j,1);ch=true;break}}}
+  {const minL=(fb?8:3)/k;let c2=true;while(c2&&seq.length>3){c2=false;for(let i=0;i<seq.length;i++){const A=nm0[seq[i].a],B=nm0[seq[i].b];if(Math.hypot(B.x-A.x,B.y-A.y)<minL){seq.splice(i,1);c2=true;break}}}}
   seq.forEach(s=>{s.thG=s.th});
   for(let it=0,chg=true;chg&&it<30;it++){chg=false;for(let i=0;i<seq.length;i++){const s=seq[i],n2=seq[(i+1)%seq.length],d1=dir(s),d2=dir(n2);
     if(Math.abs(d1.x*d2.y-d1.y*d2.x)<.0087&&d1.x*d2.x+d1.y*d2.y>0&&Math.abs(s.thG-n2.thG)>.01){const mx=Math.max(s.thG,n2.thG);s.thG=n2.thG=mx;chg=true}}}
@@ -1702,23 +1707,33 @@ function gdSolve(){const p=gd.p,g=gd.g,k=g.k||1;g.N.forEach(n=>{delete n.sx;dele
     b.seq.forEach((s,i)=>{const e=r.edges[i];if(s.step||e.cm==null||(r.gd.dv&&r.gd.dv[i]===e.cm))return;
       const A=gd.gm[s.a],B=gd.gm[s.b],d=b.D[i],V2=b.V[(i+1)%b.m],La=Math.hypot(B.x-A.x,B.y-A.y)*k,Lf=Math.hypot(V2.x-b.V[i].x,V2.y-b.V[i].y)*k;
       rows.push({c:[[2*ix[s.b],d.x],[2*ix[s.b]+1,d.y],[2*ix[s.a],-d.x],[2*ix[s.a]+1,-d.y]],b:e.cm+(La-Lf),w:100,room:r,i});any=true})});
-  F.forEach(f=>{const r=p.rooms.find(x=>x.gd&&inPoly(x.gd.c,f.poly));if(!r||!(r.longs||[]).some(l=>l.col&&l.cm>0))return;const b=gdBuild(f,k);if(!gdMapOk(r,b))return;
-    r.longs.forEach(lg=>{if(!lg.col||!(lg.cm>0)||lg.a>=b.m||lg.b>=b.m)return;const sa=b.seq[lg.a],sb=b.seq[lg.b],d=b.D[lg.a];if((lg.c1||[]).some(i=>b.seq[i]&&(b.seq[i].step||Math.abs(b.D[i].x*d.y-b.D[i].y*d.x)>.03)))return;
+  F.forEach(f=>{const r=p.rooms.find(x=>x.gd&&inPoly(x.gd.c,f.poly));if(!r||!(r.longs||[]).some(l=>l.cm>0))return;const b=gdBuild(f,k);if(!gdMapOk(r,b))return;
+    r.longs.forEach(lg=>{if(!(lg.cm>0)||lg.a>=b.m||lg.b>=b.m)return;
+      if(!lg.col){const sa=b.seq[lg.a],sb=b.seq[lg.b];if(sa.step||sb.step)return;const da=b.D[lg.a],db=b.D[lg.b];if(Math.abs(da.x*db.y-da.y*db.x)>.03)return;
+        const n={x:-da.y,y:da.x},Pa=gd.gm[sa.a],Pb=gd.gm[sb.a];let s0=(Pb.x-Pa.x)*n.x+(Pb.y-Pa.y)*n.y;if(s0<0){n.x=-n.x;n.y=-n.y;s0=-s0}
+        const Va=b.V[lg.a],Vb=b.V[lg.b],Dg=Math.abs((Vb.x-Va.x)*n.x+(Vb.y-Va.y)*n.y)*k;
+        rows.push({c:[[2*ix[sb.a],n.x],[2*ix[sb.a]+1,n.y],[2*ix[sa.a],-n.x],[2*ix[sa.a]+1,-n.y]],b:lg.cm+(s0*k-Dg),w:100,room:r,i:'long'});any=true;return}
+      const sa=b.seq[lg.a],sb=b.seq[lg.b],d=b.D[lg.a];if((lg.c1||[]).some(i=>b.seq[i]&&(b.seq[i].step||Math.abs(b.D[i].x*d.y-b.D[i].y*d.x)>.03)))return;
       const A=gd.gm[sa.a],B=gd.gm[sb.b],Va=b.V[lg.a],Vb=b.V[(lg.b+1)%b.m],La=Math.abs((B.x-A.x)*d.x+(B.y-A.y)*d.y)*k,Lf=Math.abs((Vb.x-Va.x)*d.x+(Vb.y-Va.y)*d.y)*k;
       rows.push({c:[[2*ix[sb.b],d.x],[2*ix[sb.b]+1,d.y],[2*ix[sa.a],-d.x],[2*ix[sa.a]+1,-d.y]],b:lg.cm+(La-Lf),w:100,room:r,i:'tot'});any=true})});
-  gd.skip=skip;if(!any)return false;
+  (g.md||[]).forEach(m=>{const A=gd.nm[m.a],B=gd.nm[m.b];if(!A||!B)return;const l=Math.hypot(B.x-A.x,B.y-A.y);if(l<1e-6)return;const dx=(B.x-A.x)/l,dy=(B.y-A.y)/l;
+    rows.push({c:[[2*ix[m.b],dx],[2*ix[m.b]+1,dy],[2*ix[m.a],-dx],[2*ix[m.a]+1,-dy]],b:m.cm,w:60});any=true});
+  gd.skip=skip;gd.collapsed=0;if(!any)return false;
   g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b],l=Math.hypot(B.x-A.x,B.y-A.y);if(l<1e-6)return;const dx=(B.x-A.x)/l,dy=(B.y-A.y)/l;
     rows.push({c:[[2*ix[t.b],-dy],[2*ix[t.b]+1,dx],[2*ix[t.a],dy],[2*ix[t.a]+1,-dx]],b:0,w:100})});
-  const solve=(sc,ox,oy)=>{const rr=rows.slice();g.N.forEach(n=>{rr.push({c:[[2*ix[n.id],1]],b:n.x*k*sc+ox,w:.02},{c:[[2*ix[n.id]+1,1]],b:n.y*k*sc+oy,w:.02})});return gdLin(nv,rr)};
-  const s1=solve(1,0,0),s2=solve(1.08,37,-23);
+  const extra=[],solve=(sc,ox,oy)=>{const rr=rows.concat(extra);g.N.forEach(n=>{rr.push({c:[[2*ix[n.id],1]],b:n.x*k*sc+ox,w:.02},{c:[[2*ix[n.id]+1,1]],b:n.y*k*sc+oy,w:.02})});return gdLin(nv,rr)};
+  let s1=solve(1,0,0);
+  for(let it=0;it<4;it++){const bad=[];g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b],L0=Math.hypot(B.x-A.x,B.y-A.y)*k;if(L0<1e-6)return;const dx=(B.x-A.x)*k/L0,dy=(B.y-A.y)*k/L0,i1=ix[t.a],i2=ix[t.b],L1=dx*(s1[2*i2]-s1[2*i1])+dy*(s1[2*i2+1]-s1[2*i1+1]);if(L1<Math.max(6,.25*L0))bad.push({t,dx,dy,L0})});
+    if(!bad.length)break;gd.collapsed+=bad.length;bad.forEach(o=>extra.push({c:[[2*ix[o.t.b],o.dx],[2*ix[o.t.b]+1,o.dy],[2*ix[o.t.a],-o.dx],[2*ix[o.t.a]+1,-o.dy]],b:o.L0,w:60}));s1=solve(1,0,0)}
+  const s2=solve(1.08,37,-23);
   rows.forEach(rw=>{if(!rw.room)return;let v=0;rw.c.forEach(([c,a])=>{v+=a*s1[c]});const res=v-rw.b;if(Math.abs(res)>1.5)gd.disc.push({r:rw.room,res})});
   g.N.forEach((n,i)=>{n.sx=s1[2*i];n.sy=s1[2*i+1]});gd.sol2=s2;gd.ix=ix;gdChanged();return true}
 function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();const F=gdFaces().inner,k=g.k||1;
   if(!F.length){if(!quiet)toast('No hay recintos cerrados: cierra los perímetros');return}
   if(!g.ks&&!quiet&&!confirm('Aún no has fijado la escala con una cota real (herramienta Escala). ¿Generar con la escala provisional?'))return;
   const sol=gdSolve();const F2=gdFaces().inner;
-  const B=F2.map(f=>({f,b:gdBuild(f,k)}));const old=p.rooms.filter(r=>r.gd),used=new Set();let nNew=0,nUpd=0,nKeep=0,nSkip=0,nDel=0;
-  B.forEach(x=>{if(!x.b){nSkip++;return}const f=x.f;let r=old.find(o=>!used.has(o.id)&&o.gd.def&&inPoly(o.gd.c,f.poly))||old.find(o=>!used.has(o.id)&&inPoly(o.gd.c,f.poly));
+  const B=F2.map(f=>({f,b:gdBuild(f,k)}));const old=p.rooms.filter(r=>r.gd),used=new Set();let nNew=0,nUpd=0,nKeep=0,nSkip=0,nDel=0;g.bad=[];
+  B.forEach(x=>{if(!x.b){nSkip++;g.bad.push(x.f.key);const r0=old.find(o=>!used.has(o.id)&&inPoly(o.gd.c,x.f.poly));if(r0){used.add(r0.id);x.failRoom=r0}return}const f=x.f;let r=old.find(o=>!used.has(o.id)&&o.gd.def&&inPoly(o.gd.c,f.poly))||old.find(o=>!used.has(o.id)&&inPoly(o.gd.c,f.poly));
     if(r){used.add(r.id);x.room=r;if(r.gd.def){x.keep=true;nKeep++;return}nUpd++}else{nNew++;r={id:uid(),nombre:'',edges:[],openings:[],longs:[],pilares:[],huecos:[],tramos:[]};x.room=r;x.isNew=true}});
   old.forEach(o=>{if(used.has(o.id))return;if(o.gd.def){o.gd.orphan=true;return}p.rooms=p.rooms.filter(r=>r.id!==o.id);nDel++});
   const W0=gdDoorW(),doors={};
@@ -1730,7 +1745,7 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
     seq.forEach((s,i)=>s.t.forEach(tid=>{const t=g.T.find(q=>q.id===tid),A=(gd.gm||gd.nm)[t.a],Bn=(gd.gm||gd.nm)[t.b];(t.d||[]).forEach(d=>{const w=doors[d.id].w;if(w<40)return;const C={x:A.x+(Bn.x-A.x)*d.t,y:A.y+(Bn.y-A.y)*d.t},Lc=Math.hypot(V[(i+1)%m].x-V[i].x,V[(i+1)%m].y-V[i].y)*k;
       let pos=((C.x-V[i].x)*D[i].x+(C.y-V[i].y)*D[i].y)*k-w/2;pos=Math.max(5,Math.min(Lc-w-5,pos));r.openings.push({id:'g'+d.id,edge:i,pos:Math.round(pos*10)/10,w:Math.round(w*10)/10,tipo:'puerta',sub:'abatible',sw:0,gdid:d.id})})}));
     oldOps.forEach(od=>{const o=r.openings.find(z=>z.gdid===od.gdid);if(o){o.w=od.w;o.pos=od.pos;o.sw=od.sw;o.sub=od.sub;o.ed=true}});
-    if(!r.nombre){do{cnt++}while(p.rooms.some(y=>y.nombre==='Recinto '+cnt));r.nombre='Recinto '+cnt}
+    if(!r.nombre){let c0=0;do{c0++}while(p.rooms.some(y=>y.nombre==='Recinto '+c0));r.nombre='Recinto '+c0}
     r.gd={key:x.f.key,c:{x:x.f.c.x,y:x.f.c.y},def:false,n:r.edges.length,sig:gdSig(x.b)};
     if(x.isNew)p.rooms.push(r)});
   B.forEach(x=>{if(!x.b||!x.keep)return;const r=x.room;if(r.edges.length!==r.gd.n)return;r.openings=r.openings||[];const c=compute(r),{V,D,seq,m}=x.b;
@@ -1765,6 +1780,8 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
   p.rooms.forEach(r=>{if(r.link&&r.link.m&&r.link.m!=='none'&&!p.rooms.some(y=>y.id===r.link.to))r.link={to:r.link.to,m:'none'}});
   if(gd.disc&&gd.disc.length){const mx=Math.max(...gd.disc.map(d=>Math.abs(d.res))),nm=[...new Set(gd.disc.map(d=>d.r.nombre||'recinto'))];const msg='⚠ Medidas que no cuadran (hasta '+Math.round(mx)+' cm) en «'+nm.join('», «')+'»';setTimeout(()=>toast(msg),500)}
   if(gd.skip)setTimeout(()=>toast(gd.skip+' recinto(s) medido(s) ya no coinciden con la forma del boceto y no se han podido coordinar'),900);
+  if(gd.collapsed)setTimeout(()=>toast('Hay medidas que se contradicen y algún tramo del boceto se quedaba casi sin longitud: se ha mantenido su proporción. Revisa las medidas marcadas en el aviso'),1100);
+  if(nSkip)setTimeout(()=>toast(nSkip+' recinto(s) del boceto no se pueden construir (marcados en rojo): hay nodos casi pegados o tabiques que se cruzan. Se conservan los que ya tenías'),1300);
   save();gd.fc=null;gd.stale=false;if(quiet){gdDraw();return}gdSetMode('rec');
   toast(nNew+' recinto(s) nuevo(s)'+(nUpd?' · '+nUpd+' actualizado(s)':'')+(nKeep?' · '+nKeep+' ya medido(s) conservado(s)':'')+(nDel?' · '+nDel+' retirado(s)':'')+(nSkip?' · '+nSkip+' demasiado estrecho(s)':'')+' · '+nLk+' enlace(s)')}
 function gdRoomOf(f){return gd.p.rooms.find(r=>r.gd&&inPoly(r.gd.c,f.poly))||null}
@@ -1788,13 +1805,54 @@ function gdDraw(){if(!gd||!gd.ctx)return;const ctx=gd.ctx,cv=gd.cv,g=gd.g,r=cv.g
     ctx.fillStyle=def?'rgba(46,125,50,.28)':(rm?'rgba(201,72,127,.16)':'rgba(120,120,120,.08)');ctx.fill();
     if(rm){const z=X(f.c),nm=rm.nombre||'Recinto';ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(nm,z.x,z.y);ctx.fillStyle=def?'#1b5e20':VTXT;ctx.fillText(nm,z.x,z.y);
       if(def){const c=compute(rm);if(c.known){const t=(c.area/1e4).toFixed(2).replace('.',',')+' m²';ctx.font='12px system-ui';ctx.strokeText(t,z.x,z.y+16);ctx.fillText(t,z.x,z.y+16);ctx.font='bold 13px system-ui'}}}});
+  (F.exf||[]).forEach(f=>{ctx.beginPath();f.poly.forEach((q,i)=>{const z=X(q);i?ctx.lineTo(z.x,z.y):ctx.moveTo(z.x,z.y)});ctx.closePath();ctx.fillStyle='rgba(90,90,90,.22)';ctx.fill();const z=X(f.c);ctx.fillStyle='#555';ctx.font='bold 12px system-ui';ctx.fillText('excluido · toca para recuperar',z.x,z.y);ctx.font='bold 13px system-ui'});
+  F.inner.forEach(f=>{if((g.bad||[]).includes(f.key)){ctx.beginPath();f.poly.forEach((q,i)=>{const z=X(q);i?ctx.lineTo(z.x,z.y):ctx.moveTo(z.x,z.y)});ctx.closePath();ctx.fillStyle='rgba(211,47,47,.22)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#d32f2f';ctx.setLineDash([8,5]);ctx.stroke();ctx.setLineDash([])}});
   g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b];if(!A||!B)return;const a=X(A),b=X(B),th=gdTh(t),w=Math.max(3,th/k*v.z);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineCap='butt';ctx.lineWidth=w;ctx.strokeStyle=F.ext.has(t.id)?'#222':'#4a4a4a';ctx.stroke();ctx.lineCap='round';
     const dl=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/(dl||1),uy=(b.y-a.y)/(dl||1);
     (t.d||[]).forEach(d=>{const cx=a.x+(b.x-a.x)*d.t,cy=a.y+(b.y-a.y)*d.t,hw=Math.max(8,gdDoorW()/k*v.z/2);ctx.beginPath();ctx.moveTo(cx-ux*hw,cy-uy*hw);ctx.lineTo(cx+ux*hw,cy+uy*hw);ctx.lineCap='butt';ctx.lineWidth=w+2;ctx.strokeStyle='#fff';ctx.stroke();
       ctx.beginPath();ctx.moveTo(cx-ux*hw,cy-uy*hw);ctx.lineTo(cx+ux*hw,cy+uy*hw);ctx.lineWidth=3;ctx.strokeStyle='#1565c0';ctx.stroke();ctx.lineCap='round';ctx.fillStyle='#1565c0';ctx.font='bold 12px system-ui';ctx.fillText('P',cx-uy*(w/2+10),cy+ux*(w/2+10));ctx.font='bold 13px system-ui'});
     if(dl>80){const lm=Math.hypot(B.x-A.x,B.y-A.y)*k/100,tx=(a.x+b.x)/2-uy*(w/2+9),ty=(b.y+a.y)/2+ux*(w/2+9);ctx.font='11px system-ui';ctx.lineWidth=3;ctx.strokeStyle='#fff';const s=lm.toFixed(2).replace('.',',');ctx.strokeText(s,tx,ty);ctx.fillStyle='#666';ctx.fillText(s,tx,ty);ctx.font='bold 13px system-ui'}});
+  (g.md||[]).forEach(m=>{const A=gd.nm[m.a],B=gd.nm[m.b];if(!A||!B)return;const a=X(A),b=X(B),adj=g.T.some(t=>(t.a===m.a&&t.b===m.b)||(t.a===m.b&&t.b===m.a));
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineCap='butt';ctx.lineWidth=adj?Math.max(4,gdTh(g.T.find(t=>(t.a===m.a&&t.b===m.b)||(t.a===m.b&&t.b===m.a))||{})/k*v.z):3;ctx.strokeStyle=adj?'#1565c0':'rgba(21,101,192,.8)';if(!adj)ctx.setLineDash([9,6]);ctx.stroke();ctx.setLineDash([]);ctx.lineCap='round';
+    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,s=(m.cm/100).toFixed(2).replace('.',',');ctx.font='bold 12px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(s,mx,my);ctx.fillStyle='#0d47a1';ctx.fillText(s,mx,my);ctx.font='bold 13px system-ui';
+    [a,b].forEach(z=>{ctx.beginPath();ctx.arc(z.x,z.y,6,0,7);ctx.fillStyle='#1565c0';ctx.fill()})});
+  if(gd.medA&&gd.nm[gd.medA]){const z=X(gd.nm[gd.medA]);ctx.beginPath();ctx.arc(z.x,z.y,11,0,7);ctx.lineWidth=3;ctx.strokeStyle='#e65100';ctx.stroke()}
   const nr=gd.mode==='mov'?7:3.5;g.N.forEach(n=>{const z=X(n);ctx.beginPath();ctx.arc(z.x,z.y,nr,0,7);ctx.fillStyle=gd.mode==='mov'?VTXT:'#666';ctx.fill()});
   if(gd.stroke&&gd.stroke.length>1){ctx.beginPath();gd.stroke.forEach((q,i)=>{const z=X(q);i?ctx.lineTo(z.x,z.y):ctx.moveTo(z.x,z.y)});ctx.lineWidth=3;ctx.strokeStyle=gd.mode==='lap'?'#555':'#c9487f';ctx.stroke()}}
+
+function gdRecompose(){const g=gd.g,k=g.k||1,md=(g.md||[]).filter(m=>gd.nm[m.a]&&gd.nm[m.b]&&m.a!==m.b);if(!md.length)return true;
+  const ix={};g.N.forEach((n,i)=>ix[n.id]=i);const nv=2*g.N.length,old=g.N.map(n=>({x:n.x,y:n.y}));
+  const dirs=g.T.map(t=>{const A=gd.nm[t.a],B=gd.nm[t.b],l=Math.hypot(B.x-A.x,B.y-A.y);return l<1e-6?null:{t,dx:(B.x-A.x)/l,dy:(B.y-A.y)/l,l}});
+  for(let it=0;it<3;it++){const rows=[];
+    dirs.forEach(d=>{if(!d)return;const t=d.t;rows.push({c:[[2*ix[t.b],-d.dy],[2*ix[t.b]+1,d.dx],[2*ix[t.a],d.dy],[2*ix[t.a]+1,-d.dx]],b:0,w:1e4})});
+    md.forEach(m=>{const A=gd.nm[m.a],B=gd.nm[m.b],l=Math.hypot(B.x-A.x,B.y-A.y)||1,dx=(B.x-A.x)/l,dy=(B.y-A.y)/l;rows.push({c:[[2*ix[m.b],dx],[2*ix[m.b]+1,dy],[2*ix[m.a],-dx],[2*ix[m.a]+1,-dy]],b:m.cm/k,w:1e3})});
+    const lav=dirs.filter(Boolean).reduce((a,d)=>a+d.l,0)/Math.max(1,dirs.filter(Boolean).length),W=lav*lav;
+    dirs.forEach(d=>{if(!d)return;const t=d.t,A=gd.nm[t.a],B=gd.nm[t.b],l=Math.hypot(B.x-A.x,B.y-A.y)||1,ux=(B.x-A.x)/l,uy=(B.y-A.y)/l;rows.push({c:[[2*ix[t.b],ux/l],[2*ix[t.b]+1,uy/l],[2*ix[t.a],-ux/l],[2*ix[t.a]+1,-uy/l]],b:1,w:W})});
+    g.N.forEach(n=>{rows.push({c:[[2*ix[n.id],1]],b:n.x,w:.001},{c:[[2*ix[n.id]+1,1]],b:n.y,w:.001})});
+    const x=gdLin(nv,rows);g.N.forEach((n,i)=>{n.x=x[2*i];n.y=x[2*i+1]})}
+  const ok=dirs.every(d=>{if(!d)return true;const A=gd.nm[d.t.a],B=gd.nm[d.t.b],L=(B.x-A.x)*d.dx+(B.y-A.y)*d.dy;return L>Math.max(.25*d.l,2/k)});
+  const res=md.every(m=>{const A=gd.nm[m.a],B=gd.nm[m.b],d=Math.hypot(B.x-A.x,B.y-A.y)*k;return Math.abs(d-m.cm)<=Math.max(8,.03*m.cm)});
+  if(!ok||!res){g.N.forEach((n,i)=>{n.x=old[i].x;n.y=old[i].y});gdChanged();return false}
+  {const par={x:{},y:{}};const fd=(c,i)=>{while(par[c][i]!==i)i=par[c][i]=par[c][par[c][i]];return i};g.N.forEach(n=>{par.x[n.id]=n.id;par.y[n.id]=n.id});
+    dirs.forEach(d=>{if(!d)return;if(Math.abs(d.dx)<1e-3)par.x[fd('x',d.t.a)]=fd('x',d.t.b);else if(Math.abs(d.dy)<1e-3)par.y[fd('y',d.t.a)]=fd('y',d.t.b)});
+    ['x','y'].forEach(c=>{const grp={};g.N.forEach(n=>{(grp[fd(c,n.id)]=grp[fd(c,n.id)]||[]).push(n)});Object.values(grp).forEach(L=>{const m=Math.round(L.reduce((a,n)=>a+n[c],0)/L.length*100)/100;L.forEach(n=>{n[c]=m})})})}
+  g.N.forEach(n=>{n.x=Math.round(n.x*100)/100;n.y=Math.round(n.y*100)/100});gdChanged();return true}
+function gdMedTap(w,tol){const g=gd.g,k=g.k||1,unit=localStorage.getItem('planos_unit')==='cm'?'cm':'m';
+  const n=gdNearNode(w,tol*1.6);
+  if(!n){let hit=null,bd=tol;(g.md||[]).forEach(m=>{const A=gd.nm[m.a],B=gd.nm[m.b];if(!A||!B)return;const dx=B.x-A.x,dy=B.y-A.y,l2=dx*dx+dy*dy||1;let u=((w.x-A.x)*dx+(w.y-A.y)*dy)/l2;u=Math.max(0,Math.min(1,u));const d=Math.hypot(A.x+u*dx-w.x,A.y+u*dy-w.y);if(d<bd){bd=d;hit=m}});
+    gd.medA=null;
+    if(hit){const m=hit;gdAsk('Medida entre nodos','Distancia real en '+unit+' (vacío = borrar)',String(unit==='m'?m.cm/100:m.cm).replace('.',','),v=>{if(String(v).trim()===''){gdPush();g.md=g.md.filter(x=>x!==m);gdInfo();gdDraw();return}
+      const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}gdPush();m.cm=cm;if(!gdRecompose())toast('Esa medida contradice otras: el boceto no se ha deformado');gdInfo();gdDraw()})}
+    gdDraw();return}
+  if(!gd.medA){gd.medA=n.id;gdDraw();return}
+  if(gd.medA===n.id){gd.medA=null;gdDraw();return}
+  const A=gd.nm[gd.medA],B=n,a=A.id,b=B.id,len=Math.hypot(B.x-A.x,B.y-A.y);gd.medA=null;gdDraw();
+  const prev=(g.md||[]).find(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
+  gdAsk('Medida entre nodos','Distancia real entre ejes en '+unit,g.ks?String(unit==='m'?(prev?prev.cm:len*k)/100:(prev?prev.cm:len*k)).replace('.',',').replace(/(\,\d{2})\d+/,'$1'):'',v=>{const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}
+    gdPush();g.md=g.md||[];if(prev)prev.cm=cm;else g.md.push({a,b,cm});
+    if(!g.ks){g.k=cm/len;g.ks=true;toast('Escala fijada con esta medida: '+g.k.toFixed(2).replace('.',',')+' cm por unidad')}
+    else if(!gdRecompose()){if(prev){}else g.md.pop();toast('Esa medida contradice las anteriores o deformaría el boceto: no se ha aplicado')}
+    gdInfo();gdDraw()})}
 function gdHitDoor(w,tol){let best=null,bd=tol;gd.g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b];(t.d||[]).forEach(d=>{const q={x:A.x+(B.x-A.x)*d.t,y:A.y+(B.y-A.y)*d.t},dd=Math.hypot(q.x-w.x,q.y-w.y);if(dd<bd){bd=dd;best={t,d}}})});return best}
 function gdTap(s){const w={x:(s.x-gd.v.x)/gd.v.z,y:(s.y-gd.v.y)/gd.v.z},z=gd.v.z,tol=16/z,g=gd.g,m=gd.mode;
   if(m==='bor'){const hd=gdHitDoor(w,Math.max(tol,gdDoorW()/(g.k||1)/2));if(hd){gdPush();hd.t.d=hd.t.d.filter(x=>x!==hd.d);gdDraw();return}
@@ -1804,9 +1862,11 @@ function gdTap(s){const w={x:(s.x-gd.v.x)/gd.v.z,y:(s.y-gd.v.y)/gd.v.z},z=gd.v.z
   if(m==='esp'){const h=gdNearT(w,tol);if(!h)return;const t=h.t;gdAsk('Espesor del tabique','Espesor (cm)',String(gdTh(t)).replace('.',','),v=>{const n=parseFloat(String(v).replace(',','.'));if(!isFinite(n)||n<=0||n>200){toast('Espesor no válido');return}gdPush();t.e=n;gdDraw()});return}
   if(m==='pue'){const hd=gdHitDoor(w,Math.max(tol,gdDoorW()/(g.k||1)/2));if(hd){gdPush();hd.t.d=hd.t.d.filter(x=>x!==hd.d);gdDraw();return}
     const h=gdNearT(w,tol);if(!h)return;const t=h.t;gdPush();t.d=t.d||[];t.d.push({id:uid(),t:Math.max(.02,Math.min(.98,h.u))});gdDraw();return}
+  if(m==='med'){gdMedTap(w,tol);return}
   if(m==='esc'){const h=gdNearT(w,tol);if(!h)return;const A=gd.nm[h.t.a],B=gd.nm[h.t.b],len=Math.hypot(B.x-A.x,B.y-A.y),unit=localStorage.getItem('planos_unit')==='cm'?'cm':'m';
-    gdAsk('Escala del boceto','Longitud real de ese tabique (eje) en '+unit,'',v=>{const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}gdPush();g.k=cm/len;g.ks=true;gdInfo();gdDraw();toast('Escala fijada: '+(g.k).toFixed(2).replace('.',',')+' cm por unidad')});return}
-  if(m==='rec'){const f=gdHitFace(w);if(!f){return}let rm=gdRoomOf(f);if(!rm){toast('Pulsa «Generar recintos» para crear los recintos');return}
+    gdAsk('Escala del boceto','Longitud real de ese tabique (eje) en '+unit,'',v=>{const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}gdPush();g.k=cm/len;g.ks=true;gdRecompose();gdInfo();gdDraw();toast('Escala fijada: '+(g.k).toFixed(2).replace('.',',')+' cm por unidad')});return}
+  if(m==='rec'){const fx=(gdFaces().exf||[]).find(f=>inPoly(w,f.poly));if(fx){if(confirm('¿Recuperar este recinto excluido? Se generará de nuevo, sin medidas.')){g.ex=(g.ex||[]).filter(e=>e!==fx.key);gdPush();gdGenerar(true);gdInfo();gdDraw();toast('Recinto recuperado')}return}
+    const f=gdHitFace(w);if(!f){return}let rm=gdRoomOf(f);if(!rm){toast('Pulsa «Generar recintos» para crear los recintos');return}
     if(gd.stale&&gd.p.rooms.some(r=>r.gd)){gdGenerar(true);const f2=gdHitFace(w);rm=f2?gdRoomOf(f2):rm}
     if(!rm)return;gdClose(true);croquizar(rm.id,null,true);return}}
 function gdClose(keep){if(!gd)return;const g=gd.g;g.vw=keep?{z:gd.v.z,x:gd.v.x,y:gd.v.y}:null;if(gd.ro)gd.ro.disconnect();window.removeEventListener('resize',gd.rs);gd.ov.remove();gd=null;render()}
@@ -1814,7 +1874,7 @@ function gdClose(keep){if(!gd)return;const g=gd.g;g.vw=keep?{z:gd.v.z,x:gd.v.x,y
 function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
   const ov=document.createElement('div');ov.className='ann';ov.id='gd';
   ov.innerHTML=`<div class="tb"><b style="color:#fff;flex:1;padding-left:6px;min-width:90px">Planta boceto</b><button class="sec" id="gdU">↶</button><button class="sec" id="gdx">✕</button><button id="gdok" style="background:#fff;color:${VTXT}">✔ Hecho</button></div>
-  <div class="tb" style="padding-top:0"><button class="sec" data-m="mur">✏ Trazar</button><button class="sec" data-m="mov">✥ Mover</button><button class="sec" data-m="bor">🗑 Borrar</button><button class="sec" data-m="esp">▮ Espesor</button><button class="sec" data-m="pue">🚪 Puerta</button><button class="sec" data-m="esc">📏 Escala</button><button class="sec" data-m="rec">▣ Recintos</button><button class="sec" data-m="lap">🖌 Lápiz</button><button class="sec" data-m="gom">🧽 Goma</button><button class="sec" data-m="man">✋ Vista</button></div>
+  <div class="tb" style="padding-top:0"><button class="sec" data-m="mur">✏ Trazar</button><button class="sec" data-m="mov">✥ Mover</button><button class="sec" data-m="bor">🗑 Borrar</button><button class="sec" data-m="esp">▮ Espesor</button><button class="sec" data-m="pue">🚪 Puerta</button><button class="sec" data-m="esc">📏 Escala</button><button class="sec" data-m="med">📐 Medir</button><button class="sec" data-m="rec">▣ Recintos</button><button class="sec" data-m="lap">🖌 Lápiz</button><button class="sec" data-m="gom">🧽 Goma</button><button class="sec" data-m="man">✋ Vista</button></div>
   <div class="tb" style="padding-top:0"><button class="sec" id="gdim">🖼 Imagen</button><label style="color:#fff;font-size:13px">Opacidad <input id="gdop" type="range" min="10" max="100" value="${Math.round(g.op*100)}" style="width:90px;vertical-align:middle"></label><button class="sec" id="gdqi">Quitar imagen</button><button id="gdgen" style="background:#fff;color:${VTXT}">⚙ Generar recintos</button></div>
   <div id="gdi">…</div><div id="czw"><canvas id="gdc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>`;
   document.body.appendChild(ov);
@@ -1838,7 +1898,7 @@ function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
     if(!gd.act)return;if(Math.hypot(s.x-gd.sd.x,s.y-gd.sd.y)>6)gd.mv=true;const a=gd.act;
     if(a.k==='pan'){if(gd.mv){gd.v={z:a.v.z,x:a.v.x+s.x-a.s.x,y:a.v.y+s.y-a.s.y};gdDraw()}}
     else if(a.k==='draw'){const w=Wd(s),l=gd.stroke[gd.stroke.length-1];if(Math.hypot((w.x-l.x)*gd.v.z,(w.y-l.y)*gd.v.z)>2)gd.stroke.push(w);gdDraw()}
-    else if(a.k==='node'&&gd.mv){if(!a.pushed){gdPush();a.pushed=true}const n=gd.nm[a.id];let w=Wd(s);const t=gdNearNode(w,12/gd.v.z,a.id);if(t)w={x:t.x,y:t.y};else w=gdAlign(w,12/gd.v.z,a.id);n.x=w.x;n.y=w.y;gd.fc=null;gdDraw()}});
+    else if(a.k==='node'&&gd.mv){if(!a.pushed){gdPush();a.pushed=true;if((gd.g.md||[]).some(m=>m.a===a.id||m.b===a.id)){gd.g.md=gd.g.md.filter(m=>m.a!==a.id&&m.b!==a.id);toast('Se han quitado las medidas entre nodos que usaban ese nodo')}}const n=gd.nm[a.id];let w=Wd(s);const t=gdNearNode(w,12/gd.v.z,a.id);if(t)w={x:t.x,y:t.y};else w=gdAlign(w,12/gd.v.z,a.id);n.x=w.x;n.y=w.y;gd.fc=null;gdDraw()}});
   const up=e=>{if(!gd.ptrs.has(e.pointerId))return;const s=P(e);gd.ptrs.delete(e.pointerId);if(gd.pz){if(gd.ptrs.size<2)gd.pz=null;if(!gd.ptrs.size){gd.act=null}return}
     const a=gd.act;gd.act=null;if(!a){return}
     if(a.k==='draw'){const raw=gd.stroke;gd.stroke=null;if(raw&&raw.length>2&&gd.mv){if(gd.mode==='lap'){const sp=rdp(raw,1.5/gd.v.z);gdPush();gd.g.fondo.push({p:sp.map(q=>({x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10}))})}

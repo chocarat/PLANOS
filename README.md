@@ -38,21 +38,23 @@ Sirve para levantar de una vez la distribución de una planta y medirla después
 
 **2. Escala.** Con la herramienta **Escala** se toca un tramo y se da su medida real. Hasta entonces la escala es provisional.
 
-**3. Generar recintos.** Cada espacio cerrado se convierte en un recinto, ya enlazado a los contiguos por sus puertas o por la pared que comparten. Los recintos medidos se sombrean en verde. Al tocar un recinto se abre su ficha para medirlo y editarlo.
+**3. Premedición entre nodos.** Una vez fijada la escala, con **📐 Medir** se tocan dos nodos cualesquiera (por ejemplo, el largo de un pasillo) y se escribe su distancia real entre ejes. El tramo o la línea se marcan en azul y el boceto se estira o comprime para ajustarse, repartiendo la deformación de forma proporcional entre los recintos aún sin medir y manteniendo los nodos y la ortogonalidad. No hay límite de medidas: con unas 9 o 10 repartidas en las dos direcciones, el boceto queda bien proporcionado antes de medir recinto a recinto. Si una medida contradice las anteriores no se aplica, y se avisa. Tocar una medida azul permite cambiarla o borrarla (con el campo vacío), y mover un nodo retira las medidas que lo usan.
 
-**4. Nodos compartidos.** Donde un tabique toca un muro u otro tabique, ese punto es un vértice de los recintos que lo rodean. Así cada pared compartida tiene los mismos extremos en los dos recintos. Dentro de un lado recto, el espesor mayor fija la cara interior: los tramos alineados de distinto espesor no producen escalones.
+**4. Generar recintos.** Cada espacio cerrado se convierte en un recinto, ya enlazado a los contiguos por sus puertas o por la pared que comparten. Los recintos medidos se sombrean en verde. Al tocar un recinto se abre su ficha para medirlo y editarlo.
 
-**5. Medidas coordinadas.** Las medidas de cada recinto son a cara interior, y el boceto está a ejes. La app convierte unas en otras con los espesores y resuelve toda la planta a la vez:
+**5. Nodos compartidos.** Donde un tabique toca un muro u otro tabique, ese punto es un vértice de los recintos que lo rodean. Así cada pared compartida tiene los mismos extremos en los dos recintos. Dentro de un lado recto, el espesor mayor fija la cara interior: los tramos alineados de distinto espesor no producen escalones.
+
+**6. Medidas coordinadas.** Las medidas de cada recinto son a cara interior, y el boceto está a ejes. La app convierte unas en otras con los espesores y resuelve toda la planta a la vez:
 - Al medir un lado, se rellena el lado equivalente de los recintos contiguos y el lado opuesto de una estancia rectangular.
 - Si un muro largo da a dos recintos y se miden el muro y uno de ellos, el otro se deduce.
 - Los lados que ninguna medida determina siguen como estimados y se ajustan al resto, de modo que la planta completa no se solapa aunque falten recintos por medir.
 - Si se mide a mano un lado deducido, manda la medida propia.
-- Si dos medidas se contradicen, la app reparte el error y avisa de cuánto y en qué recintos.
+- Si dos medidas se contradicen, la app reparte el error y avisa de cuánto y en qué recintos, sin dejar que ningún tramo del boceto colapse. La **Medida total entre lados paralelos** también entra en esta coordinación.
 - Cambiar el espesor de un lado compartido lo cambia también en el contiguo y en el boceto.
 
-**6. Lado completo.** En un lado con nodos intermedios (encuentros en T), **↔ Medida total** permite medir de extremo a extremo: se tocan el primer y el último tramo alineados. Los tramos ya medidos o deducidos se respetan y el resto se ajusta hasta completar el total.
+**7. Lado completo.** En un lado con nodos intermedios (encuentros en T), **↔ Medida total** permite medir de extremo a extremo: se tocan el primer y el último tramo alineados. Los tramos ya medidos o deducidos se respetan y el resto se ajusta hasta completar el total.
 
-**7. Si cambia el boceto.** Los recintos sin medir se rehacen solos. Un recinto ya medido cuya forma cambia en el boceto deja de coordinarse, y la app lo avisa. Se puede borrar un recinto del boceto de dos maneras: **Reiniciar** (se borran sus medidas y se rehace desde el boceto) o **Quitar** (no se vuelve a generar, para crearlo a mano y enlazarlo). Los quitados se recuperan con **↺ Recuperar recintos excluidos**, en la tarjeta de la planta boceto.
+**8. Si cambia el boceto.** Los recintos sin medir se rehacen solos. Un recinto ya medido cuya forma cambia en el boceto deja de coordinarse, y la app lo avisa. Se puede borrar un recinto del boceto de dos maneras: **Reiniciar** (se borran sus medidas y se rehace desde el boceto) o **Quitar** (no se vuelve a generar, para crearlo a mano y enlazarlo). Los quitados aparecen en gris en el boceto («excluido · toca para recuperar») y se recuperan tocándolos, o con **↺ Recuperar recintos excluidos** en la tarjeta de la planta boceto. La exclusión va ligada a la forma del recinto, de modo que no afecta a un boceto que se rehaga desde cero. Si un recinto no se puede construir (nodos casi pegados o tabiques que se cruzan), se marca en rojo y se conserva el que ya existía.
 
 ### El croquizador
 Se dibuja el contorno a mano alzada y se mide cada lado. La barra de herramientas está agrupada en Habitación, Huecos y Elementos, y se puede plegar con el botón ▾/▴ del extremo derecho de la primera fila para dejar el lienzo casi a pantalla completa (la app recuerda si está plegada). El botón 🔒 de la barra bloquea el giro de pantalla (activado al abrirlo).
@@ -142,6 +144,11 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.0.1 (27/12/2026)
+- **Premedición entre nodos en el boceto:** nueva herramienta **📐 Medir**. Se miden distancias entre nodos elegidos a mano y el boceto se estira o comprime de forma proporcional, manteniendo nodos y ortogonalidad, para partir de una planta ya proporcionada. Las medidas se muestran en azul, se pueden editar o borrar y se deshacen con ↶.
+- **Recintos del boceto que no desaparecen:** los que no se pueden construir se marcan en rojo y se conservan, en lugar de retirarse. Los recintos excluidos se ven en gris y se recuperan tocándolos, y la exclusión ya no se arrastra a un boceto rehecho.
+- **Coordinación más robusta:** las medidas contradictorias ya no pueden reducir un tramo del boceto casi a cero, y la medida total entre lados paralelos se tiene en cuenta al repartir las medidas entre recintos. Los vértices que caen muy cerca de una esquina se absorben en lugar de impedir la construcción del recinto.
+
 ### v3.0 (27/12/2026)
 - **Planta boceto:** se traza la distribución (muros y tabiques) a mano alzada o sobre un calco, con escala por una cota real, puertas y espesores por tramo. Los tabiques casi ortogonales se alinean solos al trazar. «Generar recintos» crea todos los recintos ya enlazados entre sí por sus puertas o paredes compartidas.
 - **Nodos compartidos:** en los encuentros de tabique con muro o tabique, el punto es un vértice de los recintos contiguos, de modo que cada pared compartida tiene los mismos extremos en los dos. En los tramos alineados de distinto espesor, la cara interior es recta, con el espesor mayor.
