@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.0.0-beta.3',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.0.0-beta.4',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -107,6 +107,8 @@ function effCm(room){
   const E=room.edges,n=E.length,cm=E.map(e=>e.cm);
   (room.longs||[]).forEach(lg=>{
     if(lg.a>=n||lg.b>=n)return;
+    if(lg.col){const ch=lg.c1||[];let fx=0,fr=0;ch.forEach(i=>{if(i>=n)return;if(cm[i]!=null)fx+=cm[i];else fr+=E[i].lenPx});
+      if(fr<=1e-6)return;const f=(lg.cm-fx)/fr;if(!(f>0))return;ch.forEach(i=>{if(i<n&&cm[i]==null)cm[i]=E[i].lenPx*f});return}
     const ang=E[lg.a].ang,nx=-Math.sin(ang),ny=Math.cos(ang);
     [lg.c1,lg.c2].forEach(ch=>{
       if(!ch||!ch.length)return;
@@ -119,7 +121,11 @@ function effCm(room){
       ch.forEach((i,j)=>{if(cm[i]==null&&Math.abs(cp[j])>=.01)cm[i]=E[i].lenPx*f})
     })});
   return cm}
+function colChain(E,a,b){const n=E.length,ok=(x,y)=>{const l=[x];let i=x,g=0;while(i!==y&&g++<n){i=(i+1)%n;l.push(i)}
+    return l.length>=2&&l.every(k=>Math.abs(Math.sin(E[k].ang-E[x].ang))<.03&&Math.cos(E[k].ang-E[x].ang)>0)?l:null};
+  let l=ok(a,b);if(l)return {a,b,chain:l};l=ok(b,a);return l?{a:b,b:a,chain:l}:null}
 function longGeom(c,lg){const n=c.n;if(lg.a>=n||lg.b>=n)return null;
+  if(lg.col){const p1=c.P[lg.a],p2=c.P[(lg.b+1)%n];return {p1,p2,D:Math.hypot(p2.x-p1.x,p2.y-p1.y)}}
   const A0=c.P[lg.a],A1=c.P[(lg.a+1)%n],B0=c.P[lg.b],B1=c.P[(lg.b+1)%n];
   let dx=A1.x-A0.x,dy=A1.y-A0.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
   let nx=-dy,ny=dx;const mb={x:(B0.x+B1.x)/2,y:(B0.y+B1.y)/2};
@@ -765,7 +771,9 @@ function vPlanta(){const e=C(),p=PL();
   <div class="card"><h3>Observaciones</h3><textarea id="obsl" data-t="k" data-k="obs">${esc(p.obs)}</textarea><button class="sec" onclick="dictar('obsl')">🎤 Dictar</button></div>
   <div class="card"><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF de esta planta</button></div>
   <div class="bar"><button class="big" onclick="go('plantas','${e.id}')">✔ Hecho</button></div>`}
-function delHab(id){const p=PL(),r=p.rooms.find(x=>x.id===id);if(r&&confirm('¿Borrar la habitación «'+(r.nombre||'sin nombre')+'»?')){p.rooms=p.rooms.filter(x=>x.id!==id);save();render()}}
+function delHab(id){const p=PL(),r=p.rooms.find(x=>x.id===id);
+  if(r&&r.gd&&p.guia){if(confirm('«'+(r.nombre||'sin nombre')+'» es un recinto del boceto y volvería a generarse solo.\n\n¿Reiniciarlo? Se borran sus medidas y se rehace desde el boceto, ya ajustado a lo medido en los demás.\n(Para eliminarlo del todo, quita sus tabiques en la planta boceto.)')){r.gd.def=false;r.edges.forEach(e=>{e.cm=null});r.longs=[];r.gd.dv={};guiaRelink(p);save();render();toast('Recinto reiniciado desde el boceto')}return}
+  if(r&&confirm('¿Borrar la habitación «'+(r.nombre||'sin nombre')+'»?')){p.rooms=p.rooms.filter(x=>x.id!==id);save();render()}}
 function moveHab(i,d){const a=PL().rooms,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
 
 // ===== Croquizador =====
@@ -859,7 +867,7 @@ function croquizar(rid,linkTo,back){
   q('#czmT').onclick=()=>{if(!cz.room||!compute(cz.room).hasScale){toast('Primero mide algún lado para tener escala');return}setMode('nota');updN()};
 
   function info(c){const el=q('#czi');let t='',cl='';
-    if(cz.mode!=='n'){t=MH[cz.mode];if(cz.mode==='larga'&&cz.longA>=0)t='Medida TOTAL: toca ahora el lado opuesto (paralelo al lado '+(cz.longA+1)+')'}
+    if(cz.mode!=='n'){t=MH[cz.mode];if(cz.mode==='larga'&&cz.longA>=0)t='Medida TOTAL: toca el lado opuesto (paralelo al '+(cz.longA+1)+') o, para medir un lado completo, el último tramo alineado con él'}
     else if(!c.hasScale)t='Toca un lado para medir · arrastra un vértice para corregir · pellizca para zoom';
     else{t='Superficie '+(c.area/1e4).toFixed(2).replace('.',',')+' m²'+(c.hueA>0?' (descontados '+(c.hueA/1e4).toFixed(2).replace('.',',')+' m² de huecos)':'')+' · Perímetro '+fmtM(c.perim);
       if(c.known){t+=' · Cierre: '+c.err.toFixed(1).replace('.',',')+' cm';if(c.solved>=0)t+=' (lado '+(c.solved+1)+' calculado)';cl=c.err>TOL()?'warn':'ok';if(c.err>TOL())t+=' ⚠ revisa medidas'}
@@ -1408,7 +1416,8 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
     if(md==='larga'){if(best<0)return;
       if(cz.longA<0){cz.longA=best;return}
       if(best===cz.longA){cz.longA=-1;return}
-      const E=cz.room.edges;if(Math.abs(Math.sin(E[best].ang-E[cz.longA].ang))>.03){toast('Los dos lados deben ser paralelos');return}
+      const E=cz.room.edges;{const cc=colChain(E,cz.longA,best);if(cc){cz.longA=-1;openSheet({kind:'long',idx:-1,a:cc.a,b:cc.b,col:true,chain:cc.chain});return}}
+      if(Math.abs(Math.sin(E[best].ang-E[cz.longA].ang))>.03){toast('Los dos lados deben ser paralelos');return}
       const a=cz.longA;cz.longA=-1;openSheet({kind:'long',idx:-1,a,b:best});return}
     for(let i=0;i<(cz.room.longs||[]).length;i++){const g=longGeom(c,cz.room.longs[i]);if(g&&ptSegDist(p,S2(g.p1),S2(g.p2))<16){openSheet({kind:'long',idx:i});return}}
     if(best<0){cz.sel=-1;return}cz.sel=best;openSheet({kind:'edge',idx:best})}
@@ -1419,7 +1428,7 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
     else if(sh.kind==='pdist'){const pl=R.pilares[sh.pi],k=(pl.cons||[]).find(x=>x.key===sh.key);q('#czt').textContent='Pilar → pared (lado '+(sh.edge+1)+')';q('#czm').textContent='Distancia desde la cara del pilar hasta la pared.';
       q('#czr1').style.display='flex';q('#czr2').style.display='none';q('#czd').style.display=k?'':'none';q('#czv').value=k?String(k.d/100).replace('.',','):'';q('#czu').value='m'}
     else if(sh.kind==='long'){const lg=sh.idx>=0?R.longs[sh.idx]:null,a=lg?lg.a:sh.a,b=lg?lg.b:sh.b;
-      q('#czt').textContent='Medida total entre lados '+(a+1)+' y '+(b+1);q('#czm').textContent='Reparte proporcionalmente en los lados intermedios sin medir.';
+      q('#czt').textContent=(lg?lg.col:sh.col)?'Lado completo · tramos '+(a+1)+' a '+(b+1):'Medida total entre lados '+(a+1)+' y '+(b+1);q('#czm').textContent=(lg?lg.col:sh.col)?'Mide de extremo a extremo del lado. Los tramos ya medidos se respetan y el resto se ajusta hasta completar el total.':'Reparte proporcionalmente en los lados intermedios sin medir.';
       q('#czv').value=lg?String(lg.cm/100).replace('.',','):'';q('#czr1').style.display='flex';q('#czr2').style.display='none';q('#czd').style.display=lg?'':'none';q('#czu').value=q('#czu').value;if(lg)q('#czu').value='m'}
     else{const e=R.edges[sh.idx],ie=sh.kind==='esp';q('#czt').textContent=(ie?'Espesor del lado ':'Lado ')+(sh.idx+1);q('#czm').textContent=ie?'Actual: '+espOf(e)+' cm ('+(e.tipo==='muro'?'muro':'tabique')+'). Vacío = valor por defecto.':'';q('#czr1').style.display=ie?'none':'flex';q('#czr2').style.display='flex';q('#czd').style.display=ie?'none':'';
       q('#czv').value=e.cm!=null?String(e.cm/100).replace('.',','):'';q('#czu').value='m';tp.value=e.tipo==='muro'?'muro':'tab';esp.value=e.esp!=null?String(e.esp).replace('.',','):'';esp.placeholder='Espesor cm ('+espDef(tp.value)+')'}
@@ -1437,6 +1446,7 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
     else if(sh.kind==='long'){if(v===null){toast('Introduce la medida total');return}
       const R=cz.room;R.longs=R.longs||[];
       if(sh.idx>=0)R.longs[sh.idx].cm=Math.round(v*10)/10;
+      else if(sh.col){R.longs.push({a:sh.a,b:sh.b,cm:Math.round(v*10)/10,col:true,c1:sh.chain.slice(),c2:[]})}
       else{const n=R.edges.length;R.longs.push({a:sh.a,b:sh.b,cm:Math.round(v*10)/10,c1:chainIdx(sh.a,sh.b,n),c2:chainIdx(sh.b,sh.a,n)})}}
     else{const e=cz.room.edges[sh.idx];if(v!==null)e.cm=Math.round(v*10)/10;
       e.tipo=q('#czq').value;const et=q('#cze').value.trim();
@@ -1527,7 +1537,7 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
     const p=cz.planta,r=cz.room;r.nombre=cz.nombre.trim();if(r.gd){const c0=compute(r);if(cz.dirty||c0.mCount>0)r.gd.def=true}
     puertaSync(p,p.rooms.find(x=>x.id===r.id),r);
     if(r.gd){const o0=p.rooms.find(x=>x.id===r.id);if(r.gd.dv)Object.keys(r.gd.dv).forEach(i=>{if(!r.edges[i]||r.edges[i].cm!==r.gd.dv[i])delete r.gd.dv[i]});
-      if(o0&&o0.edges.length===r.edges.length&&r.edges.some((e,i)=>e.cm!==o0.edges[i].cm))psRL=true;
+      if(o0&&o0.edges.length===r.edges.length&&(r.edges.some((e,i)=>e.cm!==o0.edges[i].cm)||JSON.stringify(r.longs||[])!==JSON.stringify(o0.longs||[])))psRL=true;
       if(o0&&o0.edges.length===r.edges.length&&r.gd.n===r.edges.length&&r.edges.some((e,i)=>e.esp!==o0.edges[i].esp))gdEspSync(p,o0,r)}{const hv=parseM(cz.alt);if(hv!=null){r.ht=hv;S.fmt.hT=hv}else delete r.ht}const i=p.rooms.findIndex(x=>x.id===r.id);if(i>=0)p.rooms[i]=r;else p.rooms.push(r);const askL=(i<0&&cz.linkTo)?r.id:null;if(askL&&!r.link)r.link={to:cz.linkTo,m:'none'};save();if(psRL){psRL=false;guiaRelink(p)}cerrar();if(askL)setTimeout(()=>abrirEnlace(askL),50)};
   if(cz.back)q('#czok').textContent='✔ Hecho · a la planta';
   updUndo();{let g0='h',f0=false;try{g0=localStorage.getItem('planos_grp')||'h';f0=localStorage.getItem('planos_fold')==='1'}catch(_){}showG(['h','o','e'].includes(g0)?g0:'h');setFold(f0)}window.addEventListener('resize',resize);setTimeout(resize,30);
@@ -1668,6 +1678,8 @@ function gdBuild(f,k){const nm=gd.gm||gd.nm;
 const gdDoorW=()=>parseM(dv('puerta'))||72;
 
 
+function gdSig(b){return b.seq.map(s=>s.step?'~':s.t.join('+')).join('|')}
+function gdMapOk(r,b){return !!b&&!!r.gd&&r.edges.length===b.m&&r.gd.n===b.m&&(!r.gd.sig||r.gd.sig===gdSig(b))}
 function gdLin(n,rows){const A=Array.from({length:n},()=>new Float64Array(n+1));
   rows.forEach(r=>{const w=r.w;r.c.forEach(([i,a])=>{A[i][n]+=w*a*r.b;r.c.forEach(([j,b])=>{A[i][j]+=w*a*b})})});
   for(let c=0;c<n;c++){let p=c;for(let i=c+1;i<n;i++)if(Math.abs(A[i][c])>Math.abs(A[p][c]))p=i;const t=A[c];A[c]=A[p];A[p]=t;const d=A[c][c]||1e-12;
@@ -1683,10 +1695,14 @@ function gdSolve(){const p=gd.p,g=gd.g,k=g.k||1;g.N.forEach(n=>{delete n.sx;dele
   const F=gdFaces().inner,rows=[],ix={};g.N.forEach((n,i)=>ix[n.id]=i);const nv=2*g.N.length;let any=false,skip=0;
   F.forEach(f=>{const r=p.rooms.find(x=>x.gd&&inPoly(x.gd.c,f.poly));if(!r)return;const b=gdBuild(f,k);
     const meas=r.edges.some((e,i)=>e.cm!=null&&!(r.gd.dv&&r.gd.dv[i]===e.cm));
-    if(!b||b.m!==r.edges.length||r.edges.length!==r.gd.n){if(meas)skip++;return}
+    if(!gdMapOk(r,b)){if(meas)skip++;return}
     b.seq.forEach((s,i)=>{const e=r.edges[i];if(s.step||e.cm==null||(r.gd.dv&&r.gd.dv[i]===e.cm))return;
       const A=gd.gm[s.a],B=gd.gm[s.b],d=b.D[i],V2=b.V[(i+1)%b.m],La=Math.hypot(B.x-A.x,B.y-A.y)*k,Lf=Math.hypot(V2.x-b.V[i].x,V2.y-b.V[i].y)*k;
       rows.push({c:[[2*ix[s.b],d.x],[2*ix[s.b]+1,d.y],[2*ix[s.a],-d.x],[2*ix[s.a]+1,-d.y]],b:e.cm+(La-Lf),w:100,room:r,i});any=true})});
+  F.forEach(f=>{const r=p.rooms.find(x=>x.gd&&inPoly(x.gd.c,f.poly));if(!r||!(r.longs||[]).some(l=>l.col&&l.cm>0))return;const b=gdBuild(f,k);if(!gdMapOk(r,b))return;
+    r.longs.forEach(lg=>{if(!lg.col||!(lg.cm>0)||lg.a>=b.m||lg.b>=b.m)return;const sa=b.seq[lg.a],sb=b.seq[lg.b],d=b.D[lg.a];if((lg.c1||[]).some(i=>b.seq[i]&&(b.seq[i].step||Math.abs(b.D[i].x*d.y-b.D[i].y*d.x)>.03)))return;
+      const A=gd.gm[sa.a],B=gd.gm[sb.b],Va=b.V[lg.a],Vb=b.V[(lg.b+1)%b.m],La=Math.abs((B.x-A.x)*d.x+(B.y-A.y)*d.y)*k,Lf=Math.abs((Vb.x-Va.x)*d.x+(Vb.y-Va.y)*d.y)*k;
+      rows.push({c:[[2*ix[sb.b],d.x],[2*ix[sb.b]+1,d.y],[2*ix[sa.a],-d.x],[2*ix[sa.a]+1,-d.y]],b:lg.cm+(La-Lf),w:100,room:r,i:'tot'});any=true})});
   gd.skip=skip;if(!any)return false;
   g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b],l=Math.hypot(B.x-A.x,B.y-A.y);if(l<1e-6)return;const dx=(B.x-A.x)/l,dy=(B.y-A.y)/l;
     rows.push({c:[[2*ix[t.b],-dy],[2*ix[t.b]+1,dx],[2*ix[t.a],dy],[2*ix[t.a]+1,-dx]],b:0,w:100})});
@@ -1712,14 +1728,14 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
       let pos=((C.x-V[i].x)*D[i].x+(C.y-V[i].y)*D[i].y)*k-w/2;pos=Math.max(5,Math.min(Lc-w-5,pos));r.openings.push({id:'g'+d.id,edge:i,pos:Math.round(pos*10)/10,w:Math.round(w*10)/10,tipo:'puerta',sub:'abatible',sw:0,gdid:d.id})})}));
     oldOps.forEach(od=>{const o=r.openings.find(z=>z.gdid===od.gdid);if(o){o.w=od.w;o.pos=od.pos;o.sw=od.sw;o.sub=od.sub;o.ed=true}});
     if(!r.nombre){cnt++;r.nombre='Recinto '+cnt}
-    r.gd={key:x.f.key,c:{x:x.f.c.x,y:x.f.c.y},def:false,n:r.edges.length};
+    r.gd={key:x.f.key,c:{x:x.f.c.x,y:x.f.c.y},def:false,n:r.edges.length,sig:gdSig(x.b)};
     if(x.isNew)p.rooms.push(r)});
   B.forEach(x=>{if(!x.b||!x.keep)return;const r=x.room;if(r.edges.length!==r.gd.n)return;r.openings=r.openings||[];const c=compute(r),{V,D,seq,m}=x.b;
     seq.forEach((s,i)=>s.t.forEach(tid=>{const t=g.T.find(q=>q.id===tid),A=(gd.gm||gd.nm)[t.a],Bn=(gd.gm||gd.nm)[t.b];(t.d||[]).forEach(d=>{if(r.openings.some(o=>o.gdid===d.id)||(r.gd.rm||[]).includes(d.id))return;const w=doors[d.id]&&doors[d.id].w;if(!(w>=40))return;
       const C={x:A.x+(Bn.x-A.x)*d.t,y:A.y+(Bn.y-A.y)*d.t},Lg=Math.hypot(V[(i+1)%m].x-V[i].x,V[(i+1)%m].y-V[i].y),fr=((C.x-V[i].x)*D[i].x+(C.y-V[i].y)*D[i].y)/(Lg||1),Lr=c.lens[i];
       let pos=Math.max(5,Math.min(Lr-w-5,fr*Lr-w/2));if(Lr-w-5<5)return;const o={id:'g'+d.id,edge:i,pos:Math.round(pos*10)/10,w:Math.round(w*10)/10,tipo:'puerta',sub:'abatible',sw:0,gdid:d.id};
       if(opOk(r.openings,i,o,o.pos,Lr,null))r.openings.push(o)})}))});
-  B.forEach(x=>{if(!x.b||!x.room)return;const r=x.room;if(!r.gd||r.edges.length!==x.b.m)return;const dvm=r.gd.dv=r.gd.dv||{};
+  B.forEach(x=>{if(!x.b||!x.room)return;const r=x.room;if(r.gd&&!r.gd.sig&&r.edges.length===x.b.m&&r.gd.n===x.b.m)r.gd.sig=gdSig(x.b);if(!gdMapOk(r,x.b))return;const dvm=r.gd.dv=r.gd.dv||{};
     x.b.seq.forEach((s,i)=>{const e=r.edges[i],own=e.cm!=null&&!(dvm[i]===e.cm),V2=x.b.V[(i+1)%x.b.m],L=Math.hypot(V2.x-x.b.V[i].x,V2.y-x.b.V[i].y)*k;
       if(x.keep&&r.gs>0)e.lenPx=L/r.gs;if(own)return;
       let det=false;if(sol){const ia=gd.ix[s.a],ib=gd.ix[s.b],d=x.b.D[i],A1=gd.nm[s.a],B1=gd.nm[s.b],d1=d.x*(B1.sx-A1.sx)+d.y*(B1.sy-A1.sy),d2=d.x*(gd.sol2[2*ib]-gd.sol2[2*ia])+d.y*(gd.sol2[2*ib+1]-gd.sol2[2*ia+1]);det=Math.abs(d1-d2)<.6}
@@ -1736,7 +1752,7 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
   const mkLink=(P,C,e)=>{
     const bp=B[P],bc=B[C],ep=(e.a.fi===P?e.a:e.b),ec=(e.a.fi===C?e.a:e.b),rp=bp.room,rc=bc.room;
     if(e.door){const op=rp.openings.find(o=>o.gdid===e.door.id),oc=rc.openings.find(o=>o.gdid===e.door.id);if(op&&oc){oc.w=op.w;return {to:rp.id,m:'door',oa:op.id,ob:oc.id}}}
-    const okE=b=>!b.keep||b.room.edges.length===b.room.gd.n;if(!okE(bp)||!okE(bc))return null;
+    const okE=b=>!b.keep||gdMapOk(b.room,b.b);if(!okE(bp)||!okE(bc))return null;
     const VA=bp.b.V[ep.run],dA=bp.b.D[ep.run],VB=bc.b.V[ec.run];const d=((VB.x-VA.x)*dA.x+(VB.y-VA.y)*dA.y)*k;
     return {to:rp.id,m:'cota',ea:ep.run,ca:0,eb:ec.run,cb:0,d:Math.round(d*10)/10}};
   while(qq.length){const P=qq.shift();const cand=adj.filter(e=>e.a.fi===P||e.b.fi===P).sort((u,v)=>(v.door?1:0)-(u.door?1:0));
