@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.0.0-beta.4',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.0.0-beta.5',FECHA_V='26/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -1667,10 +1667,10 @@ function gdBuild(f,k){const nm=gd.gm||gd.nm;
   const dir=s=>{if(s.step)return s.dv;const A=nm[s.a],B=nm[s.b],l=Math.hypot(B.x-A.x,B.y-A.y)||1;return {x:(B.x-A.x)/l,y:(B.y-A.y)/l}};
   let ch=true;while(ch&&seq.length>3){ch=false;for(let i=0;i<seq.length;i++){const s=seq[i],j=(i+1)%seq.length,n2=seq[j],d1=dir(s),d2=dir(n2);
     if(Math.abs(d1.x*d2.y-d1.y*d2.x)<.0087&&d1.x*d2.x+d1.y*d2.y>0&&gd.fc.deg[s.b]===2&&Math.abs(s.th-n2.th)<.01){s.t=s.t.concat(n2.t);s.b=n2.b;s.th=Math.max(s.th,n2.th);s.ext=s.ext||n2.ext;seq.splice(j,1);ch=true;break}}}
-  for(let i=0;i<seq.length;i++){const s=seq[i],n2=seq[(i+1)%seq.length];if(s.step||n2.step)continue;const d1=dir(s),d2=dir(n2);
-    if(Math.abs(d1.x*d2.y-d1.y*d2.x)<.0087&&d1.x*d2.x+d1.y*d2.y>0&&Math.abs(s.th-n2.th)>=.5){const P=nm[s.b],nn={x:-d1.y,y:d1.x},sg=n2.th>s.th?1:-1;
-      seq.splice(i+1,0,{t:[],a:s.b,b:s.b,th:Math.min(s.th,n2.th),ext:false,step:true,dv:{x:nn.x*sg,y:nn.y*sg},p0:{x:P.x+nn.x*(s.th/2)/k,y:P.y+nn.y*(s.th/2)/k}});i++}}
-  const m=seq.length;if(m<3)return null;const D=seq.map(dir),Lp=seq.map((s,i)=>{if(s.step)return {p:s.p0,d:D[i]};const A=nm[s.a],dl=(s.th/2)/k;return {p:{x:A.x-D[i].y*dl,y:A.y+D[i].x*dl},d:D[i]}});
+  seq.forEach(s=>{s.thG=s.th});
+  for(let it=0,chg=true;chg&&it<30;it++){chg=false;for(let i=0;i<seq.length;i++){const s=seq[i],n2=seq[(i+1)%seq.length],d1=dir(s),d2=dir(n2);
+    if(Math.abs(d1.x*d2.y-d1.y*d2.x)<.0087&&d1.x*d2.x+d1.y*d2.y>0&&Math.abs(s.thG-n2.thG)>.01){const mx=Math.max(s.thG,n2.thG);s.thG=n2.thG=mx;chg=true}}}
+  const m=seq.length;if(m<3)return null;const D=seq.map(dir),Lp=seq.map((s,i)=>{const A=nm[s.a],dl=(s.thG/2)/k;return {p:{x:A.x-D[i].y*dl,y:A.y+D[i].x*dl},d:D[i]}});
   const V=[];for(let i=0;i<m;i++){const A=Lp[(i-1+m)%m],B=Lp[i],cr=A.d.x*B.d.y-A.d.y*B.d.x;if(Math.abs(cr)<1e-6){V.push({x:B.p.x,y:B.p.y});continue}
     const u=((B.p.x-A.p.x)*B.d.y-(B.p.y-A.p.y)*B.d.x)/cr;V.push({x:A.p.x+A.d.x*u,y:A.p.y+A.d.y*u})}
   for(let i=0;i<m;i++){const a=V[i],b=V[(i+1)%m],l=Math.hypot(b.x-a.x,b.y-a.y);if(l<.5/k||(b.x-a.x)*D[i].x+(b.y-a.y)*D[i].y<=0)return null}
