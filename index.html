@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.0.5',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.0.6',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -1685,12 +1685,22 @@ function gdInner(P){let a=0,cx=0,cy=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length
   const bb=bboxOf(P);let best=null,bd=1e18;for(let i=1;i<24;i++)for(let j=1;j<24;j++){const q={x:bb.a+(bb.c-bb.a)*i/24,y:bb.b+(bb.d-bb.b)*j/24};if(inPoly(q,P)){const d=Math.hypot(q.x-(bb.a+bb.c)/2,q.y-(bb.b+bb.d)/2);if(d<bd){bd=d;best=q}}}return best||P[0]}
 const gdEspD=ext=>ext?(+dv('espMuro')||30):(+dv('espTab')||10);
 function gdTh(t){return (t.e>0)?t.e:gdEspD(gdFaces().ext.has(t.id))}
-function gdBuild(f,k){let b=gdBuild0(f,k,0)||gdBuild0(f,k,1);if(!b&&gd.gm&&gd.gm!==gd.nm){const sv=gd.gm;gd.gm=gd.nm;b=gdBuild0(f,k,0)||gdBuild0(f,k,1);gd.gm=sv;if(b)b.orig=1}return b}
-function gdBuild0(f,k,fb){const nm=gd.gm||gd.nm;
+function gdBuild1(f,k,fb0,ts,tn){let b=gdBuild0(f,k,fb0,ts,tn);if(!b&&!fb0)b=gdBuild0(f,k,1,ts,tn);if(!b&&gd.gm&&gd.gm!==gd.nm){const sv=gd.gm;gd.gm=gd.nm;b=gdBuild0(f,k,fb0,ts,tn)||(fb0?null:gdBuild0(f,k,1,ts,tn));gd.gm=sv;if(b)b.orig=1}return b}
+function gdAlignB(r,b){const m=b.m;if(!b||m!==r.edges.length)return b;const TT=Math.PI*2,ang=b.D.map(d=>Math.atan2(d.y,d.x)),dA=(x,y)=>{let d=Math.abs(x-y)%TT;return d>Math.PI?TT-d:d};
+  const er=s=>{let mx=0;for(let i=0;i<m;i++)mx=Math.max(mx,dA(r.edges[i].ang,ang[(i+s)%m]));return mx};
+  let best=0,bs=er(0);if(bs<=.35)return b;for(let s=1;s<m;s++){const e=er(s);if(e<bs-.05){bs=e;best=s}}
+  if(!best||bs>.6)return bs>.6?null:b;
+  const rot=a=>a.slice(best).concat(a.slice(0,best));const seq=rot(b.seq),V=rot(b.V),D=rot(b.D),runOf={};seq.forEach((s,i)=>s.t.forEach(id=>runOf[id]=i));
+  return Object.assign({},b,{seq,V,D,runOf,rot:best})}
+function gdBuild(f,k){const b0=gdBuild1(f,k,0,.0087),r=(gd.p&&gd.p.rooms||[]).find(x=>x.gd&&inPoly(x.gd.c,f.poly));
+  if(!r||!b0&&!r.edges.length)return b0;if(b0&&gdMapOk(r,b0)){const a0=gdAlignB(r,b0);if(a0)return a0}
+  for(const [fb,ts,tn] of [[1,.0087,0],[0,.0087,0],[1,.09,0],[0,.09,0],[1,.0087,1e9],[0,.0087,1e9],[1,.09,1e9],[0,.09,1e9],[1,.2,1e9]]){const b=gdBuild1(f,k,fb,ts,tn);if(!b||!gdMapOk(r,b))continue;const a=gdAlignB(r,b);if(a)return a}
+  return b0}
+function gdBuild0(f,k,fb,ts,tn){ts=ts||.0087;tn=tn||.01;const nm=gd.gm||gd.nm;
   let seq=f.hs.map(h=>({t:[h.t.id],a:h.a,b:h.b,th:gdTh(h.t),ext:gd.fc.ext.has(h.t.id)}));
   const nm0=gd.nm,dir=s=>{if(s.step)return s.dv;const A=nm0[s.a],B=nm0[s.b],l=Math.hypot(B.x-A.x,B.y-A.y)||1;return {x:(B.x-A.x)/l,y:(B.y-A.y)/l}};
   let ch=true;while(ch&&seq.length>3){ch=false;for(let i=0;i<seq.length;i++){const s=seq[i],j=(i+1)%seq.length,n2=seq[j],d1=dir(s),d2=dir(n2);
-    if(Math.abs(d1.x*d2.y-d1.y*d2.x)<.0087&&d1.x*d2.x+d1.y*d2.y>0&&(fb||gd.fc.deg[s.b]===2)&&Math.abs(s.th-n2.th)<.01){s.t=s.t.concat(n2.t);s.b=n2.b;s.th=Math.max(s.th,n2.th);s.ext=s.ext||n2.ext;seq.splice(j,1);ch=true;break}}}
+    if(Math.abs(d1.x*d2.y-d1.y*d2.x)<ts&&d1.x*d2.x+d1.y*d2.y>0&&(fb||gd.fc.deg[s.b]===2)&&Math.abs(s.th-n2.th)<tn){s.t=s.t.concat(n2.t);s.b=n2.b;s.th=Math.max(s.th,n2.th);s.ext=s.ext||n2.ext;seq.splice(j,1);ch=true;break}}}
   {const minL=(fb?8:3)/k;let c2=true;while(c2&&seq.length>3){c2=false;for(let i=0;i<seq.length;i++){const A=nm0[seq[i].a],B=nm0[seq[i].b];if(Math.hypot(B.x-A.x,B.y-A.y)<minL){seq.splice(i,1);c2=true;break}}}}
   seq.forEach(s=>{s.thG=s.th});
   for(let it=0,chg=true;chg&&it<30;it++){chg=false;for(let i=0;i<seq.length;i++){const s=seq[i],n2=seq[(i+1)%seq.length],d1=dir(s),d2=dir(n2);
@@ -1970,11 +1980,23 @@ function placeChild(gA,TA,gB,lk){
   const phi=Math.atan2(-nap.y,-nap.x)-Math.atan2(nb.y,nb.x),c=Math.cos(phi),s=Math.sin(phi);
   const tg={x:A0.x+nap.x*t,y:A0.y+nap.y*t};
   return {c,s,tx:tg.x-(c*pb.x-s*pb.y),ty:tg.y-(s*pb.x+c*pb.y)}}
+function gdAnchorT(p,G){const T={};if(!p.guia||!(p.guia.N||[]).length||!(p.guia.T||[]).length||!p.rooms.some(r=>r.gd))return T;
+  const sv=gd;
+  try{gd={p,g:p.guia,nm:{},fc:null,v:{z:1,x:0,y:0},undo:[]};gdChanged();const k=p.guia.k||1;
+    gdFaces().inner.forEach(f=>{const r=p.rooms.find(x=>x.gd&&inPoly(x.gd.c,f.poly));if(!r||!G[r.id])return;const b=gdBuild(f,k);if(!b||!gdMapOk(r,b))return;
+      const P=G[r.id].c.P,V=b.V.map(v=>({x:v.x*k,y:v.y*k}));if(P.length!==V.length)return;
+      const n=P.length,mp={x:0,y:0},mv={x:0,y:0};P.forEach((q,i)=>{mp.x+=q.x/n;mp.y+=q.y/n;mv.x+=V[i].x/n;mv.y+=V[i].y/n});
+      let cr=0,dt=0;P.forEach((q,i)=>{const a={x:q.x-mp.x,y:q.y-mp.y},c2={x:V[i].x-mv.x,y:V[i].y-mv.y};cr+=a.x*c2.y-a.y*c2.x;dt+=a.x*c2.x+a.y*c2.y});
+      const th=Math.atan2(cr,dt),c=Math.cos(th),s=Math.sin(th),t={c,s,tx:mv.x-(c*mp.x-s*mp.y),ty:mv.y-(s*mp.x+c*mp.y)};
+      let mx=0;P.forEach((q,i)=>{mx=Math.max(mx,Math.hypot(c*q.x-s*q.y+t.tx-V[i].x,s*q.x+c*q.y+t.ty-V[i].y))});
+      if(mx<=30)T[r.id]=t})}catch(e){console.error(e)}finally{gd=sv}
+  return T}
 function layoutPlanta(p){
   const G={};p.rooms.forEach(r=>{const g=roomGeo(r);if(g)G[r.id]=g});
   const ids=p.rooms.map(r=>r.id).filter(id=>G[id]),T={},linked=[];
   if(!ids.length)return {G,T,ids,loose:[]};
-  T[ids[0]]={c:1,s:0,tx:0,ty:0};
+  const AT=gdAnchorT(p,G);ids.forEach(id=>{if(AT[id])T[id]=AT[id]});
+  if(!Object.keys(T).length)T[ids[0]]={c:1,s:0,tx:0,ty:0};
   let ch=true;
   while(ch){ch=false;ids.forEach(id=>{if(T[id])return;const lk=G[id].r.link;
     if(lk&&lk.m&&lk.m!=='none'&&T[lk.to]){const t=placeChild(G[lk.to],T[lk.to],G[id],lk);if(t){T[id]=t;ch=true}}})}

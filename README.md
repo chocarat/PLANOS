@@ -149,6 +149,10 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.0.6 (28/12/2026)
+- **Recintos que se desligaban del boceto:** cuando el boceto cambiaba después de generar un recinto (un nodo nuevo en un encuentro en T, un cambio de espesor o un ligero desvío de ángulo), el recinto ya no encajaba con su cara y dejaba de aportar sus medidas a la red. Ahora la app busca la lectura de la cara que coincide con la estructura guardada del recinto, tolerando tramos alineados con espesores distintos y pequeños desvíos, y alinea el lado de inicio si ha cambiado.
+- **Planta conjunta anclada al boceto:** los recintos que vienen del boceto se colocan en la planta conjunta según la red de nodos ya resuelta, y no encadenando enlaces de puerta o de cota desde un recinto semilla, que acumulaba errores. Los recintos sin correspondencia siguen colocándose por sus enlaces.
+
 ### v3.0.5 (28/12/2026)
 - **Premedición a caras interiores:** las medidas entre nodos se pueden dar a caras interiores (por defecto) o a ejes. En el primer caso se descuenta medio espesor del muro o tabique perpendicular en cada extremo, con los espesores reales del boceto. Las medidas anteriores se mantienen a ejes.
 
