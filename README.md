@@ -9,7 +9,7 @@ PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los
 ## Qué hace
 - Croquiza cada **habitación** a mano alzada, con el dedo o el lápiz. El contorno se rectifica a 0°, 90° y 45° y las medidas del láser lo ajustan a escala, con el error de cierre repartido.
 - Traza una **planta boceto** (muros y tabiques sobre un calco o a mano alzada), genera de golpe todos los **recintos** y **coordina las medidas** entre los que comparten pared.
-- Distingue **muros y tabiques** con su espesor, y coloca **huecos y elementos**: puertas (abatible, corredera, corredera exterior, doble, hueco sin carpintería), ventanas (también en esquina), armarios, sanitarios, pilares, escaleras con recorrido, huecos de forjado, tabiques sueltos, antepechos y barandillas.
+- Distingue **muros y tabiques** con su espesor, y coloca **huecos y elementos**: puertas (abatible, corredera, corredera doble, corredera exterior, doble, hueco sin carpintería), ventanas (también en esquina), armarios, sanitarios, pilares, escaleras con recorrido, huecos de forjado, tabiques sueltos, antepechos y barandillas.
 - **Mide en secuencia** con un láser que funciona como teclado Bluetooth: eliges el orden de los lados y cada medida pasa sola al siguiente.
 - Añade a cada planta **croquis, alzados, secciones y detalles** acotados, y **fotocroquis**: una foto sobre la que se ponen cotas, textos, flechas y globos.
 - Tiene una **tabla de huecos** editable (apertura, hojas, material, vidrio, persiana, estado) con autorrelleno por referencia.
@@ -96,7 +96,7 @@ Cada planta admite fichas acotadas que no se funden ni suman superficie.
 ### Tabla de huecos
 La pestaña **Huecos** del expediente reúne todos los huecos para completarlos con calma, sobre todo en tablet u ordenador.
 - El ancho y la posición son de solo lectura (se editan en el croquizador).
-- Editables: alto, antepecho, persiana (casilla y tipo), apertura, hojas (1 a 6), material, vidrio, estado y observaciones. Las correderas no llevan apertura y las hojas de puertas dobles y correderas exteriores salen del levantamiento.
+- Editables: alto, antepecho, persiana (casilla y tipo), apertura, hojas (1 a 6), material, vidrio, estado y observaciones. Las correderas no llevan apertura y las hojas de puertas dobles, correderas dobles y correderas exteriores salen del levantamiento.
 - **Autorrelleno por referencia:** al rellenar un campo se rellenan los huecos de la misma referencia que lo tengan vacío. Si se cambia uno ya rellenado, ese pasa a otro tipo (P1.1 → P1.2).
 - Columnas con copia hacia abajo, botón para igualar una referencia entera y exportación a CSV.
 - Con datos rellenados, el PDF añade una hoja horizontal de **ficha de huecos y carpinterías**.
@@ -149,6 +149,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.0.7 (28/12/2026)
+- **Puerta corredera doble (PCD):** nuevo botón **⇄⇄ Corredera doble** en el grupo Huecos. Son dos hojas que se embuten en el muro, una a cada lado del hueco, por lo que ocupan medio ancho de pared a cada lado. Se dibuja con las dos cajas de embutir y las hojas en dos carriles. Lleva su propio código (PCD1, PCD2…), cuenta como dos hojas en la tabla de huecos, sale en el resumen de carpinterías y se puede copiar. En el DXF se exporta la línea de las hojas completa.
+
 ### v3.0.6 (28/12/2026)
 - **Recintos que se desligaban del boceto:** cuando el boceto cambiaba después de generar un recinto (un nodo nuevo en un encuentro en T, un cambio de espesor o un ligero desvío de ángulo), el recinto ya no encajaba con su cara y dejaba de aportar sus medidas a la red. Ahora la app busca la lectura de la cara que coincide con la estructura guardada del recinto, tolerando tramos alineados con espesores distintos y pequeños desvíos, y alinea el lado de inicio si ha cambiado.
 - **Planta conjunta anclada al boceto:** los recintos que vienen del boceto se colocan en la planta conjunta según la red de nodos ya resuelta, y no encadenando enlaces de puerta o de cota desde un recinto semilla, que acumulaba errores. Los recintos sin correspondencia siguen colocándose por sus enlaces.
