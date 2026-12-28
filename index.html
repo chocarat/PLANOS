@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.1.0',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.1.1',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -1714,9 +1714,10 @@ function gdAlignB(r,b){const m=b.m;if(!b||m!==r.edges.length)return b;const TT=M
   const rot=a=>a.slice(best).concat(a.slice(0,best));const seq=rot(b.seq),V=rot(b.V),D=rot(b.D),runOf={};seq.forEach((s,i)=>s.t.forEach(id=>runOf[id]=i));
   return Object.assign({},b,{seq,V,D,runOf,rot:best})}
 function gdBuild(f,k){const b0=gdBuild1(f,k,0,.0087),r=(gd.p&&gd.p.rooms||[]).find(x=>x.gd&&inPoly(x.gd.c,f.poly));
-  if(!r||!b0&&!r.edges.length)return b0;if(b0&&gdMapOk(r,b0)){const a0=gdAlignB(r,b0);if(a0)return a0}
-  for(const [fb,ts,tn] of [[1,.0087,0],[0,.0087,0],[1,.09,0],[0,.09,0],[1,.0087,1e9],[0,.0087,1e9],[1,.09,1e9],[0,.09,1e9],[1,.2,1e9]]){const b=gdBuild1(f,k,fb,ts,tn);if(!b||!gdMapOk(r,b))continue;const a=gdAlignB(r,b);if(a)return a}
+  if(!r||!b0&&!r.edges.length)return b0;if(b0&&gdMapOk(r,b0)){const a0=gdAlignB(r,b0);if(a0){gdSigFix(r,a0);return a0}}
+  for(const [fb,ts,tn] of [[1,.0087,0],[0,.0087,0],[1,.09,0],[0,.09,0],[1,.0087,1e9],[0,.0087,1e9],[1,.09,1e9],[0,.09,1e9],[1,.2,1e9]]){const b=gdBuild1(f,k,fb,ts,tn);if(!b||!gdMapOk(r,b))continue;const a=gdAlignB(r,b);if(a){gdSigFix(r,a);return a}}
   return b0}
+function gdSigFix(r,b){if(r.gd&&r.gd.sig&&r.gd.n===b.m){const s=gdSig(b);if(s!==r.gd.sig){r.gd.sig=s;if(gd&&gd.g)gd.g.regen=1}}}
 function gdBuild0(f,k,fb,ts,tn){ts=ts||.0087;tn=tn||.01;const nm=gd.gm||gd.nm;
   let seq=f.hs.map(h=>({t:[h.t.id],a:h.a,b:h.b,th:gdTh(h.t),ext:gd.fc.ext.has(h.t.id)}));
   const nm0=gd.nm,dir=s=>{if(s.step)return s.dv;const A=nm0[s.a],B=nm0[s.b],l=Math.hypot(B.x-A.x,B.y-A.y)||1;return {x:(B.x-A.x)/l,y:(B.y-A.y)/l}};
@@ -1735,7 +1736,9 @@ const gdDoorW=()=>parseM(dv('puerta'))||72;
 
 
 function gdSig(b){return b.seq.map(s=>s.step?'~':s.t.join('+')).join('|')}
-function gdMapOk(r,b){return !!b&&!!r.gd&&r.edges.length===b.m&&r.gd.n===b.m&&(!r.gd.sig||r.gd.sig===gdSig(b))}
+function gdAngOk(r,b){const m=b.m,TT=Math.PI*2,ang=b.D.map(d=>Math.atan2(d.y,d.x)),dA=(x,y)=>{let d=Math.abs(x-y)%TT;return d>Math.PI?TT-d:d};
+  for(let s=0;s<m;s++){let mx=0;for(let i=0;i<m&&mx<=.35;i++)mx=Math.max(mx,dA(r.edges[i].ang,ang[(i+s)%m]));if(mx<=.35)return true}return false}
+function gdMapOk(r,b){if(!b||!r.gd||r.edges.length!==b.m||r.gd.n!==b.m)return false;if(!r.gd.sig||r.gd.sig===gdSig(b))return true;return gdAngOk(r,b)}
 function gdLin(n,rows){const A=Array.from({length:n},()=>new Float64Array(n+1));
   rows.forEach(r=>{const w=r.w;r.c.forEach(([i,a])=>{A[i][n]+=w*a*r.b;r.c.forEach(([j,b])=>{A[i][j]+=w*a*b})})});
   for(let c=0;c<n;c++){let p=c;for(let i=c+1;i<n;i++)if(Math.abs(A[i][c])>Math.abs(A[p][c]))p=i;const t=A[c];A[c]=A[p];A[p]=t;const d=A[c][c]||1e-12;
@@ -1782,7 +1785,7 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
   const sol=gdSolve();const F2=gdFaces().inner;
   const B=F2.map(f=>({f,b:gdBuild(f,k)}));const old=p.rooms.filter(r=>r.gd),used=new Set();let nNew=0,nUpd=0,nKeep=0,nSkip=0,nDel=0;g.bad=[];
   B.forEach(x=>{if(!x.b){nSkip++;g.bad.push(x.f.key);const r0=old.find(o=>!used.has(o.id)&&inPoly(o.gd.c,x.f.poly));if(r0){used.add(r0.id);x.failRoom=r0}return}const f=x.f;let r=old.find(o=>!used.has(o.id)&&o.gd.def&&inPoly(o.gd.c,f.poly))||old.find(o=>!used.has(o.id)&&inPoly(o.gd.c,f.poly));
-    if(r){used.add(r.id);x.room=r;if(r.gd.def){x.keep=true;nKeep++;return}nUpd++}else{nNew++;r={id:uid(),nombre:'',edges:[],openings:[],longs:[],pilares:[],huecos:[],tramos:[]};x.room=r;x.isNew=true}});
+    if(r){used.add(r.id);x.room=r;delete r.gd.orphan;if(r.gd.def){x.keep=true;nKeep++;return}nUpd++}else{nNew++;r={id:uid(),nombre:'',edges:[],openings:[],longs:[],pilares:[],huecos:[],tramos:[]};x.room=r;x.isNew=true}});
   old.forEach(o=>{if(used.has(o.id))return;if(o.gd.def){o.gd.orphan=true;return}p.rooms=p.rooms.filter(r=>r.id!==o.id);nDel++});
   const W0=gdDoorW(),doors={};
   B.forEach((x,fi)=>{if(!x.b)return;x.b.seq.forEach((s,i)=>{s.t.forEach(tid=>{const t=gd.g.T.find(q=>q.id===tid);(t.d||[]).forEach(d=>{const Lc=Math.hypot(x.b.V[(i+1)%x.b.m].x-x.b.V[i].x,x.b.V[(i+1)%x.b.m].y-x.b.V[i].y)*k;(doors[d.id]=doors[d.id]||{w:W0}).w=Math.min(doors[d.id].w,Lc-10)})})})});
@@ -1830,7 +1833,7 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
   if(gd.skip)setTimeout(()=>toast(gd.skip+' recinto(s) medido(s) ya no coinciden con la forma del boceto y no se han podido coordinar'),900);
   if(gd.collapsed)setTimeout(()=>toast('Hay medidas que se contradicen y algún tramo del boceto se quedaba casi sin longitud: se ha mantenido su proporción. Revisa las medidas marcadas en el aviso'),1100);
   if(nSkip)setTimeout(()=>toast(nSkip+' recinto(s) del boceto no se pueden construir (marcados en rojo): hay nodos casi pegados o tabiques que se cruzan. Se conservan los que ya tenías'),1300);
-  save();gd.fc=null;gd.stale=false;if(quiet){gdDraw();return}gdSetMode('rec');
+  gd.g.regen=0;save();gd.fc=null;gd.stale=false;if(quiet){gdDraw();return}gdSetMode('rec');
   toast(nNew+' recinto(s) nuevo(s)'+(nUpd?' · '+nUpd+' actualizado(s)':'')+(nKeep?' · '+nKeep+' ya medido(s) conservado(s)':'')+(nDel?' · '+nDel+' retirado(s)':'')+(nSkip?' · '+nSkip+' demasiado estrecho(s)':'')+' · '+nLk+' enlace(s)')}
 function gdRoomOf(f){return gd.p.rooms.find(r=>r.gd&&inPoly(r.gd.c,f.poly))||null}
 function gdHitFace(w){const F=gdFaces().inner.filter(f=>inPoly(w,f.poly)).sort((a,b)=>Math.abs(a.A)-Math.abs(b.A));return F[0]||null}
@@ -1973,7 +1976,7 @@ function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
   ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>gdSetMode(b.dataset.m));
   ov.querySelector('#gdU').onclick=gdUndo;
   ov.querySelector('#gdgen').onclick=gdGenerar;
-  ov.querySelector('#gdok').onclick=()=>{if(gd.stale&&gd.p.rooms.some(r=>r.gd))gdGenerar(true);save();gdClose(true)};
+  ov.querySelector('#gdok').onclick=()=>{try{gdChanged();gdFaces().inner.forEach(f=>gdBuild(f,gd.g.k||1))}catch(_){}if((gd.stale||gd.g.regen)&&gd.p.rooms.some(r=>r.gd))gdGenerar(true);save();gdClose(true)};
   ov.querySelector('#gdx').onclick=()=>{if(gd.ch||JSON.stringify({g:gd.g,rooms:gd.p.rooms})!==gd.snap){if(!confirm('¿Salir sin guardar los cambios hechos en esta sesión del boceto?'))return;const o=JSON.parse(gd.snap);gd.p.guia=o.g;gd.p.rooms=o.rooms;save()}gdClose(false)};
   ov.querySelector('#gdop').oninput=e=>{g.op=e.target.value/100;gdDraw()};
   ov.querySelector('#gdqi').onclick=()=>{if(!g.img)return;if(!confirm('¿Quitar la imagen de fondo? Los tabiques y recintos se mantienen.'))return;g.img=null;g.piz=null;gd.im=null;gdDraw()};

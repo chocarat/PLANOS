@@ -149,6 +149,10 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.1.1 (28/12/2026)
+- **Recintos ya medidos que se desligaban al añadir tramos al boceto:** cuando un tramo se parte en dos al llegar a él otro tramo (por ejemplo, el lado de una terraza que se apoya en un muro), el recinto vecino cambiaba la identidad de ese lado y dejaba de reconocerse, aunque su forma no hubiera cambiado. La app ahora lo reconoce por su forma (mismo número de lados y mismas direcciones) y actualiza su firma. Al pulsar ✔ Hecho en el boceto se regeneran los recintos afectados y se vuelven a anclar a la red de nodos, sin necesidad de tocar nada. Después hay que usar **Rehacer** en la planta conjunta.
+- Al volver a encontrar su forma, desaparece la marca interna de «huérfano» que quedaba en recintos que el boceto ya reconoce.
+
 ### v3.1.0 (28/12/2026)
 - **Recintos exteriores** (terrazas, porches, balcones, patios): un recinto es exterior si tiene algún lado con **espesor 0** o si se le asigna un tipo exterior. En la planta boceto, la herramienta **Espesor** admite 0 (el tramo se dibuja de puntos): los recintos que lo tengan se generan como «Terraza N» y el resto de lados se cambian después (peto, cerramiento…). En el croquizador hay un selector **Interior / Terraza / Porche / Balcón / Patio / Exterior**; al poner un lado a 0 el recinto pasa a Terraza. El nombre por defecto se adapta al tipo.
 - **Superficies:** los exteriores salen aparte, en el resumen de superficies del PDF, en la ficha de la planta y en la cabecera de la planta conjunta. No se suman al total, y no se aplica ningún coeficiente de cómputo.
