@@ -34,7 +34,7 @@ En Datos generales de cada expediente se definen los espesores de muros (30 cm) 
 ### Planta boceto
 Sirve para levantar de una vez la distribución de una planta y medirla después recinto a recinto sin perder la coherencia entre ellos. Se abre desde la planta con **Crear planta boceto** (o **Abrir**).
 
-**1. Trazar.** Con el dedo o el lápiz se dibujan los muros y los tabiques, a mano alzada o sobre una imagen de calco (botones Imagen, Opacidad y Quitar imagen). Los trazos se enderezan a rectas. Tras cada trazo, los tabiques casi horizontales o verticales (hasta unos 7° de desviación) se alinean exactamente, moviendo los nodos lo mínimo. Los diagonales no se tocan. Hay herramientas para mover nodos, borrar, cambiar el espesor de un tramo (muro o tabique), colocar puertas y mover la vista.
+**1. Trazar.** Con el dedo o el lápiz se dibujan los muros y los tabiques, a mano alzada o sobre una imagen de calco (botones Imagen, Croquis, Opacidad y Quitar imagen). Con **✏ Croquis** se abre una pizarra de dibujo libre, la misma que usa la app CROQUIS: lienzo infinito (dos dedos para desplazar y hacer zoom), lápiz, goma, borrar trazo, cinco colores, cuatro grosores, deshacer y rehacer, rechazo de la palma con lápiz, bloqueo de giro y **🖼 JPG**. Al pulsar Hecho el dibujo pasa como imagen de fondo para calcar los muros encima; la escala se fija después con el botón Escala. Al volver a pulsar ✏ Croquis se puede seguir editando el dibujo; si ya hay muros trazados, se mantiene el encuadre (recuadro azul) para que no se desplacen. Los trazos se enderezan a rectas. Tras cada trazo, los tabiques casi horizontales o verticales (hasta unos 7° de desviación) se alinean exactamente, moviendo los nodos lo mínimo. Los diagonales no se tocan. Hay herramientas para mover nodos, borrar, cambiar el espesor de un tramo (muro o tabique), colocar puertas y mover la vista.
 
 **2. Escala.** Con la herramienta **Escala** se toca un tramo y se da su medida real. Hasta entonces la escala es provisional.
 
@@ -71,6 +71,10 @@ Para un láser que envía la medida como teclado Bluetooth (como el Leica DISTO 
 3. **Medir**: cada medida del láser entra en el lado activo, suena un pitido, vibra y pasa al siguiente. Si el láser no envía Intro, la medida se acepta cuando detecta que llega tecleada de golpe.
 4. **Atrás**, **Saltar** y **Terminar**; tocar un globo salta a ese lado. Al acabar se muestra el error de cierre.
 
+### Copiar huecos y lados cortos
+- **⧉ Copiar hueco** (grupo Huecos): toca un hueco ya colocado para elegirlo como modelo y después toca los lados donde quieras copias. Cada toque coloca una copia con las mismas medidas, alturas, antepecho, persiana y apertura, así que lleva el mismo código. Tocando otro hueco cambias de modelo; las ventanas de esquina no se copian. El modelo se conserva al pasar a otra habitación.
+- **Lado corto:** si el hueco por defecto no cabe en un lado (un tabique de 70 cm, por ejemplo), se coloca el más ancho que sí cabe, nunca menos de 0,20 m, y avisa de que se ha reducido. Después se edita para dar su medida real (58, 60…). El ancho máximo editable es el del lado menos 10 cm.
+
 ### Posicionar huecos con el láser
 Cuando ya has medido la habitación y colocado las puertas y ventanas con sus medidas por defecto:
 1. En el grupo Habitación, **Posicionar huecos**, y toca el lado. El punto rojo marca la esquina de inicio.
@@ -87,6 +91,7 @@ Cada planta admite fichas acotadas que no se funden ni suman superficie.
 - **Notas a mano** con tres colores, dos grosores y goma.
 - **Fotocroquis:** se parte de una foto y se añaden cotas, textos, flechas y globos.
 - Salen en el PDF de la planta, una hoja por ficha, a escala 1:N si hay cotas con medida. No generan DXF.
+- **🖼 JPG:** guarda el croquis como imagen JPG, en la carpeta de guardado si hay una elegida o como descarga.
 
 ### Tabla de huecos
 La pestaña **Huecos** del expediente reúne todos los huecos para completarlos con calma, sobre todo en tablet u ordenador.
@@ -144,6 +149,14 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.0.4 (28/12/2026)
+- **Huecos en lados cortos:** puertas, correderas, dobles, huecos sin carpintería y ventanas ya no se rechazan si la medida por defecto no cabe. Se coloca el hueco más ancho que quepa (mínimo 0,20 m) y se edita después.
+- **⧉ Copiar hueco:** nueva herramienta en el grupo Huecos para colocar copias iguales de un hueco ya puesto, tocando los lados.
+
+### v3.0.3 (28/12/2026)
+- **Pizarra de CROQUIS en la planta boceto:** el botón **✏ Croquis** abre ahora la pizarra de la app CROQUIS (lienzo infinito, lápiz, goma, borrar trazo, colores, grosores, deshacer y rehacer, rechazo de palma, bloqueo de giro). Al terminar, el dibujo pasa como imagen de fondo del boceto, sin capturas de pantalla. El dibujo se puede reabrir y seguir editando; con muros ya trazados se mantiene el encuadre.
+- **🖼 JPG** en la pizarra y en los croquis, alzados, secciones y detalles: guarda la imagen en la carpeta de guardado o la descarga.
+
 ### v3.0.1 (27/12/2026)
 - **Premedición entre nodos en el boceto:** nueva herramienta **📐 Medir**. Se miden distancias entre nodos elegidos a mano y el boceto se estira o comprime de forma proporcional, manteniendo nodos y ortogonalidad, para partir de una planta ya proporcionada. Las medidas se muestran en azul, se pueden editar o borrar y se deshacen con ↶.
 - **Recintos del boceto que no desaparecen:** los que no se pueden construir se marcan en rojo y se conservan, en lugar de retirarse. Los recintos excluidos se ven en gris y se recuperan tocándolos, y la exclusión ya no se arrastra a un boceto rehecho.
