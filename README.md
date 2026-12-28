@@ -149,6 +149,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.0.9 (28/12/2026)
+- **Cuadros de medida del boceto con la cifra seleccionada:** al tocar dos nodos con **Medir** (y en Escala, Espesor y al editar una medida) el campo se abre con el valor ya seleccionado y el teclado enfocado, de modo que la primera cifra, tecleada o enviada por el láser, sustituye al valor propuesto sin tener que borrarlo. Si tocas el campo para colocar el cursor, se edita normalmente. La selección se reaplica unos milisegundos después de abrir el cuadro, porque algunos teclados la perdían.
+
 ### v3.0.8 (28/12/2026)
 - Corrección de texto: la ayuda de la herramienta **Medir** del boceto seguía diciendo «entre ejes» y ahora indica que se elige entre caras interiores y ejes.
 

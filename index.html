@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.0.7',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.0.9',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -1629,7 +1629,7 @@ const GDH={
  esp:'ESPESOR: toca un tabique y escribe su espesor en cm.',
  pue:'PUERTA: toca un tabique para colocar una puerta; tócala de nuevo para quitarla.',
  esc:'ESCALA: toca un tabique del que conozcas la longitud real y escríbela.',
- med:'MEDIR ENTRE NODOS: toca dos nodos (de un mismo tramo o no) y escribe su distancia real entre ejes. El boceto se estira o comprime para ajustarse, manteniendo nodos y ortogonalidad. Toca una medida (azul) para cambiarla o borrarla.',
+ med:'MEDIR ENTRE NODOS: toca dos nodos (de un mismo tramo o no) y escribe su distancia real, a caras interiores o a ejes (se elige en el cuadro). El boceto se estira o comprime para ajustarse, manteniendo nodos y ortogonalidad. Toca una medida (azul) para cambiarla o borrarla.',
  rec:'RECINTOS: toca un recinto para medirlo y editarlo. Los ya medidos se sombrean en verde.',
  man:'VISTA: arrastra para desplazar. Pellizca o usa la rueda para ampliar.'};
 function guiaDef(p){if(!p.guia)p.guia={v:1,img:null,op:.5,fondo:[],N:[],T:[],k:1,ks:false,vw:null};const g=p.guia;g.fondo=g.fondo||[];g.N=g.N||[];g.T=g.T||[];if(!(g.k>0))g.k=1;if(g.op==null)g.op=.5;return g}
@@ -1816,7 +1816,11 @@ function gdRoomOf(f){return gd.p.rooms.find(r=>r.gd&&inPoly(r.gd.c,f.poly))||nul
 function gdHitFace(w){const F=gdFaces().inner.filter(f=>inPoly(w,f.poly)).sort((a,b)=>Math.abs(a.A)-Math.abs(b.A));return F[0]||null}
 function gdAsk(tit,lab,def,cb,opts){const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:#0008;z-index:95;display:flex;align-items:center;justify-content:center;padding:14px';
   m.innerHTML=`<div class="card" style="width:min(380px,100%)"><h3>${esc(tit)}</h3><label>${esc(lab)}</label><input id="gdai" type="text" inputmode="decimal" value="${esc(def)}" style="font-size:18px">${opts&&opts.sel?`<select id="gdasel" style="margin-top:8px;font-size:16px">${opts.sel.map(o=>`<option value="${o[0]}" ${o[0]===opts.val?'selected':''}>${esc(o[1])}</option>`).join('')}</select>${opts.nota?`<div class="mut" style="margin-top:4px">${esc(opts.nota)}</div>`:''}`:''}<div style="margin-top:10px;display:flex;gap:6px"><button id="gdao" style="flex:1">Aceptar</button><button class="sec" id="gdac" style="flex:1">Cancelar</button></div></div>`;
-  document.body.appendChild(m);const inp=m.querySelector('#gdai');inp.focus();inp.select();const ok=()=>{const v=inp.value,sl=m.querySelector('#gdasel'),sv=sl?sl.value:null;m.remove();cb(v,sv)};
+  document.body.appendChild(m);const inp=m.querySelector('#gdai');let fresh=!!inp.value;
+  const sel=()=>{try{inp.focus();if(fresh){inp.select();inp.setSelectionRange(0,inp.value.length)}}catch(_){}};sel();setTimeout(sel,60);setTimeout(sel,250);
+  inp.addEventListener('pointerdown',()=>{fresh=false});inp.addEventListener('input',()=>{fresh=false});
+  inp.addEventListener('keydown',e=>{if(fresh&&e.key&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){inp.value='';fresh=false}else if(e.key==='Backspace'||e.key==='Delete')fresh=false});
+  const ok=()=>{const v=inp.value,sl=m.querySelector('#gdasel'),sv=sl?sl.value:null;m.remove();cb(v,sv)};
   m.querySelector('#gdao').onclick=ok;m.querySelector('#gdac').onclick=()=>m.remove();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}else if(e.key==='Escape')m.remove()}}
 function gdSetMode(m){gd.mode=m;gd.ov.querySelectorAll('[data-m]').forEach(b=>{const on=b.dataset.m===m;b.style.background=on?'#fff':'';b.style.color=on?VTXT:''});gdInfo();gdDraw()}
 function gdInfo(){const g=gd.g,n=gdFaces().inner.length;gd.ov.querySelector('#gdi').textContent=GDH[gd.mode]+'  ·  '+(g.ks?'Escala fijada ('+(g.k).toFixed(2).replace('.',',')+' cm/unidad)':'Sin escala fijada')+' · '+g.T.length+' tabiques · '+n+' recinto(s) cerrado(s)'}
