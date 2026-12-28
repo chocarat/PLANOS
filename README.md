@@ -149,6 +149,14 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.1.0 (28/12/2026)
+- **Recintos exteriores** (terrazas, porches, balcones, patios): un recinto es exterior si tiene algún lado con **espesor 0** o si se le asigna un tipo exterior. En la planta boceto, la herramienta **Espesor** admite 0 (el tramo se dibuja de puntos): los recintos que lo tengan se generan como «Terraza N» y el resto de lados se cambian después (peto, cerramiento…). En el croquizador hay un selector **Interior / Terraza / Porche / Balcón / Patio / Exterior**; al poner un lado a 0 el recinto pasa a Terraza. El nombre por defecto se adapta al tipo.
+- **Superficies:** los exteriores salen aparte, en el resumen de superficies del PDF, en la ficha de la planta y en la cabecera de la planta conjunta. No se suman al total, y no se aplica ningún coeficiente de cómputo.
+- **Escaleras exteriores:** son las mismas escaleras de siempre, dentro de un recinto exterior; su superficie se suma al bloque de exteriores.
+- **Planta conjunta, hoja de habitación y croquizador:** los exteriores se dibujan con línea fina y trama de cuadrícula gris clara; los lados de espesor 0 no llevan banda de muro.
+- **DXF:** capa propia **EXTERIOR** con el contorno de cada recinto exterior.
+- **Muro compartido:** el tramo que separa un recinto exterior de otro interior sale por defecto como muro.
+
 ### v3.0.9 (28/12/2026)
 - **Cuadros de medida del boceto con la cifra seleccionada:** al tocar dos nodos con **Medir** (y en Escala, Espesor y al editar una medida) el campo se abre con el valor ya seleccionado y el teclado enfocado, de modo que la primera cifra, tecleada o enviada por el láser, sustituye al valor propuesto sin tener que borrarlo. Si tocas el campo para colocar el cursor, se edita normalmente. La selección se reaplica unos milisegundos después de abrir el cuadro, porque algunos teclados la perdían.
 

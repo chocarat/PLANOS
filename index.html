@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.0.9',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.1.0',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -101,7 +101,17 @@ function rectify(stroke){
   return {name:'',edges};
 }
 const espDef=t=>t==='muro'?(+dv('espMuro')||30):(+dv('espTab')||10);
-const espOf=e=>(e.esp!=null&&+e.esp>0)?+e.esp:espDef(e.tipo);
+const espOf=e=>(e.esp!=null&&+e.esp>=0)?+e.esp:espDef(e.tipo);
+const EXT_TIPOS=['Terraza','Porche','Balcón','Patio','Exterior'];
+const exTipo=r=>{if(!r)return null;if(r.tx)return r.tx;if(r.tx==='')return null;return (r.edges||[]).some(e=>e.esp===0)?'Terraza':null};
+const isExt=r=>!!exTipo(r);
+function gridPdf(pts,X,Y,step,g){const xs=pts.map(q=>q.x),ys=pts.map(q=>q.y),a=Math.min(...xs),c=Math.max(...xs),b=Math.min(...ys),d=Math.max(...ys),f=v=>v.toFixed(1);let s='q\n'+pts.map((q,i)=>f(X(q))+' '+f(Y(q))+' '+(i?'l':'m')).join('\n')+'\nh W n\n'+(g||'0.8')+' G 0.3 w\n';
+  for(let x=Math.ceil(a/step)*step;x<=c;x+=step)s+=f(X({x,y:b}))+' '+f(Y({x,y:b}))+' m '+f(X({x,y:d}))+' '+f(Y({x,y:d}))+' l S\n';
+  for(let y=Math.ceil(b/step)*step;y<=d;y+=step)s+=f(X({x:a,y}))+' '+f(Y({x:a,y}))+' m '+f(X({x:c,y}))+' '+f(Y({x:c,y}))+' l S\n';
+  return s+'Q\n'}
+function gridCv(ctx,pts,step,col,lw,ox,oy){if(!(step>3)||pts.length<3)return;const xs=pts.map(q=>q.x),ys=pts.map(q=>q.y),a=Math.min(...xs),c=Math.max(...xs),b=Math.min(...ys),d=Math.max(...ys);
+  ctx.save();ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.clip();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
+  for(let x=ox+Math.ceil((a-ox)/step)*step;x<=c;x+=step){ctx.moveTo(x,b);ctx.lineTo(x,d)}for(let y=oy+Math.ceil((b-oy)/step)*step;y<=d;y+=step){ctx.moveTo(a,y);ctx.lineTo(c,y)}ctx.stroke();ctx.restore()}
 function chainIdx(from,to,n){const r=[];for(let i=(from+1)%n;i!==to;i=(i+1)%n)r.push(i);return r}
 function effCm(room){
   const E=room.edges,n=E.length,cm=E.map(e=>e.cm);
@@ -604,15 +614,19 @@ function delFach(i){C().fachadas.splice(i,1);save();render()}
 function moveFach(i,d){const f=C().fachadas,j=i+d;if(j<0||j>=f.length)return;[f[i],f[j]]=[f[j],f[i]];save();render()}
 const m2r=x=>Math.round(x/100)/100,rd2=v=>Math.round(v*100)/100,fm2=v=>v.toFixed(2).replace('.',',');
 function huecoAreas(r){const a={e:[],h:[]};(r.huecos||[]).forEach(h=>{try{const v=hueCm(h).area;(h.tipo==='e'?a.e:a.h).push({h,v})}catch(_){}});return a}
-function supPlanta(p){const rooms=[],escs=[];let util=0,esc=0,hf=0,ok=0;
-  p.rooms.forEach((r,i)=>{const c=compute(r),nm=r.nombre||('Habitación '+(i+1));
-    if(!(c.hasScale&&c.known)){rooms.push({nm,v:null});return}
-    const v=m2r(c.area);util+=v;ok++;rooms.push({nm,v});const ha=huecoAreas(r);
-    ha.e.forEach(x=>{const w=m2r(x.v),tx=String(x.h.txt||'').trim();esc+=w;escs.push({nm:'Escalera'+(tx?' · '+tx:'')+' ('+nm+')',v:w})});
+function supPlanta(p){const rooms=[],escs=[],ext=[],extE=[];let util=0,esc=0,hf=0,ok=0,xs=0;
+  p.rooms.forEach((r,i)=>{const c=compute(r),tx=exTipo(r),nm=r.nombre||((tx||'Habitación')+' '+(i+1));
+    if(!(c.hasScale&&c.known)){(tx?ext:rooms).push({nm,v:null,tx});return}
+    const v=m2r(c.area),ha=huecoAreas(r);
+    if(tx){xs+=v;ext.push({nm,v,tx});ha.e.forEach(x=>{const w=m2r(x.v),t2=String(x.h.txt||'').trim();xs+=w;extE.push({nm:'Escalera'+(t2?' · '+t2:'')+' ('+nm+')',v:w})});return}
+    util+=v;ok++;rooms.push({nm,v});
+    ha.e.forEach(x=>{const w=m2r(x.v),tx2=String(x.h.txt||'').trim();esc+=w;escs.push({nm:'Escalera'+(tx2?' · '+tx2:'')+' ('+nm+')',v:w})});
     ha.h.forEach(x=>{hf+=m2r(x.v)})});
-  return {rooms,escs,util:rd2(util),esc:rd2(esc),hf:rd2(hf),ok}}
-function supLinea(p){const q=supPlanta(p);if(!q.ok)return '';return '<div class="mut" style="margin-top:8px">Superficie útil '+fm2(q.util)+' m²'+(q.esc>0?' + escaleras '+fm2(q.esc)+' m² = <b>'+fm2(rd2(q.util+q.esc))+' m²</b>':'')+'</div>'}
-function resumenPl(p){const n=p.rooms.length,q=supPlanta(p);return n?n+(n===1?' habitación':' habitaciones')+(q.ok?' · '+fm2(q.util)+' m²'+(q.esc>0?' + '+fm2(q.esc)+' m² escaleras = '+fm2(rd2(q.util+q.esc))+' m²':''):''):'Sin habitaciones todavía'}
+  return {rooms,escs,ext,extE,util:rd2(util),esc:rd2(esc),hf:rd2(hf),xs:rd2(xs),ok}}
+function supLinea(p){const q=supPlanta(p);let s='';if(q.ok)s+='<div class="mut" style="margin-top:8px">Superficie útil '+fm2(q.util)+' m²'+(q.esc>0?' + escaleras '+fm2(q.esc)+' m² = <b>'+fm2(rd2(q.util+q.esc))+' m²</b>':'')+'</div>';
+  if(q.ext.some(x=>x.v!=null))s+='<div class="mut" style="margin-top:'+(q.ok?'2':'8')+'px">Exteriores (aparte): <b>'+fm2(q.xs)+' m²</b> en '+q.ext.length+(q.ext.length===1?' recinto':' recintos')+'</div>';return s}
+function resumenPl(p){const n=p.rooms.length,q=supPlanta(p),nE=p.rooms.filter(isExt).length,nI=n-nE;if(!n)return 'Sin habitaciones todavía';
+  return (nI?nI+(nI===1?' habitación':' habitaciones'):'')+(nE?(nI?' + ':'')+nE+(nE===1?' exterior':' exteriores'):'')+(q.ok?' · '+fm2(q.util)+' m²'+(q.esc>0?' + '+fm2(q.esc)+' m² escaleras = '+fm2(rd2(q.util+q.esc))+' m²':''):'')+(q.ext.some(x=>x.v!=null)?' · ext. '+fm2(q.xs)+' m²':'')}
 function vPlantas(){const e=C();
   return `<div class="card"><b>${esc(e.nombre)||'(sin nº de expediente)'}</b><div class="mut">${esc(e.tipoElem)}${e.tipoElem&&dirLarga(e)?' · ':''}${esc(dirLarga(e))}</div><div class="mut">${esc(e.titular)}</div></div>
   <button class="big" onclick="nuevaPlanta()">+ Planta</button><div style="height:10px"></div>
@@ -766,7 +780,7 @@ function vPlanta(){const e=C(),p=PL();
   <div class="card"><h3>Habitaciones</h3><button class="big" onclick="croquizar()">✏ + Habitación (croquizar)</button>${p.rooms.length?`<button class="big" style="margin-top:6px" onclick="nuevaContigua()">＋ Habitación contigua</button><button class="sec big" style="margin-top:6px" onclick="verPlanta()">🗺 Ver planta completa</button>`:''}
   ${supLinea(p)}
   ${p.rooms.map((r,i)=>{const c=compute(r);const t=c.hasScale?(c.known?(c.area/1e4).toFixed(2).replace('.',',')+' m² · cierre '+c.err.toFixed(1).replace('.',',')+' cm':'medidas incompletas'):'sin medir';
-    return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}${cntAll(r,opLabelMap(p.rooms))?' · '+cntAll(r,opLabelMap(p.rooms)):''}</div>
+    return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}${exTipo(r)?' · exterior ('+esc(exTipo(r).toLowerCase())+')':''}${cntAll(r,opLabelMap(p.rooms))?' · '+cntAll(r,opLabelMap(p.rooms)):''}</div>
     <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="rafaga('${r.id}')" title="Fotos">📷</button>${(r.fotos||[]).length?`<button class="sec" onclick="galeria('${r.id}')">🖼 ${r.fotos.length}</button>`:''}<button class="sec" onclick="abrirEnlace('${r.id}')">🔗</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button><button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
   ${fichasCard(p)}
   <div class="card"><h3>Planta conjunta</h3>${huecosPlanta(p)?`<div class="mut">Huecos de la planta (los compartidos cuentan una vez): ${huecosPlanta(p)}</div>`:''}<button class="big" style="margin-top:6px" onclick="fundirUI(PL())">🧩 Fundir planta</button>${(p.conjs||[]).map(cj=>`<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(cj.nombre)}</b><div class="mut">${fmtF(cj.fecha)} · ${cj.rooms.length} hab. · ${cj.pdf===false?'no va':'va'} en el PDF</div><button onclick="verConj('${cj.id}')">Abrir</button><button class="sec" onclick="rehacerConj('${cj.id}')">Rehacer</button><button class="sec" onclick="dxfConj('${cj.id}')">📐 DXF</button><button class="sec" onclick="pdfConj('${cj.id}')">PDF ${cj.pdf===false?'✗':'✓'}</button><button class="sec" onclick="cotasConj('${cj.id}')">📏 ${cj.cotas==='hab'?'Cotas: hab.':(cj.cotas==='ambas'?'Cotas: ambas':'Cotas: generales')}</button><button class="sec" onclick="renConj('${cj.id}')">✎</button><button class="red" onclick="delConj('${cj.id}')">✕</button></div>`).join('')}</div>
@@ -787,11 +801,11 @@ const MH={pcdob:'Modo CORREDERA DOBLE (PCD): toca un lado para colocarla; dos ho
 function croquizar(rid,linkTo,back){
   const p=PL();let room=null,isNew=false;
   if(rid){const r=p.rooms.find(x=>x.id===rid);room=JSON.parse(JSON.stringify(r));room.longs=room.longs||[];room.openings=room.openings||[];room.pilares=room.pilares||[];room.huecos=room.huecos||[];room.tramos=room.tramos||[]}else{isNew=true}
-  cz={planta:p,room,isNew,stroke:null,moved:false,start:null,sel:-1,sheet:null,tr:null,pid:null,dirty:false,mode:'n',longA:-1,hitV:-1,drag:null,c:null,skipBlur:false,undo:[],view:{z:1,x:0,y:0},ptrs:new Map(),pinching:false,pz:null,trHS:null,opI:-1,opArm:false,opDrag:false,opT:null,opGrab:0,opSheet:null,pSel:-1,piI:-1,piArm:false,piDrag:false,piT:null,piGrab:null,pilSheet:null,hSel:-1,hI:-1,hArm:false,hDrag:false,hT:null,hGrab:null,hPre:null,hueSheet:null,back:!!back,nombre:room?room.nombre:'Habitación '+(p.rooms.length+1),alt:room?(room.ht!=null?mG(room.ht):''):hDef(p),linkTo:linkTo||null,nCol:0,nW:0,nEr:false,nSt:null,nPan:null,penSeen:false,sSub:'wc',cvE:-1,cvH:-1};
+  cz={planta:p,room,isNew,stroke:null,moved:false,start:null,sel:-1,sheet:null,tr:null,pid:null,dirty:false,mode:'n',longA:-1,hitV:-1,drag:null,c:null,skipBlur:false,undo:[],view:{z:1,x:0,y:0},ptrs:new Map(),pinching:false,pz:null,trHS:null,opI:-1,opArm:false,opDrag:false,opT:null,opGrab:0,opSheet:null,pSel:-1,piI:-1,piArm:false,piDrag:false,piT:null,piGrab:null,pilSheet:null,hSel:-1,hI:-1,hArm:false,hDrag:false,hT:null,hGrab:null,hPre:null,hueSheet:null,back:!!back,nombre:room?room.nombre:'Habitación '+(p.rooms.length+1),tx:exTipo(room)||'int',alt:room?(room.ht!=null?mG(room.ht):''):hDef(p),linkTo:linkTo||null,nCol:0,nW:0,nEr:false,nSt:null,nPan:null,penSeen:false,sSub:'wc',cvE:-1,cvH:-1};
   const ov=document.createElement('div');ov.className='ann';ov.id='cz';
   const unit=localStorage.getItem('planos_unit')==='cm'?'cm':'m';
   ov.innerHTML=`<div class="tb"><input id="czn" class="fd" type="text" style="flex:1;min-width:90px;padding:8px;font-size:16px" placeholder="Nombre de la habitación" value="${esc(cz.nombre)}"><input id="czh2" class="fd" type="text" inputmode="decimal" enterkeyhint="done" style="width:84px;padding:8px;font-size:16px" placeholder="Alt. techo m" value="${esc(cz.alt)}"><button class="sec" id="czU">↶</button><button class="sec" id="czmZ" title="Borrar elementos al toque" aria-label="Borrar elementos al toque">🗑</button><button class="sec" id="czx">✕</button><button id="czok" style="background:#fff;color:${VTXT}">✔ Hecho</button><button class="sec" id="czfd" title="Plegar o desplegar herramientas">▾</button></div>
-  <div class="tb fd" id="czG" style="padding-top:0"><button class="sec" data-g="h">Habitación</button><button class="sec" data-g="o">Huecos</button><button class="sec" data-g="e">Elementos</button></div>
+  <div class="tb fd" id="czG" style="padding-top:0"><button class="sec" data-g="h">Habitación</button><button class="sec" data-g="o">Huecos</button><button class="sec" data-g="e">Elementos</button><select id="czTx" title="Tipo de recinto" style="font-size:15px;padding:7px;border-radius:8px;border:0;background:#fff;color:${VTXT}">${['int',...EXT_TIPOS].map(v=>`<option value="${v}" ${v===cz.tx?'selected':''}>${v==='int'?'Interior':v}</option>`).join('')}</select></div>
   <div class="tb fd" id="czP" style="padding-top:0"><div data-p="h" style="display:contents"><button class="sec" id="czF">⌖ Ajustar</button><button class="sec" id="czQ">⊾ Recuadrar</button><button class="sec" id="czmN">＋ Nodo</button><button class="sec" id="czmQ">－ Nodo</button><button class="sec" id="czmV">⌒ Curva</button><button class="sec" id="czmL">↔ Medida total</button><button class="sec" id="czmM">▮ Muros</button><button class="sec" id="czmE">✎ Espesor</button><button class="sec" id="czmQs">🔢 Secuencia</button><button class="sec" id="czmQh">📐 Posicionar huecos</button><button class="sec" id="czb">Borrar</button></div><div data-p="o" style="display:none"><button class="sec" id="czmP">🚪 Puerta</button><button class="sec" id="czmC">⇄ Corredera</button><button class="sec" id="czmCD">⇄⇄ Corredera doble</button><button class="sec" id="czmX">⇉ Corredera ext.</button><button class="sec" id="czmD">🚪🚪 Doble</button><button class="sec" id="czmU">▯ Hueco</button><button class="sec" id="czmW">▭ Ventana</button><button class="sec" id="czmA">▤ Armario</button><button class="sec" id="czmY">⧉ Copiar hueco</button></div><div data-p="e" style="display:none"><button class="sec" id="czmI">■ Pilar</button><button class="sec" id="czmH">⬚ Escalera / hueco</button><button class="sec" id="czmS">🚿 Sanitarios</button><button class="sec" id="czmCa">🌀 Caracol</button><button class="sec" id="czmR">▬ Tabique / antepecho</button><button class="sec" id="czmT">✏ Notas</button><button class="sec" id="czmK">📍 Detalle</button></div></div>
   <div class="tb fd" id="czSb" style="padding-top:0;display:none"><button class="sec" data-sn="wc">WC</button><button class="sec" data-sn="bide">Bidé</button><button class="sec" data-sn="lav">Lavabo</button><button class="sec" data-sn="ban">Bañera</button><button class="sec" data-sn="du">Plato de ducha</button></div>
   <div class="tb fd" id="czCb" style="padding-top:0;display:none"><span id="czCt" style="color:#fff;font-size:14px;flex:1;min-width:150px">Toca un lado para curvarlo</span><input id="czCf" class="fd" type="text" inputmode="decimal" enterkeyhint="done" style="width:92px;padding:8px;font-size:16px" placeholder="Flecha"><button class="sec" id="czCs">Semicírculo</button><button class="sec" id="czCi">⇅ Invertir</button><button class="sec" id="czCr">Recto</button></div>
@@ -884,9 +898,10 @@ function croquizar(rid,linkTo,back){
   function draw(){const r=rect();ctx.clearRect(0,0,r.width,r.height);q('#czh').style.display=(cz.room||cz.stroke)?'none':'flex';
     if(cz.room){const c=compute(cz.room);if(!cz.tr||cz.trHS!==c.hasScale){cz.view={z:1,x:0,y:0};setTr(c)}else if(!cz.drag&&viewDef())setTr(c);cz.c=c;const Q=c.P.map(S2);
       const tt=cz.room.edges.map(espOf),OEs=offEnds(c.P,tt,c.arcs),O=OEs.S.map(S2),OX=OEs.E.map(S2),E=cz.room.edges,sgE=polySg(c.P);
-      for(let i=0;i<c.n;i++){const j=(i+1)%c.n;ctx.beginPath();bandPts(c.P,OEs.S,OEs.E,c.arcs,i,sgE).map(S2).forEach((p,u)=>u?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+      for(let i=0;i<c.n;i++){const j=(i+1)%c.n;if(!(tt[i]>0))continue;ctx.beginPath();bandPts(c.P,OEs.S,OEs.E,c.arcs,i,sgE).map(S2).forEach((p,u)=>u?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
         const stt=(!c.hasScale||E[i].cm!=null)?0:(c.est[i]?2:1);ctx.fillStyle=E[i].tipo==='muro'?['#6b2146','#9a6a82','#b5b0b3'][stt]:['#d9a9c0','#e4cbd8','#e3e0e2'][stt];ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#5a0a33';ctx.stroke()}
       ctx.beginPath();outlinePts(c.P,c.arcs).map(S2).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle='#fbe4ee';ctx.fill();
+      if(cz.tx!=='int'||exTipo(cz.room)){const o0=S2({x:0,y:0});gridCv(ctx,outlinePts(c.P,c.arcs).map(S2),S2({x:50,y:0}).x-o0.x,'#d3b8c6',.7,o0.x,o0.y)}
       let cx=0,cy=0;Q.forEach(p=>{cx+=p.x;cy+=p.y});cx/=Q.length;cy/=Q.length;
       for(let i=0;i<c.n;i++){const a=Q[i],b=Q[(i+1)%c.n];ctx.beginPath();if(c.arcs[i])arcPts(c.P[i],c.P[(i+1)%c.n],c.arcs[i],sgE).map(S2).forEach((p,u)=>u?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));else{ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}
         const pend=cz.mode==='larga'&&i===cz.longA;
@@ -1450,7 +1465,7 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
     else if(sh.kind==='long'){const lg=sh.idx>=0?R.longs[sh.idx]:null,a=lg?lg.a:sh.a,b=lg?lg.b:sh.b;
       q('#czt').textContent=(lg?lg.col:sh.col)?'Lado completo · tramos '+(a+1)+' a '+(b+1):'Medida total entre lados '+(a+1)+' y '+(b+1);q('#czm').textContent=(lg?lg.col:sh.col)?'Mide de extremo a extremo del lado. Los tramos ya medidos se respetan y el resto se ajusta hasta completar el total.':'Reparte proporcionalmente en los lados intermedios sin medir.';
       q('#czv').value=lg?String(lg.cm/100).replace('.',','):'';q('#czr1').style.display='flex';q('#czr2').style.display='none';q('#czd').style.display=lg?'':'none';q('#czu').value=q('#czu').value;if(lg)q('#czu').value='m'}
-    else{const e=R.edges[sh.idx],ie=sh.kind==='esp';q('#czt').textContent=(ie?'Espesor del lado ':'Lado ')+(sh.idx+1);q('#czm').textContent=ie?'Actual: '+espOf(e)+' cm ('+(e.tipo==='muro'?'muro':'tabique')+'). Vacío = valor por defecto.':'';q('#czr1').style.display=ie?'none':'flex';q('#czr2').style.display='flex';q('#czd').style.display=ie?'none':'';
+    else{const e=R.edges[sh.idx],ie=sh.kind==='esp';q('#czt').textContent=(ie?'Espesor del lado ':'Lado ')+(sh.idx+1);q('#czm').textContent=ie?'Actual: '+espOf(e)+' cm ('+(e.tipo==='muro'?'muro':'tabique')+'). Vacío = valor por defecto · 0 = sin espesor (límite abierto: recinto exterior).':'';q('#czr1').style.display=ie?'none':'flex';q('#czr2').style.display='flex';q('#czd').style.display=ie?'none':'';
       q('#czv').value=e.cm!=null?String(e.cm/100).replace('.',','):'';q('#czu').value='m';tp.value=e.tipo==='muro'?'muro':'tab';esp.value=e.esp!=null?String(e.esp).replace('.',','):'';esp.placeholder='Espesor cm ('+espDef(tp.value)+')'}
     q('#czs').style.display='block';const fe=sh.kind==='esp'?q('#cze'):q('#czv');setTimeout(()=>{fe.focus();fe.select()},50)}
   function closeSheet(){cz.sheet=null;cz.sel=-1;q('#czs').style.display='none';q('#czv').blur();q('#cze').blur();draw()}
@@ -1470,7 +1485,7 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
       else{const n=R.edges.length;R.longs.push({a:sh.a,b:sh.b,cm:Math.round(v*10)/10,c1:chainIdx(sh.a,sh.b,n),c2:chainIdx(sh.b,sh.a,n)})}}
     else{const e=cz.room.edges[sh.idx];if(v!==null)e.cm=Math.round(v*10)/10;
       e.tipo=q('#czq').value;const et=q('#cze').value.trim();
-      if(et){const x=parseFloat(et.replace(',','.'));if(!isFinite(x)||x<=0||x>200){toast('Espesor no válido');return}e.esp=x}else delete e.esp}
+      if(et){const x=parseFloat(et.replace(',','.'));if(!isFinite(x)||x<0||x>200){toast('Espesor no válido');return}e.esp=x;if(x===0)txAuto()}else delete e.esp}
     localStorage.setItem('planos_unit',q('#czu').value);cz.undo.push(pre);if(cz.undo.length>60)cz.undo.shift();updUndo();cz.dirty=true;if(sh.seq&&cz.seq&&cz.seq.run)seqAdvance(1,true);else closeSheet()}
   q('#czf').addEventListener('submit',e=>{e.preventDefault();apply()});
   ['#czv','#cze'].forEach(id=>q(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.keyCode===13){e.preventDefault();apply()}}));
@@ -1482,6 +1497,10 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
   q('#czk').onclick=closeSheet;
   q('#czn').addEventListener('input',()=>{cz.nombre=q('#czn').value;cz.dirty=true});
   q('#czh2').addEventListener('input',()=>{cz.alt=q('#czh2').value;cz.dirty=true});
+  function txFree(v){let n=1;const me=cz.room&&cz.room.id;while(cz.planta.rooms.some(x=>x.id!==me&&x.nombre===v+' '+n))n++;return v+' '+n}
+  function txSet(v){cz.tx=v;const s=q('#czTx');if(s)s.value=v;if(v!=='int'&&/^(Habitación|Recinto|Terraza|Porche|Balcón|Patio|Exterior) \d+$/.test((cz.nombre||'').trim())){cz.nombre=txFree(v);q('#czn').value=cz.nombre}cz.dirty=true}
+  function txAuto(){if(cz.tx==='int')txSet('Terraza')}
+  q('#czTx').onchange=()=>txSet(q('#czTx').value);
   q('#czb').onclick=()=>{if(!cz.room||confirm('¿Borrar el dibujo y empezar de nuevo?')){pushUndo();cz.room=null;cz.dirty=true;draw()}};
 
   // ===== Secuencia de medidas (láser teclado Bluetooth) =====
@@ -1558,7 +1577,7 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
     puertaSync(p,p.rooms.find(x=>x.id===r.id),r);
     if(r.gd){const o0=p.rooms.find(x=>x.id===r.id);if(r.gd.dv)Object.keys(r.gd.dv).forEach(i=>{if(!r.edges[i]||r.edges[i].cm!==r.gd.dv[i])delete r.gd.dv[i]});
       if(o0&&o0.edges.length===r.edges.length&&(r.edges.some((e,i)=>e.cm!==o0.edges[i].cm)||JSON.stringify(r.longs||[])!==JSON.stringify(o0.longs||[])))psRL=true;
-      if(o0&&o0.edges.length===r.edges.length&&r.gd.n===r.edges.length&&r.edges.some((e,i)=>e.esp!==o0.edges[i].esp))gdEspSync(p,o0,r)}{const hv=parseM(cz.alt);if(hv!=null){r.ht=hv;S.fmt.hT=hv}else delete r.ht}const i=p.rooms.findIndex(x=>x.id===r.id);if(i>=0)p.rooms[i]=r;else p.rooms.push(r);const askL=(i<0&&cz.linkTo)?r.id:null;if(askL&&!r.link)r.link={to:cz.linkTo,m:'none'};save();if(psRL){psRL=false;guiaRelink(p)}cerrar();if(askL)setTimeout(()=>abrirEnlace(askL),50)};
+      if(o0&&o0.edges.length===r.edges.length&&r.gd.n===r.edges.length&&r.edges.some((e,i)=>e.esp!==o0.edges[i].esp))gdEspSync(p,o0,r)}{const hv=parseM(cz.alt);if(hv!=null){r.ht=hv;S.fmt.hT=hv}else delete r.ht}{if(cz.tx&&cz.tx!=='int')r.tx=cz.tx;else if(r.edges.some(e=>e.esp===0))r.tx='';else delete r.tx}const i=p.rooms.findIndex(x=>x.id===r.id);if(i>=0)p.rooms[i]=r;else p.rooms.push(r);const askL=(i<0&&cz.linkTo)?r.id:null;if(askL&&!r.link)r.link={to:cz.linkTo,m:'none'};save();if(psRL){psRL=false;guiaRelink(p)}cerrar();if(askL)setTimeout(()=>abrirEnlace(askL),50)};
   if(cz.back)q('#czok').textContent='✔ Hecho · a la planta';
   updUndo();{let g0='h',f0=false;try{g0=localStorage.getItem('planos_grp')||'h';f0=localStorage.getItem('planos_fold')==='1'}catch(_){}showG(['h','o','e'].includes(g0)?g0:'h');setFold(f0)}window.addEventListener('resize',resize);setTimeout(resize,30);
   if(window.ResizeObserver){cz.ro=new ResizeObserver(()=>{if(cz&&document.body.contains(ov))resize()});cz.ro.observe(q('#czw'))}
@@ -1589,7 +1608,7 @@ function puertaNueva(p,r,o){if(!r.gd||!p.guia||r.edges.length!==r.gd.n||o.tipo!=
 
 function gdEspSync(p,old,r){if(!p.guia||!r.gd)return;const sv=gd;gd={p,g:p.guia,nm:{},fc:null,undo:[],v:{z:1,x:0,y:0}};
   try{gdChanged();const F=gdFaces().inner,k=p.guia.k||1,f=F.find(x=>inPoly(r.gd.c,x.poly));if(!f)return;const b=gdBuild(f,k);if(!b||b.m!==r.edges.length)return;
-    r.edges.forEach((e,i)=>{if(!(e.esp>0)||e.esp===old.edges[i].esp)return;b.seq[i].t.forEach(tid=>{const t=p.guia.T.find(q=>q.id===tid);if(t)t.e=e.esp;
+    r.edges.forEach((e,i)=>{if(!(e.esp!=null&&e.esp>=0)||e.esp===old.edges[i].esp)return;b.seq[i].t.forEach(tid=>{const t=p.guia.T.find(q=>q.id===tid);if(t)t.e=e.esp;
       const o=F.find(g=>g!==f&&g.hs.some(h=>h.t.id===tid));if(!o)return;const q=p.rooms.find(x=>x.id!==r.id&&x.gd&&inPoly(x.gd.c,o.poly));if(!q)return;
       const bq=gdBuild(o,k);if(!bq||bq.m!==q.edges.length)return;const j=bq.runOf[tid];if(j!=null&&q.edges[j])q.edges[j].esp=e.esp})});psRL=true}
   catch(er){console.error(er)}finally{gd=sv}}
@@ -1626,7 +1645,7 @@ const GDH={
  gom:'GOMA: toca un trazo del lápiz para borrarlo.',
  mov:'MOVER: arrastra un nodo; al soltarlo cerca de otro se unen. Arrastra el fondo para desplazar la vista.',
  bor:'BORRAR: toca un tabique o una puerta para quitarlo.',
- esp:'ESPESOR: toca un tabique y escribe su espesor en cm.',
+ esp:'ESPESOR: toca un tabique y escribe su espesor en cm. Con 0 el tramo queda sin espesor (línea de puntos): los recintos que lo tengan serán exteriores (terraza, porche…).',
  pue:'PUERTA: toca un tabique para colocar una puerta; tócala de nuevo para quitarla.',
  esc:'ESCALA: toca un tabique del que conozcas la longitud real y escríbela.',
  med:'MEDIR ENTRE NODOS: toca dos nodos (de un mismo tramo o no) y escribe su distancia real, a caras interiores o a ejes (se elige en el cuadro). El boceto se estira o comprime para ajustarse, manteniendo nodos y ortogonalidad. Toca una medida (azul) para cambiarla o borrarla.',
@@ -1680,12 +1699,13 @@ function gdFaces(){if(gd.fc)return gd.fc;const g=gd.g,nm=gd.nm;let T=g.T.filter(
   inner0.forEach(f=>{f.key=f.hs.map(x=>x.t.id).sort().join('.');f.c=gdInner(f.poly)});
   if((g.ex||[]).some(e=>typeof e==='object'))g.ex=g.ex.map(e=>{if(typeof e!=='object')return e;const f=inner0.find(x=>inPoly(e,x.poly));return f?f.key:null}).filter(Boolean);
   const inner=inner0.filter(f=>!(g.ex||[]).includes(f.key)),exf=inner0.filter(f=>(g.ex||[]).includes(f.key));
+  {const zf=inner0.filter(f=>f.hs.some(h=>h.t.e===0));if(zf.length){inner0.forEach(f=>{if(zf.includes(f))return;f.hs.forEach(h=>{if(zf.some(z=>z.hs.some(q=>q.t.id===h.t.id)))ext.add(h.t.id)})})}}
   return gd.fc={inner,ext,all:faces,deg,exf}}
 function gdInner(P){let a=0,cx=0,cy=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length],cr=p.x*q.y-q.x*p.y;a+=cr;cx+=(p.x+q.x)*cr;cy+=(p.y+q.y)*cr});
   if(Math.abs(a)>1e-9){const c={x:cx/(3*a),y:cy/(3*a)};if(inPoly(c,P))return c}
   const bb=bboxOf(P);let best=null,bd=1e18;for(let i=1;i<24;i++)for(let j=1;j<24;j++){const q={x:bb.a+(bb.c-bb.a)*i/24,y:bb.b+(bb.d-bb.b)*j/24};if(inPoly(q,P)){const d=Math.hypot(q.x-(bb.a+bb.c)/2,q.y-(bb.b+bb.d)/2);if(d<bd){bd=d;best=q}}}return best||P[0]}
 const gdEspD=ext=>ext?(+dv('espMuro')||30):(+dv('espTab')||10);
-function gdTh(t){return (t.e>0)?t.e:gdEspD(gdFaces().ext.has(t.id))}
+function gdTh(t){return (t.e===0)?0:(t.e>0)?t.e:gdEspD(gdFaces().ext.has(t.id))}
 function gdBuild1(f,k,fb0,ts,tn){let b=gdBuild0(f,k,fb0,ts,tn);if(!b&&!fb0)b=gdBuild0(f,k,1,ts,tn);if(!b&&gd.gm&&gd.gm!==gd.nm){const sv=gd.gm;gd.gm=gd.nm;b=gdBuild0(f,k,fb0,ts,tn)||(fb0?null:gdBuild0(f,k,1,ts,tn));gd.gm=sv;if(b)b.orig=1}return b}
 function gdAlignB(r,b){const m=b.m;if(!b||m!==r.edges.length)return b;const TT=Math.PI*2,ang=b.D.map(d=>Math.atan2(d.y,d.x)),dA=(x,y)=>{let d=Math.abs(x-y)%TT;return d>Math.PI?TT-d:d};
   const er=s=>{let mx=0;for(let i=0;i<m;i++)mx=Math.max(mx,dA(r.edges[i].ang,ang[(i+s)%m]));return mx};
@@ -1773,7 +1793,7 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
     seq.forEach((s,i)=>s.t.forEach(tid=>{const t=g.T.find(q=>q.id===tid),A=(gd.gm||gd.nm)[t.a],Bn=(gd.gm||gd.nm)[t.b];(t.d||[]).forEach(d=>{const w=doors[d.id].w;if(w<40)return;const C={x:A.x+(Bn.x-A.x)*d.t,y:A.y+(Bn.y-A.y)*d.t},Lc=Math.hypot(V[(i+1)%m].x-V[i].x,V[(i+1)%m].y-V[i].y)*k;
       let pos=((C.x-V[i].x)*D[i].x+(C.y-V[i].y)*D[i].y)*k-w/2;pos=Math.max(5,Math.min(Lc-w-5,pos));r.openings.push({id:'g'+d.id,edge:i,pos:Math.round(pos*10)/10,w:Math.round(w*10)/10,tipo:'puerta',sub:'abatible',sw:0,gdid:d.id})})}));
     oldOps.forEach(od=>{const o=r.openings.find(z=>z.gdid===od.gdid);if(o){o.w=od.w;o.pos=od.pos;o.sw=od.sw;o.sub=od.sub;o.ed=true}});
-    if(!r.nombre){let c0=0;do{c0++}while(p.rooms.some(y=>y.nombre==='Recinto '+c0));r.nombre='Recinto '+c0}
+    {if(r.edges.some(e=>e.esp===0)&&r.tx==null)r.tx='Terraza';const bs=exTipo(r)||'Recinto';if(!r.nombre){let c0=0;do{c0++}while(p.rooms.some(y=>y.nombre===bs+' '+c0));r.nombre=bs+' '+c0}}
     r.gd={key:x.f.key,c:{x:x.f.c.x,y:x.f.c.y},def:false,n:r.edges.length,sig:gdSig(x.b)};
     if(x.isNew)p.rooms.push(r)});
   B.forEach(x=>{if(!x.b||!x.keep)return;const r=x.room;if(r.edges.length!==r.gd.n)return;r.openings=r.openings||[];const c=compute(r),{V,D,seq,m}=x.b;
@@ -1839,7 +1859,7 @@ function gdDraw(){if(!gd||!gd.ctx)return;const ctx=gd.ctx,cv=gd.cv,g=gd.g,r=cv.g
       if(def){const c=compute(rm);if(c.known){const t=(c.area/1e4).toFixed(2).replace('.',',')+' m²';ctx.font='12px system-ui';ctx.strokeText(t,z.x,z.y+16);ctx.fillText(t,z.x,z.y+16);ctx.font='bold 13px system-ui'}}}});
   (F.exf||[]).forEach(f=>{ctx.beginPath();f.poly.forEach((q,i)=>{const z=X(q);i?ctx.lineTo(z.x,z.y):ctx.moveTo(z.x,z.y)});ctx.closePath();ctx.fillStyle='rgba(90,90,90,.22)';ctx.fill();const z=X(f.c);ctx.fillStyle='#555';ctx.font='bold 12px system-ui';ctx.fillText('excluido · toca para recuperar',z.x,z.y);ctx.font='bold 13px system-ui'});
   F.inner.forEach(f=>{if((g.bad||[]).includes(f.key)){ctx.beginPath();f.poly.forEach((q,i)=>{const z=X(q);i?ctx.lineTo(z.x,z.y):ctx.moveTo(z.x,z.y)});ctx.closePath();ctx.fillStyle='rgba(211,47,47,.22)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#d32f2f';ctx.setLineDash([8,5]);ctx.stroke();ctx.setLineDash([])}});
-  g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b];if(!A||!B)return;const a=X(A),b=X(B),th=gdTh(t),w=Math.max(3,th/k*v.z);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineCap='butt';ctx.lineWidth=w;ctx.strokeStyle=F.ext.has(t.id)?'#222':'#4a4a4a';ctx.stroke();ctx.lineCap='round';
+  g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b];if(!A||!B)return;const a=X(A),b=X(B),th=gdTh(t),w=Math.max(3,th/k*v.z);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineCap='butt';ctx.lineWidth=th===0?3:w;ctx.strokeStyle=th===0?'#9a6f86':(F.ext.has(t.id)?'#222':'#4a4a4a');if(th===0)ctx.setLineDash([9,6]);ctx.stroke();ctx.setLineDash([]);ctx.lineCap='round';
     const dl=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/(dl||1),uy=(b.y-a.y)/(dl||1);
     (t.d||[]).forEach(d=>{const cx=a.x+(b.x-a.x)*d.t,cy=a.y+(b.y-a.y)*d.t,hw=Math.max(8,gdDoorW()/k*v.z/2);ctx.beginPath();ctx.moveTo(cx-ux*hw,cy-uy*hw);ctx.lineTo(cx+ux*hw,cy+uy*hw);ctx.lineCap='butt';ctx.lineWidth=w+2;ctx.strokeStyle='#fff';ctx.stroke();
       ctx.beginPath();ctx.moveTo(cx-ux*hw,cy-uy*hw);ctx.lineTo(cx+ux*hw,cy+uy*hw);ctx.lineWidth=3;ctx.strokeStyle='#1565c0';ctx.stroke();ctx.lineCap='round';ctx.fillStyle='#1565c0';ctx.font='bold 12px system-ui';ctx.fillText('P',cx-uy*(w/2+10),cy+ux*(w/2+10));ctx.font='bold 13px system-ui'});
@@ -1899,7 +1919,7 @@ function gdTap(s){const w={x:(s.x-gd.v.x)/gd.v.z,y:(s.y-gd.v.y)/gd.v.z},z=gd.v.z
     const h=gdNearT(w,tol);if(h){gdPush();g.T=g.T.filter(t=>t!==h.t);g.N=g.N.filter(n=>g.T.some(t=>t.a===n.id||t.b===n.id));gdChanged();gdInfo();gdDraw();return}
     return}
   if(m==='gom'){let bi=-1,bd=tol;g.fondo.forEach((st,i)=>st.p.forEach((q,j)=>{if(j===0)return;const A=st.p[j-1],dx=q.x-A.x,dy=q.y-A.y,l2=dx*dx+dy*dy||1;let u=((w.x-A.x)*dx+(w.y-A.y)*dy)/l2;u=Math.max(0,Math.min(1,u));const d=Math.hypot(A.x+u*dx-w.x,A.y+u*dy-w.y);if(d<bd){bd=d;bi=i}}));if(bi>=0){gdPush();g.fondo.splice(bi,1);gdDraw()}return}
-  if(m==='esp'){const h=gdNearT(w,tol);if(!h)return;const t=h.t;gdAsk('Espesor del tabique','Espesor (cm)',String(gdTh(t)).replace('.',','),v=>{const n=parseFloat(String(v).replace(',','.'));if(!isFinite(n)||n<=0||n>200){toast('Espesor no válido');return}gdPush();t.e=n;gdDraw()});return}
+  if(m==='esp'){const h=gdNearT(w,tol);if(!h)return;const t=h.t;gdAsk('Espesor del tabique','Espesor (cm) · 0 = sin espesor (límite abierto)',String(gdTh(t)).replace('.',','),v=>{const n=parseFloat(String(v).replace(',','.'));if(!isFinite(n)||n<0||n>200){toast('Espesor no válido');return}gdPush();t.e=n;gdDraw()});return}
   if(m==='pue'){const hd=gdHitDoor(w,Math.max(tol,gdDoorW()/(g.k||1)/2));if(hd){gdPush();hd.t.d=hd.t.d.filter(x=>x!==hd.d);gdDraw();return}
     const h=gdNearT(w,tol);if(!h)return;const t=h.t;gdPush();t.d=t.d||[];t.d.push({id:uid(),t:Math.max(.02,Math.min(.98,h.u))});gdDraw();return}
   if(m==='med'){gdMedTap(w,tol);return}
@@ -2932,7 +2952,7 @@ async function dxfConj(id){
   const p=PL(),e=C(),cj=(p.conjs||[]).find(x=>x.id===id);if(!cj||!cj.rooms.length){alert('Esta planta conjunta está vacía.');return}
   try{
   const U=.01,asc=v=>String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/²/g,'2').replace(/Ø/g,'D').replace(/[^\x20-\x7e]/g,'');
-  const LAY=[['MUROS_TABIQUES',7],['INTERIOR',3],['HUECOS',4],['PUERTAS',2],['VENTANAS',5],['ARMARIOS',6],['SANITARIOS',4],['PILARES',1],['ANTEPECHOS',8],['BARANDILLAS',8],['ESCALERAS',6],['HUECOS_FORJADO',5],['COTAS',3],['TEXTOS',7]];
+  const LAY=[['MUROS_TABIQUES',7],['INTERIOR',3],['EXTERIOR',9],['HUECOS',4],['PUERTAS',2],['VENTANAS',5],['ARMARIOS',6],['SANITARIOS',4],['PILARES',1],['ANTEPECHOS',8],['BARANDILLAS',8],['ESCALERAS',6],['HUECOS_FORJADO',5],['COTAS',3],['TEXTOS',7]];
   const out=[],w=(c,v)=>out.push(c+'\n'+v),f=n=>(Math.round(n*U*1e4)/1e4).toFixed(4);
   const poly=(lay,pts,cl)=>{if(!pts||pts.length<2)return;w(0,'POLYLINE');w(8,lay);w(66,1);w(70,cl?1:0);pts.forEach(q=>{w(0,'VERTEX');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0)});w(0,'SEQEND');w(8,lay)};
   const polyB=(lay,vs,cl)=>{if(!vs||vs.length<2)return;w(0,'POLYLINE');w(8,lay);w(66,1);w(70,cl?1:0);vs.forEach(q=>{w(0,'VERTEX');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);if(q.b)w(42,q.b.toFixed(6))});w(0,'SEQEND');w(8,lay)};
@@ -2955,10 +2975,10 @@ async function dxfConj(id){
   const LMAP=opLabelMap(cj.rooms);
   const WP=[],GP=[],PIL=[];
   cj.rooms.forEach(rm=>{const g=conjG(rm),c=g.c,tt=g.tt,n=c.n,OE=offEnds(c.P,tt,c.arcs),sg=polySg(c.P);
-    polyB('INTERIOR',bvs(c.P,c.arcs),true);
+    polyB(isExt(rm)?'EXTERIOR':'INTERIOR',bvs(c.P,c.arcs),true);
     const ops=(rm.openings||[]).map(op=>({op,s:opSegs(c,tt,op,0)})).filter(o=>o.s);
     for(let i=0;i<n;i++){const A=c.P[i],B=c.P[(i+1)%n],L=c.lens[i];if(!(L>0))continue;const d={x:(B.x-A.x)/L,y:(B.y-A.y)/L},no={x:sg*d.y,y:-sg*d.x},t=tt[i];
-      WP.push(bandPts(c.P,OE.S,OE.E,c.arcs,i,sg));
+      if(t>0)WP.push(bandPts(c.P,OE.S,OE.E,c.arcs,i,sg));
       if(c.arcs[i]){const f1=arcFrame(A,B,c.arcs[i],sg),f2=arcFrame(OE.S[i],OE.E[i],c.arcs[i],sg);[f1,f2].forEach(q=>{if(q)CIRC.push({c:q.cc,R:q.R,tol:.004*q.R+.4})})}}
     ops.forEach(({op,s})=>{
       if(op.tipo!=='armario')GP.push(s.gap);
@@ -3018,8 +3038,8 @@ function abrirVisor(cfg){
   function draw(){const r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;cv.width=r.width*dp;cv.height=r.height*dp;ctx.setTransform(dp,0,0,dp,0,0);ctx.clearRect(0,0,r.width,r.height);
     const poly=(pts,cl)=>{ctx.beginPath();pts.forEach((z,i)=>{const s2=X(z);i?ctx.lineTo(s2.x,s2.y):ctx.moveTo(s2.x,s2.y)});if(cl)ctx.closePath()};
     const ids=Object.keys(R);
-    ids.forEach(id=>{const x=R[id],E=x.g.r.edges,n=E.length;for(let i=0;i<n;i++){const j=(i+1)%n;poly(bandPts(x.P,x.S,x.E,x.f,i,polySg(x.P)),1);ctx.fillStyle=E[i].tipo==='muro'?'#6b2146':'#d9a9c0';ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle='#5a0a33';ctx.stroke()}});
-    ids.forEach(id=>{const x=R[id];poly(x.Q||x.P,1);ctx.fillStyle='#fdf3f8';ctx.fill();if(flag[id]){ctx.lineWidth=3;ctx.strokeStyle='#d32f2f';ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([])}});
+    ids.forEach(id=>{const x=R[id],E=x.g.r.edges,n=E.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(!(x.g.tt[i]>0))continue;poly(bandPts(x.P,x.S,x.E,x.f,i,polySg(x.P)),1);ctx.fillStyle=E[i].tipo==='muro'?'#6b2146':'#d9a9c0';ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle='#5a0a33';ctx.stroke()}});
+    ids.forEach(id=>{const x=R[id];poly(x.Q||x.P,1);ctx.fillStyle='#fdf3f8';ctx.fill();if(isExt(x.g.r)){const o0=X({x:0,y:0});gridCv(ctx,(x.Q||x.P).map(X),40*V.k,'#cfc8cc',.6,o0.x,o0.y);poly(x.Q||x.P,1);ctx.lineWidth=1;ctx.strokeStyle='#6f5a65';ctx.stroke()}if(flag[id]){ctx.lineWidth=3;ctx.strokeStyle='#d32f2f';ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([])}});
     ids.forEach(id=>{const x=R[id],g=x.g,T=x.T,lk=g.r.link,Xp=z=>X(xf(T,z)),pl=(pts,cl)=>{ctx.beginPath();pts.forEach((z,i)=>{const s2=Xp(z);i?ctx.lineTo(s2.x,s2.y):ctx.moveTo(s2.x,s2.y)});if(cl)ctx.closePath()};
       (g.r.openings||[]).forEach(o=>{const s=opSegs(g.c,g.tt,o,2/V.k);if(!s)return;
         const skip=o.dup||(lk&&lk.m==='door'&&lk.ob===o.id);
@@ -3147,7 +3167,7 @@ function abrirVisor(cfg){
     m.innerHTML=`<h3>${esc(rm.nombre)} · lado ${i+1}</h3><div class="row" style="display:flex;gap:8px;margin-bottom:8px"><select id="eet" style="flex:1;font-size:18px;padding:9px"><option value="tab">Tabique</option><option value="muro">Muro</option></select><input id="eee" type="text" inputmode="decimal" style="flex:1;font-size:20px;padding:9px" placeholder="Espesor (cm)"></div><div style="display:flex;gap:6px"><button id="eeo" style="flex:1">Aceptar</button><button class="sec" id="eek" style="flex:1">Cancelar</button></div>`;
     document.body.appendChild(m);m.querySelector('#eet').value=ed2.tipo==='muro'?'muro':'tab';m.querySelector('#eee').value=String(espOf(ed2)).replace('.',',');
     m.querySelector('#eek').onclick=()=>m.remove();
-    m.querySelector('#eeo').onclick=()=>{const v=parseFloat(m.querySelector('#eee').value.replace(',','.'));if(!isFinite(v)||v<=0||v>200){toast('Espesor no válido');return}
+    m.querySelector('#eeo').onclick=()=>{const v=parseFloat(m.querySelector('#eee').value.replace(',','.'));if(!isFinite(v)||v<0||v>200){toast('Espesor no válido');return}
       pushU();ed2.tipo=m.querySelector('#eet').value;ed2.esp=v;save();m.remove();build();draw()}}
   const rs=()=>{fit();draw()};window.addEventListener('resize',rs);
   q('#pvx').onclick=()=>{window.removeEventListener('resize',rs);ov.remove()};
@@ -3169,7 +3189,7 @@ function mountPick(host,room,sel,cb,map){
     const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);
     const bb=bboxOf(offsetPoly(c.P,tt,c.arcs).concat(outlinePts(c.P,c.arcs))),w=Math.max(bb.c-bb.a,1),h=Math.max(bb.d-bb.b,1),m=26,K=Math.min((r.width-2*m)/w,(r.height-2*m)/h),ox=(r.width-w*K)/2-bb.a*K,oy=(r.height-h*K)/2-bb.b*K;
     const X=q=>({x:q.x*K+ox,y:q.y*K+oy}),path=(pts,cl)=>{g.beginPath();pts.forEach((q,i)=>{const z=X(q);i?g.lineTo(z.x,z.y):g.moveTo(z.x,z.y)});if(cl)g.closePath()};
-    const n=c.n,sgP=polySg(c.P);for(let i=0;i<n;i++){path(bandPts(c.P,OE.S,OE.E,c.arcs,i,sgP),1);g.fillStyle=room.edges[i].tipo==='muro'?'#9a6a82':'#d9a9c0';g.fill()}
+    const n=c.n,sgP=polySg(c.P);for(let i=0;i<n;i++){if(!(tt[i]>0))continue;path(bandPts(c.P,OE.S,OE.E,c.arcs,i,sgP),1);g.fillStyle=room.edges[i].tipo==='muro'?'#9a6a82':'#d9a9c0';g.fill()}
     path(outlinePts(c.P,c.arcs),1);g.fillStyle='#fdf3f8';g.fill();g.lineWidth=1.5;g.strokeStyle='#5a0a33';g.stroke();
     hit=[];
     cd.forEach(o=>{const s=opSegs(c,tt,o);if(!s)return;const on=o.id===sel;
@@ -3241,8 +3261,9 @@ function roomPage(e,p,r,idx,tot,imgs){
   const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=215+(ah-(maxy-miny)*k)/2;
   const X=q=>ox+(q.x-minx)*k,Y=q=>H-(oy+(q.y-miny)*k);
   const sgR=polySg(c.P),plr=pts=>pts.map((q,i)=>`${X(q).toFixed(1)} ${Y(q).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
-  for(let i=0;i<c.n;i++){o+=(r.edges[i].tipo==='muro'?'0.25 g':'0.72 g')+'\n'+plr(bandPts(c.P,OE2.S,OE2.E,c.arcs,i,sgR))+'h f\n'}
-  o+='0.2 0.05 0.12 RG 2 w\n'+plr(outlinePts(c.P,c.arcs))+'h S\n0.2 0.05 0.12 rg\n';
+  for(let i=0;i<c.n;i++){if(!(tt[i]>0))continue;o+=(r.edges[i].tipo==='muro'?'0.25 g':'0.72 g')+'\n'+plr(bandPts(c.P,OE2.S,OE2.E,c.arcs,i,sgR))+'h f\n'}
+  if(isExt(r))o+=gridPdf(outlinePts(c.P,c.arcs),X,Y,40,'0.82')+'0.2 0.05 0.12 RG 0.8 w\n'+plr(outlinePts(c.P,c.arcs))+'h S\n0.2 0.05 0.12 rg\n';
+  else o+='0.2 0.05 0.12 RG 2 w\n'+plr(outlinePts(c.P,c.arcs))+'h S\n0.2 0.05 0.12 rg\n';
   c.P.forEach(q=>o+=`${(X(q)-2).toFixed(1)} ${(Y(q)-2).toFixed(1)} 4 4 re f\n`);
   const LMAP=opLabelMap(p.rooms);
   (r.openings||[]).forEach(op=>{const g=c.hasScale?opSegs(c,tt,op,0.8/k):null;if(!g)return;const pl=pts=>pts.map((q,i)=>`${X(q).toFixed(1)} ${Y(q).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
@@ -3325,12 +3346,12 @@ function conjPage(e,p,cj,idx,tot,imgs){
   const shG=cj.cotas!=='hab',shH=cj.cotas==='hab'||cj.cotas==='ambas',mg=shG?64:0,aw=515-mg,ah=582-mg,fits=n=>(maxx-minx)*cmpt/n<=aw&&(maxy-miny)*cmpt/n<=ah;let N=500;
   const fx=+S.fmt.escala;if(fx&&fits(fx))N=fx;else for(const n of [20,25,50,75,100,125,150,200,250,300,400,500,750,1000]){if(fits(n)){N=n;break}}
   T(l3+'    Escala 1:'+N+' (A4)',40,756,10,false);
-  {const u=rd2(gs.reduce((a,x)=>a+m2r(x.g.c.area),0)),es=rd2(gs.reduce((a,x)=>a+(x.rm.huecos||[]).reduce((b,h)=>b+(h.tipo==='e'?m2r(hueGeo(null,h).area):0),0),0));T('Superficie útil total: '+fm2(u)+' m²'+(es>0?' + escaleras '+fm2(es)+' m² = '+fm2(rd2(u+es))+' m²':'')+'   Habitaciones: '+gs.length,40,742,10,false)}
+  {const gi=gs.filter(x=>!isExt(x.rm)),ge=gs.filter(x=>isExt(x.rm)),stA=x=>(x.rm.huecos||[]).reduce((b,h)=>b+(h.tipo==='e'?m2r(hueGeo(null,h).area):0),0),u=rd2(gi.reduce((a,x)=>a+m2r(x.g.c.area),0)),es=rd2(gi.reduce((a,x)=>a+stA(x),0)),xs=rd2(ge.reduce((a,x)=>a+m2r(x.g.c.area)+stA(x),0));T('Superficie útil total: '+fm2(u)+' m²'+(es>0?' + escaleras '+fm2(es)+' m² = '+fm2(rd2(u+es))+' m²':'')+'   Habitaciones: '+gi.length+(ge.length?'   Exteriores: '+fm2(xs)+' m² ('+ge.length+')':''),40,742,10,false)}
   o+='0.79 0.28 0.5 RG 1 w 40 734 m 555 734 l S\n';
   const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=120+mg/2+(ah-(maxy-miny)*k)/2,X=z=>ox+(z.x-minx)*k,Y=z=>H-(oy+(z.y-miny)*k);
   const pl=pts=>pts.map((z,i)=>`${X(z).toFixed(1)} ${Y(z).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
-  gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){const j=(i+1)%n;o+=(x.rm.edges[i].tipo==='muro'?'0.25 g':'0.72 g')+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
-  gs.forEach(x=>{o+='1 g\n'+pl(x.Q)+'h f\n0.2 0.05 0.12 RG 1.5 w\n'+pl(x.Q)+'h S\n'});
+  gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(!(x.g.tt[i]>0))continue;o+=(x.rm.edges[i].tipo==='muro'?'0.25 g':'0.72 g')+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
+  gs.forEach(x=>{if(isExt(x.rm))o+='1 g\n'+pl(x.Q)+'h f\n'+gridPdf(x.Q,X,Y,40,'0.82')+'0.35 0.25 0.3 RG 0.5 w\n'+pl(x.Q)+'h S\n';else o+='1 g\n'+pl(x.Q)+'h f\n0.2 0.05 0.12 RG 1.5 w\n'+pl(x.Q)+'h S\n'});
   o+='0.2 0.05 0.12 rg\n';
   const LMAP=opLabelMap(p.rooms);
   const circ=(cx,cy,r)=>{const z=.5523*r,f=n=>n.toFixed(1);return `${f(cx+r)} ${f(cy)} m ${f(cx+r)} ${f(cy+z)} ${f(cx+z)} ${f(cy+r)} ${f(cx)} ${f(cy+r)} c ${f(cx-z)} ${f(cy+r)} ${f(cx-r)} ${f(cy+z)} ${f(cx-r)} ${f(cy)} c ${f(cx-r)} ${f(cy-z)} ${f(cx-z)} ${f(cy-r)} ${f(cx)} ${f(cy-r)} c ${f(cx+z)} ${f(cy-r)} ${f(cx+r)} ${f(cy-z)} ${f(cx+r)} ${f(cy)} c h\n`};
@@ -3458,18 +3479,22 @@ function tablaPage(e,p0,ch,idx,tot,imgs,k){
   if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
   return o}
 function supChunks(plantas){const pls=plantas.filter(p=>p.rooms&&p.rooms.length);if(!pls.length)return [];
-  const items=[];let tU=0,tE=0;
-  pls.forEach(p=>{const q=supPlanta(p);tU+=q.util;tE+=q.esc;
+  const items=[];let tU=0,tE=0,tX=0;
+  pls.forEach(p=>{const q=supPlanta(p);tU+=q.util;tE+=q.esc;tX+=q.xs;
     items.push({k:'h',t:p.nombre||'Planta',g:24});
     q.rooms.forEach(x=>items.push({k:'r',t:x.nm,v:x.v==null?'sin medir':fm2(x.v)+' m²',g:12}));
     q.escs.forEach(x=>items.push({k:'r',t:x.nm,v:fm2(x.v)+' m²',g:12}));
     items.push({k:'s',t:'Superficie útil de la planta'+(q.esc>0?' (sin escaleras)':''),v:fm2(q.util)+' m²',g:14});
     if(q.esc>0){items.push({k:'s',t:'Escaleras',v:fm2(q.esc)+' m²',g:13});items.push({k:'S',t:'Total planta (útil + escaleras)',v:fm2(rd2(q.util+q.esc))+' m²',g:18})}
-    if(q.hf>0)items.push({k:'n',t:'Huecos de forjado descontados (no computan): '+fm2(q.hf)+' m²',g:12})});
+    if(q.hf>0)items.push({k:'n',t:'Huecos de forjado descontados (no computan): '+fm2(q.hf)+' m²',g:12});
+    if(q.ext.length){items.push({k:'x',t:'Exteriores (terrazas, porches, balcones): aparte, no se suman al total',g:16});
+      q.ext.forEach(x=>items.push({k:'r',t:x.nm,v:x.v==null?'sin medir':fm2(x.v)+' m²',g:12}));q.extE.forEach(x=>items.push({k:'r',t:x.nm,v:fm2(x.v)+' m²',g:12}));
+      items.push({k:'s',t:'Superficie exterior de la planta',v:fm2(q.xs)+' m²',g:14})}});
   if(pls.length>1){items.push({k:'h',t:'Total vivienda',g:24});
     items.push({k:'s',t:'Superficie útil total'+(tE>0?' (sin escaleras)':''),v:fm2(rd2(tU))+' m²',g:14});
     if(tE>0){items.push({k:'s',t:'Escaleras',v:fm2(rd2(tE))+' m²',g:13});items.push({k:'S',t:'TOTAL VIVIENDA (útil + escaleras)',v:fm2(rd2(tU+tE))+' m²',g:18})}
-    else items.push({k:'S',t:'TOTAL VIVIENDA',v:fm2(rd2(tU))+' m²',g:18})}
+    else items.push({k:'S',t:'TOTAL VIVIENDA',v:fm2(rd2(tU))+' m²',g:18});
+    if(tX>0)items.push({k:'s',t:'Superficie exterior total (aparte)',v:fm2(rd2(tX))+' m²',g:14})}
   const chunks=[];let cur=[],y=700;
   items.forEach(it=>{const need=it.k==='h'?it.g+40:it.g;if(y-need<110){chunks.push(cur);cur=[];y=700}cur.push(it);y-=it.g});
   if(cur.length)chunks.push(cur);return chunks}
@@ -3489,11 +3514,13 @@ function supPage(e,ch,idx,tot,imgs,k){
     if(it.k==='h'){T(it.t,40,y-8,10,true);y-=14;o+='0.7 G 0.4 w 40 '+(y+2).toFixed(1)+' m 555 '+(y+2).toFixed(1)+' l S\n';y-=10;return}
     if(it.k==='r'){T(it.t,52,y-6,8,false);TR(it.v,8,y-6,false);y-=12;return}
     if(it.k==='n'){T(it.t,52,y-6,7,false);y-=12;return}
+    if(it.k==='x'){T(it.t,52,y-8,8,true);y-=it.g;return}
     if(it.k==='s'){o+='0.88 G 0.3 w 300 '+(y+4).toFixed(1)+' m 555 '+(y+4).toFixed(1)+' l S\n';T(it.t,52,y-7,8,true);TR(it.v,8,y-7,true);y-=it.g;return}
     o+='0.3 G 0.6 w 300 '+(y+3).toFixed(1)+' m 555 '+(y+3).toFixed(1)+' l S\n';T(it.t,52,y-8,9,true);TR(it.v,9,y-8,true);y-=it.g});
   o+='0 g\n';
   T('Superficies en m². Superficie útil = suma de los recintos, una vez descontadas escaleras y huecos de forjado; las escaleras se suman aparte en el total.',40,96,7,false);
   T('Las habitaciones sin medir o sin cerrar no computan. Los huecos de forjado se descuentan pero no se suman al total.',40,87,7,false);
+  T('Las superficies exteriores (terrazas, porches, balcones, patios) se indican aparte, sin cómputos de cubiertas ni cerramientos.',40,78,7,false);
   if(st.firmante)T(st.firmante,40,64,8,false);
   const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
   if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
