@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.0.4',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.0.5',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -1734,7 +1734,7 @@ function gdSolve(){const p=gd.p,g=gd.g,k=g.k||1;g.N.forEach(n=>{delete n.sx;dele
       const A=gd.gm[sa.a],B=gd.gm[sb.b],Va=b.V[lg.a],Vb=b.V[(lg.b+1)%b.m],La=Math.abs((B.x-A.x)*d.x+(B.y-A.y)*d.y)*k,Lf=Math.abs((Vb.x-Va.x)*d.x+(Vb.y-Va.y)*d.y)*k;
       rows.push({c:[[2*ix[sb.b],d.x],[2*ix[sb.b]+1,d.y],[2*ix[sa.a],-d.x],[2*ix[sa.a]+1,-d.y]],b:lg.cm+(La-Lf),w:100,room:r,i:'tot'});any=true})});
   (g.md||[]).forEach(m=>{const A=gd.nm[m.a],B=gd.nm[m.b];if(!A||!B)return;const l=Math.hypot(B.x-A.x,B.y-A.y);if(l<1e-6)return;const dx=(B.x-A.x)/l,dy=(B.y-A.y)/l;
-    rows.push({c:[[2*ix[m.b],dx],[2*ix[m.b]+1,dy],[2*ix[m.a],-dx],[2*ix[m.a]+1,-dy]],b:m.cm,w:60});any=true});
+    rows.push({c:[[2*ix[m.b],dx],[2*ix[m.b]+1,dy],[2*ix[m.a],-dx],[2*ix[m.a]+1,-dy]],b:gdMdAx(m),w:60});any=true});
   gd.skip=skip;gd.collapsed=0;if(!any)return false;
   g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b],l=Math.hypot(B.x-A.x,B.y-A.y);if(l<1e-6)return;const dx=(B.x-A.x)/l,dy=(B.y-A.y)/l;
     rows.push({c:[[2*ix[t.b],-dy],[2*ix[t.b]+1,dx],[2*ix[t.a],dy],[2*ix[t.a]+1,-dx]],b:0,w:100})});
@@ -1803,9 +1803,9 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
   toast(nNew+' recinto(s) nuevo(s)'+(nUpd?' · '+nUpd+' actualizado(s)':'')+(nKeep?' · '+nKeep+' ya medido(s) conservado(s)':'')+(nDel?' · '+nDel+' retirado(s)':'')+(nSkip?' · '+nSkip+' demasiado estrecho(s)':'')+' · '+nLk+' enlace(s)')}
 function gdRoomOf(f){return gd.p.rooms.find(r=>r.gd&&inPoly(r.gd.c,f.poly))||null}
 function gdHitFace(w){const F=gdFaces().inner.filter(f=>inPoly(w,f.poly)).sort((a,b)=>Math.abs(a.A)-Math.abs(b.A));return F[0]||null}
-function gdAsk(tit,lab,def,cb){const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:#0008;z-index:95;display:flex;align-items:center;justify-content:center;padding:14px';
-  m.innerHTML=`<div class="card" style="width:min(380px,100%)"><h3>${esc(tit)}</h3><label>${esc(lab)}</label><input id="gdai" type="text" inputmode="decimal" value="${esc(def)}" style="font-size:18px"><div style="margin-top:10px;display:flex;gap:6px"><button id="gdao" style="flex:1">Aceptar</button><button class="sec" id="gdac" style="flex:1">Cancelar</button></div></div>`;
-  document.body.appendChild(m);const inp=m.querySelector('#gdai');inp.focus();inp.select();const ok=()=>{const v=inp.value;m.remove();cb(v)};
+function gdAsk(tit,lab,def,cb,opts){const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:#0008;z-index:95;display:flex;align-items:center;justify-content:center;padding:14px';
+  m.innerHTML=`<div class="card" style="width:min(380px,100%)"><h3>${esc(tit)}</h3><label>${esc(lab)}</label><input id="gdai" type="text" inputmode="decimal" value="${esc(def)}" style="font-size:18px">${opts&&opts.sel?`<select id="gdasel" style="margin-top:8px;font-size:16px">${opts.sel.map(o=>`<option value="${o[0]}" ${o[0]===opts.val?'selected':''}>${esc(o[1])}</option>`).join('')}</select>${opts.nota?`<div class="mut" style="margin-top:4px">${esc(opts.nota)}</div>`:''}`:''}<div style="margin-top:10px;display:flex;gap:6px"><button id="gdao" style="flex:1">Aceptar</button><button class="sec" id="gdac" style="flex:1">Cancelar</button></div></div>`;
+  document.body.appendChild(m);const inp=m.querySelector('#gdai');inp.focus();inp.select();const ok=()=>{const v=inp.value,sl=m.querySelector('#gdasel'),sv=sl?sl.value:null;m.remove();cb(v,sv)};
   m.querySelector('#gdao').onclick=ok;m.querySelector('#gdac').onclick=()=>m.remove();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}else if(e.key==='Escape')m.remove()}}
 function gdSetMode(m){gd.mode=m;gd.ov.querySelectorAll('[data-m]').forEach(b=>{const on=b.dataset.m===m;b.style.background=on?'#fff':'';b.style.color=on?VTXT:''});gdInfo();gdDraw()}
 function gdInfo(){const g=gd.g,n=gdFaces().inner.length;gd.ov.querySelector('#gdi').textContent=GDH[gd.mode]+'  ·  '+(g.ks?'Escala fijada ('+(g.k).toFixed(2).replace('.',',')+' cm/unidad)':'Sin escala fijada')+' · '+g.T.length+' tabiques · '+n+' recinto(s) cerrado(s)'}
@@ -1831,24 +1831,29 @@ function gdDraw(){if(!gd||!gd.ctx)return;const ctx=gd.ctx,cv=gd.cv,g=gd.g,r=cv.g
     if(dl>80){const lm=Math.hypot(B.x-A.x,B.y-A.y)*k/100,tx=(a.x+b.x)/2-uy*(w/2+9),ty=(b.y+a.y)/2+ux*(w/2+9);ctx.font='11px system-ui';ctx.lineWidth=3;ctx.strokeStyle='#fff';const s=lm.toFixed(2).replace('.',',');ctx.strokeText(s,tx,ty);ctx.fillStyle='#666';ctx.fillText(s,tx,ty);ctx.font='bold 13px system-ui'}});
   (g.md||[]).forEach(m=>{const A=gd.nm[m.a],B=gd.nm[m.b];if(!A||!B)return;const a=X(A),b=X(B),adj=g.T.some(t=>(t.a===m.a&&t.b===m.b)||(t.a===m.b&&t.b===m.a));
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineCap='butt';ctx.lineWidth=adj?Math.max(4,gdTh(g.T.find(t=>(t.a===m.a&&t.b===m.b)||(t.a===m.b&&t.b===m.a))||{})/k*v.z):3;ctx.strokeStyle=adj?'#1565c0':'rgba(21,101,192,.8)';if(!adj)ctx.setLineDash([9,6]);ctx.stroke();ctx.setLineDash([]);ctx.lineCap='round';
-    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,s=(m.cm/100).toFixed(2).replace('.',',');ctx.font='bold 12px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(s,mx,my);ctx.fillStyle='#0d47a1';ctx.fillText(s,mx,my);ctx.font='bold 13px system-ui';
+    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,s=(m.cm/100).toFixed(2).replace('.',',')+(m.f?' (c)':'');ctx.font='bold 12px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(s,mx,my);ctx.fillStyle='#0d47a1';ctx.fillText(s,mx,my);ctx.font='bold 13px system-ui';
     [a,b].forEach(z=>{ctx.beginPath();ctx.arc(z.x,z.y,6,0,7);ctx.fillStyle='#1565c0';ctx.fill()})});
   if(gd.medA&&gd.nm[gd.medA]){const z=X(gd.nm[gd.medA]);ctx.beginPath();ctx.arc(z.x,z.y,11,0,7);ctx.lineWidth=3;ctx.strokeStyle='#e65100';ctx.stroke()}
   const nr=gd.mode==='mov'?7:3.5;g.N.forEach(n=>{const z=X(n);ctx.beginPath();ctx.arc(z.x,z.y,nr,0,7);ctx.fillStyle=gd.mode==='mov'?VTXT:'#666';ctx.fill()});
   if(gd.stroke&&gd.stroke.length>1){ctx.beginPath();gd.stroke.forEach((q,i)=>{const z=X(q);i?ctx.lineTo(z.x,z.y):ctx.moveTo(z.x,z.y)});ctx.lineWidth=3;ctx.strokeStyle=gd.mode==='lap'?'#555':'#c9487f';ctx.stroke()}}
 
+const GDMS=[['cara','A caras interiores (entre muros)'],['eje','A ejes de los muros']],GDMN='A caras: se descuenta medio espesor del muro o tabique perpendicular en cada extremo.';
+function gdMdOff(m){const A=gd.nm[m.a],B=gd.nm[m.b];if(!A||!B)return 0;const l=Math.hypot(B.x-A.x,B.y-A.y)||1,ux=(B.x-A.x)/l,uy=(B.y-A.y)/l;
+  const at=n=>{let th=0;gd.g.T.forEach(t=>{if(t.a!==n.id&&t.b!==n.id)return;const o=gd.nm[t.a===n.id?t.b:t.a];if(!o)return;const dl=Math.hypot(o.x-n.x,o.y-n.y)||1,dx=(o.x-n.x)/dl,dy=(o.y-n.y)/dl;if(Math.abs(dx*ux+dy*uy)<.5)th=Math.max(th,gdTh(t))});return th/2};
+  return at(A)+at(B)}
+const gdMdAx=m=>m.cm+(m.f?gdMdOff(m):0);
 function gdRecompose(){const g=gd.g,k=g.k||1,md=(g.md||[]).filter(m=>gd.nm[m.a]&&gd.nm[m.b]&&m.a!==m.b);if(!md.length)return true;
   const ix={};g.N.forEach((n,i)=>ix[n.id]=i);const nv=2*g.N.length,old=g.N.map(n=>({x:n.x,y:n.y}));
   const dirs=g.T.map(t=>{const A=gd.nm[t.a],B=gd.nm[t.b],l=Math.hypot(B.x-A.x,B.y-A.y);return l<1e-6?null:{t,dx:(B.x-A.x)/l,dy:(B.y-A.y)/l,l}});
   for(let it=0;it<3;it++){const rows=[];
     dirs.forEach(d=>{if(!d)return;const t=d.t;rows.push({c:[[2*ix[t.b],-d.dy],[2*ix[t.b]+1,d.dx],[2*ix[t.a],d.dy],[2*ix[t.a]+1,-d.dx]],b:0,w:1e4})});
-    md.forEach(m=>{const A=gd.nm[m.a],B=gd.nm[m.b],l=Math.hypot(B.x-A.x,B.y-A.y)||1,dx=(B.x-A.x)/l,dy=(B.y-A.y)/l;rows.push({c:[[2*ix[m.b],dx],[2*ix[m.b]+1,dy],[2*ix[m.a],-dx],[2*ix[m.a]+1,-dy]],b:m.cm/k,w:1e3})});
+    md.forEach(m=>{const A=gd.nm[m.a],B=gd.nm[m.b],l=Math.hypot(B.x-A.x,B.y-A.y)||1,dx=(B.x-A.x)/l,dy=(B.y-A.y)/l;rows.push({c:[[2*ix[m.b],dx],[2*ix[m.b]+1,dy],[2*ix[m.a],-dx],[2*ix[m.a]+1,-dy]],b:gdMdAx(m)/k,w:1e3})});
     const lav=dirs.filter(Boolean).reduce((a,d)=>a+d.l,0)/Math.max(1,dirs.filter(Boolean).length),W=lav*lav;
     dirs.forEach(d=>{if(!d)return;const t=d.t,A=gd.nm[t.a],B=gd.nm[t.b],l=Math.hypot(B.x-A.x,B.y-A.y)||1,ux=(B.x-A.x)/l,uy=(B.y-A.y)/l;rows.push({c:[[2*ix[t.b],ux/l],[2*ix[t.b]+1,uy/l],[2*ix[t.a],-ux/l],[2*ix[t.a]+1,-uy/l]],b:1,w:W})});
     g.N.forEach(n=>{rows.push({c:[[2*ix[n.id],1]],b:n.x,w:.001},{c:[[2*ix[n.id]+1,1]],b:n.y,w:.001})});
     const x=gdLin(nv,rows);g.N.forEach((n,i)=>{n.x=x[2*i];n.y=x[2*i+1]})}
   const ok=dirs.every(d=>{if(!d)return true;const A=gd.nm[d.t.a],B=gd.nm[d.t.b],L=(B.x-A.x)*d.dx+(B.y-A.y)*d.dy;return L>Math.max(.25*d.l,2/k)});
-  const res=md.every(m=>{const A=gd.nm[m.a],B=gd.nm[m.b],d=Math.hypot(B.x-A.x,B.y-A.y)*k;return Math.abs(d-m.cm)<=Math.max(8,.03*m.cm)});
+  const res=md.every(m=>{const A=gd.nm[m.a],B=gd.nm[m.b],d=Math.hypot(B.x-A.x,B.y-A.y)*k;return Math.abs(d-gdMdAx(m))<=Math.max(8,.03*m.cm)});
   if(!ok||!res){g.N.forEach((n,i)=>{n.x=old[i].x;n.y=old[i].y});gdChanged();return false}
   {const par={x:{},y:{}};const fd=(c,i)=>{while(par[c][i]!==i)i=par[c][i]=par[c][par[c][i]];return i};g.N.forEach(n=>{par.x[n.id]=n.id;par.y[n.id]=n.id});
     dirs.forEach(d=>{if(!d)return;if(Math.abs(d.dx)<1e-3)par.x[fd('x',d.t.a)]=fd('x',d.t.b);else if(Math.abs(d.dy)<1e-3)par.y[fd('y',d.t.a)]=fd('y',d.t.b)});
@@ -1858,18 +1863,21 @@ function gdMedTap(w,tol){const g=gd.g,k=g.k||1,unit=localStorage.getItem('planos
   const n=gdNearNode(w,tol*1.6);
   if(!n){let hit=null,bd=tol;(g.md||[]).forEach(m=>{const A=gd.nm[m.a],B=gd.nm[m.b];if(!A||!B)return;const dx=B.x-A.x,dy=B.y-A.y,l2=dx*dx+dy*dy||1;let u=((w.x-A.x)*dx+(w.y-A.y)*dy)/l2;u=Math.max(0,Math.min(1,u));const d=Math.hypot(A.x+u*dx-w.x,A.y+u*dy-w.y);if(d<bd){bd=d;hit=m}});
     gd.medA=null;
-    if(hit){const m=hit;gdAsk('Medida entre nodos','Distancia real en '+unit+' (vacío = borrar)',String(unit==='m'?m.cm/100:m.cm).replace('.',','),v=>{if(String(v).trim()===''){gdPush();g.md=g.md.filter(x=>x!==m);gdInfo();gdDraw();return}
-      const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}const old=m.cm;gdPush();m.cm=cm;if(!gdRecompose()){m.cm=old;gd.undo.pop();toast('Esa medida contradice otras: no se ha aplicado')}gdInfo();gdDraw()})}
+    if(hit){const m=hit;gdAsk('Medida entre nodos','Distancia real en '+unit+' (vacío = borrar)',String(unit==='m'?m.cm/100:m.cm).replace('.',','),(v,md2)=>{if(String(v).trim()===''){gdPush();g.md=g.md.filter(x=>x!==m);gdInfo();gdDraw();return}
+      const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}const old=m.cm,oldf=m.f;gdPush();m.cm=cm;m.f=md2==='cara'?1:0;try{localStorage.setItem('planos_mdm',md2)}catch(_){}if(!gdRecompose()){m.cm=old;m.f=oldf;gd.undo.pop();toast('Esa medida contradice otras: no se ha aplicado')}gdInfo();gdDraw()},{sel:GDMS,val:m.f?'cara':'eje',nota:GDMN})}
     gdDraw();return}
   if(!gd.medA){gd.medA=n.id;gdDraw();return}
   if(gd.medA===n.id){gd.medA=null;gdDraw();return}
   const A=gd.nm[gd.medA],B=n,a=A.id,b=B.id,len=Math.hypot(B.x-A.x,B.y-A.y);gd.medA=null;gdDraw();
   const prev=(g.md||[]).find(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
-  gdAsk('Medida entre nodos','Distancia real entre ejes en '+unit,g.ks?String(unit==='m'?(prev?prev.cm:len*k)/100:(prev?prev.cm:len*k)).replace('.',',').replace(/(\,\d{2})\d+/,'$1'):'',v=>{const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}
-    const oldPrev=prev?prev.cm:null;gdPush();g.md=g.md||[];if(prev)prev.cm=cm;else g.md.push({a,b,cm});
-    if(!g.ks){g.k=cm/len;g.ks=true;toast('Escala fijada con esta medida: '+g.k.toFixed(2).replace('.',',')+' cm por unidad')}
-    else if(!gdRecompose()){if(prev)prev.cm=oldPrev;else g.md.pop();gd.undo.pop();toast('Esa medida contradice las anteriores o deformaría el boceto: no se ha aplicado')}
-    gdInfo();gdDraw()})}
+  const m0=localStorage.getItem('planos_mdm')||'cara',off0=gdMdOff({a,b,f:1}),sk=len*k,pre=prev?prev.cm:(m0==='cara'?Math.max(1,sk-off0):sk),fm=x=>String(unit==='m'?x/100:x).replace('.',',').replace(/(\,\d{2})\d+/,'$1');
+  gdAsk('Medida entre nodos','Distancia real en '+unit,(g.ks||prev)?fm(pre):'',(v,md2)=>{const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}
+    const f=md2==='cara'?1:0;try{localStorage.setItem('planos_mdm',md2)}catch(_){}
+    const oldPrev=prev?{cm:prev.cm,f:prev.f}:null;gdPush();g.md=g.md||[];if(prev){prev.cm=cm;prev.f=f}else g.md.push({a,b,cm,f});
+    if(!g.ks){g.k=(cm+(f?off0:0))/len;g.ks=true;toast('Escala fijada con esta medida: '+g.k.toFixed(2).replace('.',',')+' cm por unidad')}
+    else if(!gdRecompose()){if(prev){prev.cm=oldPrev.cm;prev.f=oldPrev.f}else g.md.pop();gd.undo.pop();toast('Esa medida contradice las anteriores o deformaría el boceto: no se ha aplicado')}
+    gdInfo();gdDraw()},{sel:GDMS,val:prev?(prev.f?'cara':'eje'):m0,nota:GDMN})}
+
 function gdHitDoor(w,tol){let best=null,bd=tol;gd.g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b];(t.d||[]).forEach(d=>{const q={x:A.x+(B.x-A.x)*d.t,y:A.y+(B.y-A.y)*d.t},dd=Math.hypot(q.x-w.x,q.y-w.y);if(dd<bd){bd=dd;best={t,d}}})});return best}
 function gdTap(s){const w={x:(s.x-gd.v.x)/gd.v.z,y:(s.y-gd.v.y)/gd.v.z},z=gd.v.z,tol=16/z,g=gd.g,m=gd.mode;
   if(m==='bor'){const hd=gdHitDoor(w,Math.max(tol,gdDoorW()/(g.k||1)/2));if(hd){gdPush();hd.t.d=hd.t.d.filter(x=>x!==hd.d);gdDraw();return}

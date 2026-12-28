@@ -38,7 +38,7 @@ Sirve para levantar de una vez la distribución de una planta y medirla después
 
 **2. Escala.** Con la herramienta **Escala** se toca un tramo y se da su medida real. Hasta entonces la escala es provisional.
 
-**3. Premedición entre nodos.** Una vez fijada la escala, con **📐 Medir** se tocan dos nodos cualesquiera (por ejemplo, el largo de un pasillo) y se escribe su distancia real entre ejes. El tramo o la línea se marcan en azul y el boceto se estira o comprime para ajustarse, repartiendo la deformación de forma proporcional entre los recintos aún sin medir y manteniendo los nodos y la ortogonalidad. No hay límite de medidas: con unas 9 o 10 repartidas en las dos direcciones, el boceto queda bien proporcionado antes de medir recinto a recinto. Si una medida contradice las anteriores no se aplica, y se avisa. Tocar una medida azul permite cambiarla o borrarla (con el campo vacío), y mover un nodo retira las medidas que lo usan.
+**3. Premedición entre nodos.** Una vez fijada la escala, con **📐 Medir** se tocan dos nodos cualesquiera (por ejemplo, el largo de un pasillo) y se escribe su distancia real. En el propio cuadro se elige si la medida es **a caras interiores** (lo habitual con el láser: se descuenta medio espesor del muro o tabique perpendicular en cada extremo) o **a ejes** de los muros; la app recuerda la última elección y las medidas a caras se rotulan con «(c)». El tramo o la línea se marcan en azul y el boceto se estira o comprime para ajustarse, repartiendo la deformación de forma proporcional entre los recintos aún sin medir y manteniendo los nodos y la ortogonalidad. No hay límite de medidas: con unas 9 o 10 repartidas en las dos direcciones, el boceto queda bien proporcionado antes de medir recinto a recinto. Si una medida contradice las anteriores no se aplica, y se avisa. Tocar una medida azul permite cambiarla o borrarla (con el campo vacío), y mover un nodo retira las medidas que lo usan.
 
 **4. Generar recintos.** Cada espacio cerrado se convierte en un recinto, ya enlazado a los contiguos por sus puertas o por la pared que comparten. Los recintos medidos se sombrean en verde. Al tocar un recinto se abre su ficha para medirlo y editarlo.
 
@@ -149,6 +149,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.0.5 (28/12/2026)
+- **Premedición a caras interiores:** las medidas entre nodos se pueden dar a caras interiores (por defecto) o a ejes. En el primer caso se descuenta medio espesor del muro o tabique perpendicular en cada extremo, con los espesores reales del boceto. Las medidas anteriores se mantienen a ejes.
+
 ### v3.0.4 (28/12/2026)
 - **Huecos en lados cortos:** puertas, correderas, dobles, huecos sin carpintería y ventanas ya no se rechazan si la medida por defecto no cabe. Se coloca el hueco más ancho que quepa (mínimo 0,20 m) y se edita después.
 - **⧉ Copiar hueco:** nueva herramienta en el grupo Huecos para colocar copias iguales de un hueco ya puesto, tocando los lados.
