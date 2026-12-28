@@ -149,7 +149,11 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.0.8 (28/12/2026)
+- Corrección de texto: la ayuda de la herramienta **Medir** del boceto seguía diciendo «entre ejes» y ahora indica que se elige entre caras interiores y ejes.
+
 ### v3.0.7 (28/12/2026)
+- **Guía de uso** (`guia.pdf`) rehecha para la v3.0.7: planta boceto, premedición, Restituir, copiar huecos, corredera doble, lados cortos, lados curvos, caracol y todo lo anterior, con capturas nuevas.
 - **Puerta corredera doble (PCD):** nuevo botón **⇄⇄ Corredera doble** en el grupo Huecos. Son dos hojas que se embuten en el muro, una a cada lado del hueco, por lo que ocupan medio ancho de pared a cada lado. Se dibuja con las dos cajas de embutir y las hojas en dos carriles. Lleva su propio código (PCD1, PCD2…), cuenta como dos hojas en la tabla de huecos, sale en el resumen de carpinterías y se puede copiar. En el DXF se exporta la línea de las hojas completa.
 
 ### v3.0.6 (28/12/2026)
