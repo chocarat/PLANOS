@@ -149,6 +149,10 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.3.1 (29/12/2026)
+- **∠ Ángulo, sistemas ortogonales completos.** Al definir un ángulo, el tabique o muro arrastra a todos los que le «atacan» de forma casi ortogonal (hasta 12°) y a los que le salen alineados, y estos a los suyos, hasta formar un sistema entero. Pueden convivir varios sistemas que se cruzan. Funciona también con un boceto dibujado ortogonal: al dar el ángulo gira el sistema menor (el que tiene menos tramos) y el mayor se queda en los ejes. Con la herramienta activa, los tramos del sistema girado se marcan en naranja.
+- **Los recintos generados recuerdan los ángulos definidos.** El lado que arranca en un vértice con ángulo definido queda marcado y el botón ⊾ Recuadrado del croquizador ya no lo fuerza a 90° ni alinea con los ejes un recinto que tenga ángulos definidos.
+
 ### v3.3.0 (29/12/2026)
 - **Planta boceto: herramienta ∠ Ángulo.** Para tabiques y muros que giran (esquina de fachadas no ortogonal, quiebros). Se toca el vértice, se miden a cara un tramo sobre cada tabique (a y b) y la distancia entre sus extremos (c), y la app calcula el ángulo (ley del coseno). También admite escribir el ángulo en grados. El boceto gira el tabique y arrastra con él los que le salen casi perpendiculares o alineados (hasta unos 7°), que quedan exactos. Si el ángulo contradice el resto del boceto, no se aplica y se avisa. El ángulo se ve en naranja sobre el vértice y se puede editar o quitar; mover un nodo que lo usa lo retira. Los recintos generados llevan esos ángulos. Queda pendiente la herramienta equivalente en el croquizador de un recinto.
 

@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.3.0',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.3.1',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -856,9 +856,9 @@ function croquizar(rid,linkTo,back){
   q('#czQ').onclick=()=>{if(!cz.room){toast('Dibuja primero la habitación');return}
     const R=cz.room,E=R.edges,n=E.length,TL=10*Math.PI/180,R2=Math.PI/2;pushUndo();let k=0,mx=0;
     let an=0,ad=9;E.forEach((e,i)=>{const dv=Math.abs(angDiff(e.ang,Math.round(e.ang/R2)*R2));if(dv<ad-1e-9){ad=dv;an=i}});
-    if(ad<=TL){const tg=Math.round(E[an].ang/R2)*R2;if(ad>1e-6){E[an].ang=tg;k++;mx=Math.max(mx,ad)}}
+    if(ad<=TL&&!E.some(e=>e.af)){const tg=Math.round(E[an].ang/R2)*R2;if(ad>1e-6){E[an].ang=tg;k++;mx=Math.max(mx,ad)}}
     for(let q2=1;q2<n;q2++){const i=(an+q2)%n,pv=(i-1+n)%n;let t=E[i].ang-E[pv].ang;t=Math.atan2(Math.sin(t),Math.cos(t));
-      if(Math.abs(Math.abs(t)-R2)<=TL){const tg=E[pv].ang+(t>0?R2:-R2),dv=angDiff(E[i].ang,tg);if(dv>1e-6){E[i].ang=tg;k++;mx=Math.max(mx,dv)}}}
+      if(Math.abs(Math.abs(t)-R2)<=TL&&!E[i].af){const tg=E[pv].ang+(t>0?R2:-R2),dv=angDiff(E[i].ang,tg);if(dv>1e-6){E[i].ang=tg;k++;mx=Math.max(mx,dv)}}}
     R.sq=true;cz.dirty=true;draw();
     toast('⊾ Recuadrado · '+(k?k+' ángulo(s) corregido(s), desvío máx '+(mx*180/Math.PI).toFixed(1).replace('.',',')+'°':'los ángulos ya estaban a 90°')+' · el cierre se reparte ajustando longitudes')};
   const GM={caracol:'e',curva:'h',det:'e',nodo:'h',quitar:'h',larga:'h',muro:'h',esp:'h',puerta:'o',pcorr:'o',pcdob:'o',pcext:'o',phue:'o',pdoble:'o',tramo:'e',ventana:'o',armario:'o',copia:'o',pilar:'e',hueco:'e',nota:'e',sanit:'e'};
@@ -1795,7 +1795,7 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
   B.forEach((x,fi)=>{if(!x.b)return;x.b.seq.forEach((s,i)=>{s.t.forEach(tid=>{const t=gd.g.T.find(q=>q.id===tid);(t.d||[]).forEach(d=>{const Lc=Math.hypot(x.b.V[(i+1)%x.b.m].x-x.b.V[i].x,x.b.V[(i+1)%x.b.m].y-x.b.V[i].y)*k;(doors[d.id]=doors[d.id]||{w:W0}).w=Math.min(doors[d.id].w,Lc-10)})})})});
   let cnt=p.rooms.filter(r=>r.gd).length;
   B.forEach((x,fi)=>{if(!x.b||x.keep)return;const {V,D,seq,m}=x.b,r=x.room,bb=bboxOf(V),diag=Math.max(1,Math.hypot(bb.c-bb.a,bb.d-bb.b)),fct=400/diag;
-    r.edges=seq.map((s,i)=>{const a=V[i],b=V[(i+1)%m];return {ang:Math.atan2(b.y-a.y,b.x-a.x),lenPx:Math.hypot(b.x-a.x,b.y-a.y)*fct,cm:null,esp:Math.round(s.th*10)/10,tipo:s.ext?'muro':'tab'}});
+    const anV=new Set((g.an||[]).map(q=>q.v));r.edges=seq.map((s,i)=>{const a=V[i],b=V[(i+1)%m],e={ang:Math.atan2(b.y-a.y,b.x-a.x),lenPx:Math.hypot(b.x-a.x,b.y-a.y)*fct,cm:null,esp:Math.round(s.th*10)/10,tipo:s.ext?'muro':'tab'};if(anV.has(s.a))e.af=1;return e});
     const oldOps=(r.openings||[]).filter(o=>o.gdid&&o.ed);r.gs=k/fct;r.longs=[];r.pilares=[];r.huecos=[];r.tramos=[];r.openings=[];
     seq.forEach((s,i)=>s.t.forEach(tid=>{const t=g.T.find(q=>q.id===tid),A=(gd.gm||gd.nm)[t.a],Bn=(gd.gm||gd.nm)[t.b];(t.d||[]).forEach(d=>{const w=doors[d.id].w;if(w<40)return;const C={x:A.x+(Bn.x-A.x)*d.t,y:A.y+(Bn.y-A.y)*d.t},Lc=Math.hypot(V[(i+1)%m].x-V[i].x,V[(i+1)%m].y-V[i].y)*k;
       let pos=((C.x-V[i].x)*D[i].x+(C.y-V[i].y)*D[i].y)*k-w/2;pos=Math.max(5,Math.min(Lc-w-5,pos));r.openings.push({id:'g'+d.id,edge:i,pos:Math.round(pos*10)/10,w:Math.round(w*10)/10,tipo:'puerta',sub:'abatible',sw:0,gdid:d.id})})}));
@@ -1908,22 +1908,26 @@ function gdAnRes(an){const nm=gd.nm,V=nm[an.v];if(!V)return null;
   const inc=gd.g.T.filter(t=>t.a===an.v||t.b===an.v).map(t=>{const o=nm[t.a===an.v?t.b:t.a];return o?{t,o,ang:Math.atan2(o.y-V.y,o.x-V.x)}:null}).filter(Boolean);
   const pick=id=>{const N=nm[id];if(!N)return null;const ref=Math.atan2(N.y-V.y,N.x-V.x);let best=null,bd=1e9;inc.forEach(c=>{const d=angDiff(c.ang,ref);if(d<bd){bd=d;best=c}});return best&&bd<.35?best:null};
   const A=pick(an.a),B=pick(an.b);return(A&&B&&A!==B)?{V,A,B}:null}
-function gdAngFrames(){const g=gd.g,nm=gd.nm,res=(g.an||[]).map(a=>({a,r:gdAnRes(a)})),obl=new Set(),junc=[];
+function gdAngFrames(){const g=gd.g,nm=gd.nm,res=(g.an||[]).map(a=>({a,r:gdAnRes(a)})),obl=new Set(),junc=[],comps=[],compOf=new Map();
   const inc={};g.T.forEach(t=>{(inc[t.a]=inc[t.a]||[]).push(t);(inc[t.b]=inc[t.b]||[]).push(t)});
   const key=(v,t1,t2)=>v+'|'+[t1.id,t2.id].sort().join('|'),expl=new Set();res.forEach(x=>{if(x.r)expl.add(key(x.r.V.id,x.r.A.t,x.r.B.t))});
-  const far=(t,v)=>nm[t.a===v?t.b:t.a],TOL=7*Math.PI/180;
-  const rel=(v,t1,t2)=>{const V=nm[v],P1=far(t1,v),P2=far(t2,v);if(!V||!P1||!P2)return 0;const a1=Math.atan2(P1.y-V.y,P1.x-V.x),a2=Math.atan2(P2.y-V.y,P2.x-V.x),d=angDiff(a1,a2);
-    if(Math.abs(d-Math.PI/2)<=TOL)return 1;if(d>=Math.PI-TOL)return 2;return 0};
-  const seen=new Set();
-  res.forEach(x=>{if(!x.r)return;[x.r.A.t,x.r.B.t].forEach(seed=>{if(seen.has(seed.id))return;const comp=[],q=[seed];seen.add(seed.id);
-    while(q.length){const t=q.pop();comp.push(t);[t.a,t.b].forEach(v=>{(inc[v]||[]).forEach(t2=>{if(t2===t||expl.has(key(v,t,t2)))return;const r=rel(v,t,t2);if(!r)return;
-      if(!junc.some(j=>j.v===v&&((j.t1===t&&j.t2===t2)||(j.t1===t2&&j.t2===t))))junc.push({v,t1:t,t2,r});
-      if(!seen.has(t2.id)){seen.add(t2.id);q.push(t2)}})})}
-    let sx=0,sy=0;comp.forEach(t=>{const A=nm[t.a],B=nm[t.b];if(!A||!B)return;const f=Math.atan2(B.y-A.y,B.x-A.x);sx+=Math.cos(4*f);sy+=Math.sin(4*f)});
-    const psi=Math.atan2(sy,sx)/4;if(Math.abs(psi)>TOL)comp.forEach(t=>obl.add(t.id));
-    })});
-  junc.forEach(j=>{j.obl=obl.has(j.t1.id)});
-  return {res,obl,junc:junc.filter(j=>j.obl)}}
+  const far=(t,v)=>nm[t.a===v?t.b:t.a],TOLA=12*Math.PI/180,TOL=7*Math.PI/180;
+  const rel=(v,t1,t2)=>{const V=nm[v],P1=far(t1,v),P2=far(t2,v);if(!V||!P1||!P2)return 0;const d=angDiff(Math.atan2(P1.y-V.y,P1.x-V.x),Math.atan2(P2.y-V.y,P2.x-V.x));
+    if(Math.abs(d-Math.PI/2)<=TOLA)return 1;if(d>=Math.PI-TOL)return 2;return 0};
+  const addJ=(v,t1,t2,r)=>{if(!junc.some(j=>j.v===v&&((j.t1===t1&&j.t2===t2)||(j.t1===t2&&j.t2===t1))))junc.push({v,t1,t2,r})};
+  res.forEach(x=>{if(!x.r)return;[x.r.A.t,x.r.B.t].forEach(seed=>{if(compOf.has(seed.id))return;const c={ts:[],axis:true,rel:false},q=[seed];compOf.set(seed.id,c);
+    const take=t2=>{if(!compOf.has(t2.id)){compOf.set(t2.id,c);q.push(t2)}};
+    while(q.length){const t=q.pop();c.ts.push(t);
+      [t.a,t.b].forEach(v=>{const here=(inc[v]||[]).filter(t2=>t2!==t&&!expl.has(key(v,t,t2)));
+        const col=here.filter(t2=>rel(v,t,t2)===2);
+        col.forEach(t2=>{addJ(v,t,t2,2);take(t2)});
+        if(col.length)here.forEach(t2=>{if(!col.includes(t2)&&rel(v,t,t2)===1){addJ(v,t,t2,1);take(t2)}})})}
+    let sx=0,sy=0;c.ts.forEach(t=>{const A=nm[t.a],B=nm[t.b];if(!A||!B)return;const f=Math.atan2(B.y-A.y,B.x-A.x);sx+=Math.cos(4*f);sy+=Math.sin(4*f)});
+    c.axis=Math.abs(Math.atan2(sy,sx)/4)<=TOL;comps.push(c)})});
+  res.forEach(x=>{if(!x.r)return;const cA=compOf.get(x.r.A.t.id),cB=compOf.get(x.r.B.t.id);if(!cA||!cB)return;
+    if(cA!==cB&&cA.axis&&cB.axis&&Math.abs(x.a.th-Math.PI/2)>TOL){(cB.ts.length>cA.ts.length?cA:cB).rel=true}});
+  comps.forEach(c=>{if(c.rel||!c.axis)c.ts.forEach(t=>obl.add(t.id))});
+  return {res,obl,junc:junc.filter(j=>obl.has(j.t1.id))}}
 function gdAngles(){const g=gd.g;if(!(g.an||[]).length)return true;gdChanged();
   const F0=gdAngFrames();const bad=F0.res.filter(x=>!x.r).length;
   if(bad){g.an=g.an.filter((a,i)=>F0.res[i].r);toast('Se han quitado '+bad+' ángulo(s) cuyos tabiques ya no existen')}
@@ -1986,7 +1990,9 @@ function gdAngOpen(v,a,b){const g=gd.g,ex=g.an.find(x=>x.v===v&&((x.a===a&&x.b==
     let ok=false;try{ok=gdAngles()}catch(er){console.error(er)}
     if(!ok){gdUndo();toast('Ese ángulo contradice el resto del boceto (¿falta el ángulo del otro extremo?): no se ha aplicado');return}
     gdInfo();gdDraw();toast('Ángulo aplicado: '+fAng(r.th))})}
-function gdAngDraw(ctx,X){const g=gd.g;(g.an||[]).forEach(a=>{const r=gdAnRes(a);if(!r)return;const zV=X(r.V),zA=X(r.A.o),zB=X(r.B.o);
+function gdAngDraw(ctx,X){const g=gd.g;
+  if(gd.mode==='ang'&&(g.an||[]).length){try{gdAngFrames().obl.forEach(id=>{const t=g.T.find(q=>q.id===id);if(!t)return;const A=gd.nm[t.a],B=gd.nm[t.b];if(!A||!B)return;const a=X(A),b=X(B);ctx.save();ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineWidth=9;ctx.strokeStyle='rgba(230,81,0,.28)';ctx.stroke();ctx.restore()})}catch(_){}}
+  (g.an||[]).forEach(a=>{const r=gdAnRes(a);if(!r)return;const zV=X(r.V),zA=X(r.A.o),zB=X(r.B.o);
   const fa=Math.atan2(zA.y-zV.y,zA.x-zV.x);let d=Math.atan2(zB.y-zV.y,zB.x-zV.x)-fa;d=Math.atan2(Math.sin(d),Math.cos(d));const R=26;
   ctx.beginPath();ctx.moveTo(zV.x,zV.y);ctx.arc(zV.x,zV.y,R,fa,fa+d,d<0);ctx.closePath();ctx.fillStyle='rgba(230,81,0,.18)';ctx.fill();
   ctx.beginPath();ctx.arc(zV.x,zV.y,R,fa,fa+d,d<0);ctx.lineWidth=2.5;ctx.strokeStyle='#e65100';ctx.stroke();
