@@ -149,6 +149,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.2.2 (29/12/2026)
+- **Corrección del DXF:** el estilo de texto Arial llevaba un dato extra que AutoCAD rechazaba («Grupo desconocido 1001 para tabla») y descartaba el dibujo. Se elimina y el estilo queda como `arial.ttf`.
+
 ### v3.2.1 (29/12/2026)
 - **Símbolos de la plantilla también en pantalla:** el croquizador, «Ver planta completa» y la planta conjunta dibujan ahora puertas (hoja de 3 cm, marcos de 4 cm, arco), ventanas (marcos, vidrio, alféizar) y sanitarios (WC, bidé, lavabo, bañera y plato de ducha) con el mismo dibujo que el PDF y el DXF.
 - **DXF con letra Arial:** se define el estilo de texto «Arial» (arial.ttf), igual que el de tu plantilla, y se asigna a las etiquetas de recinto, a las referencias de huecos y al resto de textos.
