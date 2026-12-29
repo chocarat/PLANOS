@@ -111,7 +111,7 @@ En la planta conjunta editable, **⇄ Restituir** resuelve los pequeños descuad
 - **Trazo:** se dibuja una línea recta sobre el eje de una pared. Los lados cercanos y casi paralelos se alinean a ella, y las caras enfrentadas se unen en una sola pared. Antes de aplicar se listan los lados captados y cuánto se mueve cada uno. Con dos dedos se mueve y se amplía el plano.
 
 ### PDF y DXF
-- **PDF A4 a escala:** portada opcional con los datos generales, el plano de situación y la fotografía principal; una hoja por planta conjunta y por habitación, con cotas interiores, huecos con su referencia, barra de 1 m y datos del estudio; hojas de detalles y de fotos; fichas de croquis; resumen de carpinterías, resumen de superficies y ficha de huecos.
+- **PDF A4 a escala:** portada opcional con los datos generales, el plano de situación y la fotografía principal; plantas conjuntas, resumen de superficies, resumen de carpinterías y ficha de huecos, y después una hoja por habitación (croquis a 1:75–1:100 con cotas interiores, huecos con su referencia, barra de 1 m y fotos en miniatura debajo), hojas de detalles y de fotos sobrantes, y al final las fichas de croquis y fotocroquis. La planta conjunta puede colorearse por tipo de recinto.
 - **DXF** de la planta conjunta en formato R12, en metros y a escala 1:1, con capas (muros y tabiques fundidos, huecos, puertas, ventanas, armarios, sanitarios, pilares, antepechos, barandillas, escaleras, cotas y textos). Los lados curvos, los muros curvos, las ventanas sobre curvas y los barridos de puerta se exportan como arcos reales, y la escalera de caracol con su circunferencia y su poste como círculos.
 
 ### Carpeta de guardado
@@ -149,6 +149,12 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.4.0 (29/12/2026)
+- **PDF, nuevo orden de hojas:** portada, plantas conjuntas, resumen de superficies, resumen de carpinterías, ficha de huecos, fichas de habitación (por plantas) y, al final, croquis y fotocroquis.
+- **Hoja de habitación compacta:** el croquis va arriba, a escala entre 1:75 y 1:100 siempre que cabe (si no, 1:125, 1:150…), y debajo las fotografías en miniatura, de 3 en 3 y hasta 3 filas (9 fotos). Si el recinto cabe mejor, el plano se gira 90° (los textos siguen horizontales) y la hoja lo indica. Las fotos que sobren pasan a hojas aparte (12 por página).
+- **Color por tipo de recinto en la planta conjunta (solo PDF):** botón 🎨 Color en la tarjeta de la planta conjunta. Tonos pastel suaves y leyenda. El tipo se deduce del nombre o se asigna con el nuevo modo 🎨 Tipos del visor de la planta conjunta; se conserva al rehacer.
+- **Portada:** el título pasa a «LEVANTAMIENTO PLANIMÉTRICO».
+
 ### v3.3.1 (29/12/2026)
 - **∠ Ángulo, sistemas ortogonales completos.** Al definir un ángulo, el tabique o muro arrastra a todos los que le «atacan» de forma casi ortogonal (hasta 12°) y a los que le salen alineados, y estos a los suyos, hasta formar un sistema entero. Pueden convivir varios sistemas que se cruzan. Funciona también con un boceto dibujado ortogonal: al dar el ángulo gira el sistema menor (el que tiene menos tramos) y el mayor se queda en los ejes. Con la herramienta activa, los tramos del sistema girado se marcan en naranja.
 - **Los recintos generados recuerdan los ángulos definidos.** El lado que arranca en un vértice con ángulo definido queda marcado y el botón ⊾ Recuadrado del croquizador ya no lo fuerza a 90° ni alinea con los ejes un recinto que tenga ángulos definidos.
