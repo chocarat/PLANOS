@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.2.0',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.2.1',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -930,14 +930,16 @@ function croquizar(rid,linkTo,back){
       const LM=lmap();
       if(c.hasScale)(cz.room.openings||[]).forEach((o,oi)=>{const f=cz.tr.k*cz.view.z,g=opSegs(c,tt,o,2.5/f);if(!g)return;
         const poly=pts=>{ctx.beginPath();pts.forEach((q,i)=>{const s2=S2(q);i?ctx.lineTo(s2.x,s2.y):ctx.moveTo(s2.x,s2.y)})};
-        if(!g.ar){poly(g.gap);ctx.closePath();ctx.fillStyle='#fff';ctx.fill()}
+        const tpl=opHasTpl(o,g);
+        if(!g.ar&&!tpl){poly(g.gap);ctx.closePath();ctx.fillStyle='#fff';ctx.fill()}
         ctx.lineWidth=1.5;ctx.strokeStyle='#5a0a33';
-        if(g.ar&&o.sn){sanDraw(ctx,san(o,g.ar.rect),(pp,cl)=>{poly(pp);if(cl)ctx.closePath()})}
+        if(tpl){opCanvas(ctx,o,g,S2,false)}
+        else if(g.ar&&o.sn){sanDraw(ctx,san(o,g.ar.rect),(pp,cl)=>{poly(pp);if(cl)ctx.closePath()})}
         else if(g.ar){const A2=g.ar;poly(A2.rect);ctx.closePath();ctx.fillStyle='#efe6d2';ctx.fill();ctx.stroke();poly([A2.rect[0],A2.rect[2]]);ctx.stroke();poly([A2.rect[1],A2.rect[3]]);ctx.stroke();
           A2.parts.forEach(pp=>{poly(pp);ctx.closePath();ctx.fillStyle='#d9a9c0';ctx.fill();ctx.stroke()});
           const mc=S2({x:(A2.rect[0].x+A2.rect[2].x)/2,y:(A2.rect[0].y+A2.rect[2].y)/2}),tx=(o.w/100).toFixed(2).replace('.',',');ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(tx,mc.x,mc.y);ctx.fillStyle='#5a0a33';ctx.fillText(tx,mc.x,mc.y)}
         else g.jambs.forEach(j=>{poly(j);ctx.stroke()});
-        if(g.ar){}else if((o.tipo==='ventana'||o.sub==='cext')){ctx.strokeStyle=o.sub==='cext'?'#5a0a33':'#1565c0';g.lines.forEach(l=>{poly(l);ctx.stroke()})}
+        if(g.ar||tpl){}else if((o.tipo==='ventana'||o.sub==='cext')){ctx.strokeStyle=o.sub==='cext'?'#5a0a33':'#1565c0';g.lines.forEach(l=>{poly(l);ctx.stroke()})}
         else if(g.pocket){poly(g.pocket);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.save();ctx.setLineDash([3,2]);ctx.strokeStyle='#5a0a33';ctx.lineWidth=1;ctx.stroke();ctx.restore();ctx.strokeStyle='#5a0a33';ctx.lineWidth=2;poly(g.leaf);ctx.stroke()}
         else if(g.leaves){ctx.strokeStyle='#5a0a33';ctx.lineWidth=2;g.leaves.forEach(l=>{poly(l);ctx.stroke()});ctx.strokeStyle='#8a5a70';ctx.lineWidth=1;g.arcs.forEach(a=>{poly(a);ctx.stroke()})}
         else if(g.leaf){ctx.strokeStyle='#5a0a33';ctx.lineWidth=2;poly(g.leaf);ctx.stroke();ctx.strokeStyle='#8a5a70';ctx.lineWidth=1;poly(g.arc);ctx.stroke()}
@@ -2932,11 +2934,11 @@ function cotasGenPdf(gs,X,Y,bb){
   const txtV=(t,x,cy)=>`BT /F1 ${SZ} Tf 0 1 -1 0 ${f1(x)} ${f1(cy-tw(t)/2)} Tm (${latin(t)}) Tj ET\n`;
   const dimH=(a,b,ext,lineY,up)=>{const xa=X({x:a}),xb=X({x:b}),t=mG(b-a);let s='';
     if(ext!=null)s+=`0.55 G 0.3 w ${f1(xa)} ${f1(ext)} m ${f1(xa)} ${f1(lineY+up*2)} l S ${f1(xb)} ${f1(ext)} m ${f1(xb)} ${f1(lineY+up*2)} l S\n`;
-    s+=`0.2 0.05 0.12 RG 0.5 w ${f1(xa)} ${f1(lineY)} m ${f1(xb)} ${f1(lineY)} l S ${f1(xa)} ${f1(lineY-3)} m ${f1(xa)} ${f1(lineY+3)} l S ${f1(xb)} ${f1(lineY-3)} m ${f1(xb)} ${f1(lineY+3)} l S\n`;
+    s+=`0 0 0 RG 0.15 w ${f1(xa)} ${f1(lineY)} m ${f1(xb)} ${f1(lineY)} l S ${f1(xa)} ${f1(lineY-3)} m ${f1(xa)} ${f1(lineY+3)} l S ${f1(xb)} ${f1(lineY-3)} m ${f1(xb)} ${f1(lineY+3)} l S\n`;
     if(xb-xa>=tw(t)+3)s+=txtH(t,(xa+xb)/2,up>0?lineY+2:lineY-SZ-1);return s};
   const dimV=(a,b,ext,lineX,sg)=>{const ya=Y({y:a}),yb=Y({y:b}),t=mG(b-a);let s='';
     if(ext!=null)s+=`0.55 G 0.3 w ${f1(ext)} ${f1(ya)} m ${f1(lineX+sg*2)} ${f1(ya)} l S ${f1(ext)} ${f1(yb)} m ${f1(lineX+sg*2)} ${f1(yb)} l S\n`;
-    s+=`0.2 0.05 0.12 RG 0.5 w ${f1(lineX)} ${f1(ya)} m ${f1(lineX)} ${f1(yb)} l S ${f1(lineX-3)} ${f1(ya)} m ${f1(lineX+3)} ${f1(ya)} l S ${f1(lineX-3)} ${f1(yb)} m ${f1(lineX+3)} ${f1(yb)} l S\n`;
+    s+=`0 0 0 RG 0.15 w ${f1(lineX)} ${f1(ya)} m ${f1(lineX)} ${f1(yb)} l S ${f1(lineX-3)} ${f1(ya)} m ${f1(lineX+3)} ${f1(ya)} l S ${f1(lineX-3)} ${f1(yb)} m ${f1(lineX+3)} ${f1(yb)} l S\n`;
     if(Math.abs(ya-yb)>=tw(t)+3)s+=txtV(t,sg>0?lineX+1.5+SZ*.75:lineX-1.5,(ya+yb)/2);return s};
   let o='0.2 0.05 0.12 rg\n';const same=(arr,len)=>arr.length===1&&Math.abs(arr[0].b-arr[0].a-len)<2;
   const sd=(arr)=>arr.sort((p,q)=>p.a-q.a);
@@ -3021,6 +3023,25 @@ function opPdf(op,s,pl){
     if(st==='glassO'){o+='0.5 G 0.4 w\n'+pp([p.a,p.b])+'S\n';return}
     if(st==='sill'){o+='0.45 0.1 0.45 RG 0.5 w\n'+pp([p.a,p.b])+'S\n'}});
   return o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'}
+
+function opHasTpl(op,s){return !!((s.ar&&op.sn&&SNT[op.sn])||(!s.ar&&opGeom(op,s)))}
+function opCanvas(ctx,op,s,map,skipDoor){
+  if(s.ar){const X=sanTplXf(op,s);if(!X)return;const M=[X.ex.x*X.sx*100,X.ex.y*X.sx*100,-X.ey.x*X.sy*100,-X.ey.y*X.sy*100,X.O.x,X.O.y],P=[];tplPolys(X.name,M,P);
+    ctx.save();ctx.lineWidth=1.2;ctx.strokeStyle='#1c4a6e';ctx.fillStyle='#e6f0f7';
+    P.forEach((q,ii)=>{ctx.beginPath();q.pts.forEach((z,i)=>{const m=map(z);i?ctx.lineTo(m.x,m.y):ctx.moveTo(m.x,m.y)});if(q.cl)ctx.closePath();ctx.stroke()});ctx.restore();return}
+  const gm=opGeom(op,s);if(!gm)return;if(skipDoor&&(gm.door||op.sub==='cext'))return;
+  const W=(a,b)=>({x:s.A.x+s.d.x*(s.pos+a)+s.no.x*b,y:s.A.y+s.d.y*(s.pos+a)+s.no.y*b}),path=(pts,cl,loc)=>{ctx.beginPath();pts.forEach((q,i)=>{const m=map(loc?W(q.x,q.y):q);i?ctx.lineTo(m.x,m.y):ctx.moveTo(m.x,m.y)});if(cl)ctx.closePath()};
+  ctx.save();path(gm.door?opWgap(s):s.gap,true,false);ctx.fillStyle='#fff';ctx.fill();
+  gm.prims.forEach(p=>{const st=p.st;if(st==='ref')return;
+    if(p.k==='arc'){ctx.strokeStyle='#8a5a70';ctx.lineWidth=1;path(p.pts,false,true);ctx.stroke();return}
+    if(st==='frame'){path(p.pts,true,true);ctx.fillStyle='#c8c0c4';ctx.fill();ctx.strokeStyle='#5a0a33';ctx.lineWidth=.8;ctx.stroke();return}
+    if(st==='leaf'){path(p.pts,true,true);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#5a0a33';ctx.lineWidth=1.3;ctx.stroke();return}
+    if(st==='pocket'){path(p.pts,true,true);ctx.fillStyle='#fff';ctx.fill();ctx.setLineDash([3,2]);ctx.strokeStyle='#5a0a33';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);return}
+    if(st==='sec'){path([p.a,p.b],false,true);ctx.strokeStyle='#5a0a33';ctx.lineWidth=1.2;ctx.stroke();return}
+    if(st==='glass'){path([p.a,p.b],false,true);ctx.strokeStyle='#1565c0';ctx.lineWidth=1;ctx.stroke();return}
+    if(st==='glassO'){path([p.a,p.b],false,true);ctx.strokeStyle='#888';ctx.lineWidth=.8;ctx.stroke();return}
+    if(st==='sill'){path([p.a,p.b],false,true);ctx.strokeStyle='#8a2a8a';ctx.lineWidth=1;ctx.stroke()}});
+  ctx.restore()}
 async function dxfConj(id){
   const p=PL(),e=C(),cj=(p.conjs||[]).find(x=>x.id===id);if(!cj||!cj.rooms.length){alert('Esta planta conjunta está vacía.');return}
   try{
@@ -3043,10 +3064,10 @@ async function dxfConj(id){
       if(C&&j-i>=2&&Math.abs(sw)<5.8){out.push({x:at(i).x,y:at(i).y,b:-Math.tan(sw/4)});i=j}else{out.push({x:at(i).x,y:at(i).y,b:0});i++}}
     return out};
   const line=(lay,a,b,col)=>{w(0,'LINE');w(8,lay);if(col)w(62,col);w(10,f(a.x));w(20,f(-a.y));w(30,0);w(11,f(b.x));w(21,f(-b.y));w(31,0)};
-  const text=(lay,q,h,tx,rot)=>{w(0,'TEXT');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);w(40,(h*U).toFixed(4));w(1,asc(tx));w(50,(rot||0).toFixed(2));w(72,1);w(11,f(q.x));w(21,f(-q.y));w(31,0);w(73,2)};
+  const text=(lay,q,h,tx,rot)=>{w(0,'TEXT');w(8,lay);w(7,'Arial');w(10,f(q.x));w(20,f(-q.y));w(30,0);w(40,(h*U).toFixed(4));w(1,asc(tx));w(50,(rot||0).toFixed(2));w(72,1);w(11,f(q.x));w(21,f(-q.y));w(31,0);w(73,2)};
   const circle=(lay,q,r)=>{w(0,'CIRCLE');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);w(40,(r*U).toFixed(4))};
   const ET_PL=String(p.nombre||'').toUpperCase(),ET_VI=String(e.nombre||'').toUpperCase();
-  const attr=(lay,tag,val,pt,h,fl)=>{w(0,'ATTRIB');w(8,lay);w(10,f(pt.x));w(20,f(-pt.y));w(30,0);w(40,(h*U).toFixed(4));w(1,asc(val));w(2,tag);w(70,fl);w(72,1);w(74,2);w(11,f(pt.x));w(21,f(-pt.y));w(31,0)};
+  const attr=(lay,tag,val,pt,h,fl)=>{w(0,'ATTRIB');w(8,lay);w(7,'Arial');w(10,f(pt.x));w(20,f(-pt.y));w(30,0);w(40,(h*U).toFixed(4));w(1,asc(val));w(2,tag);w(70,fl);w(72,1);w(74,2);w(11,f(pt.x));w(21,f(-pt.y));w(31,0)};
   const etiRec=(nom,sup,q)=>{w(0,'INSERT');w(8,'Textos');w(66,1);w(2,'ETI_RECINTO');w(10,f(q.x));w(20,f(-q.y));w(30,0);
     attr('Textos','NOMBRE',nom,q,10,0);attr('Textos_sup','SUPERF',sup,{x:q.x,y:q.y+19},10,0);attr('Textos','PLANTA',ET_PL,{x:q.x,y:q.y-16},10,1);attr('Textos','VIVIENDA',ET_VI,{x:q.x,y:q.y-33},10,1);w(0,'SEQEND');w(8,'Textos')};
   const LMAP=opLabelMap(cj.rooms);
@@ -3054,7 +3075,7 @@ async function dxfConj(id){
 
   const MARCO=OP_MARCO,BLK=new Map(),useTpl=n=>{if(BLK.has(n)||!TPLB[n])return;TPLB[n].forEach(z=>{const m=z.match(/^0\nINSERT\n8\n[^\n]*\n2\n([^\n]*)/);if(m)useTpl(m[1])});BLK.set(n,TPLB[n].slice())},nmv=v=>String(Math.round(v*10)/10).replace('.','p');
   const mkBlk=(name,fn)=>{if(!BLK.has(name)){const sv=out;out=[];try{fn()}finally{BLK.set(name,out);out=sv}}return name};
-  const adef=(tag,def,a,b,h,fl)=>{w(0,'ATTDEF');w(8,'CARPINTERÍA_ref');w(10,f(a));w(20,f(-b));w(30,0);w(40,(h*U).toFixed(4));w(1,def);w(3,tag);w(2,tag);w(70,fl);w(72,1);w(74,2);w(11,f(a));w(21,f(-b));w(31,0)};
+  const adef=(tag,def,a,b,h,fl)=>{w(0,'ATTDEF');w(8,'CARPINTERÍA_ref');w(7,'Arial');w(10,f(a));w(20,f(-b));w(30,0);w(40,(h*U).toFixed(4));w(1,def);w(3,tag);w(2,tag);w(70,fl);w(72,1);w(74,2);w(11,f(a));w(21,f(-b));w(31,0)};
   const rectP=(x0,y0,x1,y1)=>[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
   const emitG=gm=>{gm.prims.forEach(p=>{if(p.k==='poly')poly(p.lay,p.pts,p.cl,p.col);else if(p.k==='line')line(p.lay,p.a,p.b,p.col);else if(p.k==='circle')circle(p.lay,p.c,p.r);else if(p.k==='arc')polyArc(p.lay,p.pts,p.C)});
     const w0=gm.w,bc=gm.bc;adef('REF_CARP','P01',w0/2,bc-3.5,6,0);adef('ANCHO_HOJA','72',w0/2,bc+3.5,6,0);adef('TIPO','PUERTA',w0/2,bc+20,6,1);adef('MATERIAL','',w0/2,bc+27,6,1);adef('ALTURA_HOJA','203',w0/2,bc+34,6,1)};
@@ -3104,8 +3125,8 @@ async function dxfConj(id){
   while(chg){chg=false;rest=rest.filter(pp=>{if(wallP.some(w=>pgTouch(pp,w,.5))){wallP.push(pp);chg=true;return false}return true})}
   pgBool(wallP,GP,.25).forEach(r=>polyB('MUROS',arcify(r),true));
   rest.forEach(pilBlk);
-  const head=['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC','0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n'+LAY.length+'\n'+LAY.map(l=>'0\nLAYER\n2\n'+l[0]+'\n70\n0\n62\n'+l[1]+'\n6\nCONTINUOUS').join('\n')+'\n0\nENDTAB\n0\nENDSEC','0\nSECTION\n2\nENTITIES'];
-  head.splice(2,0,'0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n8\n0\n2\nETI_RECINTO\n70\n2\n10\n0.0\n20\n0.0\n30\n0.0\n3\nETI_RECINTO\n'+[['Textos','NOMBRE','Nombre recinto','RECINTO',0,0],['Textos_sup','SUPERF','Superficie Recinto','',-.19,0],['Textos','PLANTA','Planta','',.16,1],['Textos','VIVIENDA','Vivienda','',.33,1]].map(a=>'0\nATTDEF\n8\n'+a[0]+'\n10\n0.0\n20\n'+a[4]+'\n30\n0.0\n40\n0.1\n1\n'+a[3]+'\n3\n'+a[2]+'\n2\n'+a[1]+'\n70\n'+a[5]+'\n72\n1\n74\n2\n11\n0.0\n21\n'+a[4]+'\n31\n0.0\n').join('')+'0\nENDBLK\n8\n0\n'+[...BLK].map(([n,ents])=>'0\nBLOCK\n8\n0\n2\n'+n+'\n70\n'+(ents.some(z=>z.indexOf('0\nATTDEF')===0)?2:0)+'\n10\n0.0\n20\n0.0\n30\n0.0\n3\n'+n+'\n'+ents.join('\n')+'\n0\nENDBLK\n8\n0\n').join('')+'0\nENDSEC');
+  const head=['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC','0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n'+LAY.length+'\n'+LAY.map(l=>'0\nLAYER\n2\n'+l[0]+'\n70\n0\n62\n'+l[1]+'\n6\nCONTINUOUS').join('\n')+'\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n0.1\n3\nsimplex.shx\n4\n\n0\nSTYLE\n2\nArial\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n0.2\n3\narial.ttf\n4\n\n1001\nACAD\n1000\nArial\n1071\n0\n0\nENDTAB\n0\nENDSEC','0\nSECTION\n2\nENTITIES'];
+  head.splice(2,0,'0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n8\n0\n2\nETI_RECINTO\n70\n2\n10\n0.0\n20\n0.0\n30\n0.0\n3\nETI_RECINTO\n'+[['Textos','NOMBRE','Nombre recinto','RECINTO',0,0],['Textos_sup','SUPERF','Superficie Recinto','',-.19,0],['Textos','PLANTA','Planta','',.16,1],['Textos','VIVIENDA','Vivienda','',.33,1]].map(a=>'0\nATTDEF\n8\n'+a[0]+'\n7\nArial\n10\n0.0\n20\n'+a[4]+'\n30\n0.0\n40\n0.1\n1\n'+a[3]+'\n3\n'+a[2]+'\n2\n'+a[1]+'\n70\n'+a[5]+'\n72\n1\n74\n2\n11\n0.0\n21\n'+a[4]+'\n31\n0.0\n').join('')+'0\nENDBLK\n8\n0\n'+[...BLK].map(([n,ents])=>'0\nBLOCK\n8\n0\n2\n'+n+'\n70\n'+(ents.some(z=>z.indexOf('0\nATTDEF')===0)?2:0)+'\n10\n0.0\n20\n0.0\n30\n0.0\n3\n'+n+'\n'+ents.join('\n')+'\n0\nENDBLK\n8\n0\n').join('')+'0\nENDSEC');
   const txt=head.join('\n')+'\n'+MAIN.join('\n')+'\n0\nENDSEC\n0\nEOF\n';
   const bytes=new Uint8Array(txt.length);for(let i=0;i<txt.length;i++){const cc=txt.charCodeAt(i);bytes[i]=cc<256?cc:63}const blob=new Blob([bytes],{type:'application/dxf'});
   const nmE=String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_'),nmC=String(cj.nombre||'conjunta').normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,'');
@@ -3144,10 +3165,12 @@ function abrirVisor(cfg){
     ids.forEach(id=>{const x=R[id],g=x.g,T=x.T,lk=g.r.link,Xp=z=>X(xf(T,z)),pl=(pts,cl)=>{ctx.beginPath();pts.forEach((z,i)=>{const s2=Xp(z);i?ctx.lineTo(s2.x,s2.y):ctx.moveTo(s2.x,s2.y)});if(cl)ctx.closePath()};
       (g.r.openings||[]).forEach(o=>{const s=opSegs(g.c,g.tt,o,2/V.k);if(!s)return;
         const skip=o.dup||(lk&&lk.m==='door'&&lk.ob===o.id);
-        if(!s.ar){pl(s.gap,1);ctx.fillStyle='#fff';ctx.fill()}
+        const tpl=opHasTpl(o,s);
+        if(!s.ar&&!tpl){pl(s.gap,1);ctx.fillStyle='#fff';ctx.fill()}
         ctx.lineWidth=1.2;ctx.strokeStyle='#5a0a33';
-        if(s.ar&&o.sn){sanDraw(ctx,san(o,s.ar.rect),pl)}else if(s.ar){pl(s.ar.rect,1);ctx.fillStyle='#efe6d2';ctx.fill();ctx.stroke()}else s.jambs.forEach(j=>{pl(j);ctx.stroke()});
-        if(s.ar){}else if((o.tipo==='ventana'||o.sub==='cext')){ctx.strokeStyle=o.sub==='cext'?'#5a0a33':'#1565c0';s.lines.forEach(l=>{pl(l);ctx.stroke()})}
+        if(tpl){opCanvas(ctx,o,s,Xp,skip)}
+        else if(s.ar&&o.sn){sanDraw(ctx,san(o,s.ar.rect),pl)}else if(s.ar){pl(s.ar.rect,1);ctx.fillStyle='#efe6d2';ctx.fill();ctx.stroke()}else s.jambs.forEach(j=>{pl(j);ctx.stroke()});
+        if(s.ar||tpl){}else if((o.tipo==='ventana'||o.sub==='cext')){ctx.strokeStyle=o.sub==='cext'?'#5a0a33':'#1565c0';s.lines.forEach(l=>{pl(l);ctx.stroke()})}
         else if(!skip){
           if(s.pocket){pl(s.pocket,1);ctx.fillStyle='#fff';ctx.fill();ctx.stroke();ctx.lineWidth=2;pl(s.leaf);ctx.stroke()}
           else if(s.leaves){ctx.lineWidth=2;s.leaves.forEach(l=>{pl(l);ctx.stroke()});ctx.strokeStyle='#8a5a70';ctx.lineWidth=1;s.arcs.forEach(a=>{pl(a);ctx.stroke()})}

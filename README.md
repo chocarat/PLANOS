@@ -149,6 +149,11 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.2.1 (29/12/2026)
+- **Símbolos de la plantilla también en pantalla:** el croquizador, «Ver planta completa» y la planta conjunta dibujan ahora puertas (hoja de 3 cm, marcos de 4 cm, arco), ventanas (marcos, vidrio, alféizar) y sanitarios (WC, bidé, lavabo, bañera y plato de ducha) con el mismo dibujo que el PDF y el DXF.
+- **DXF con letra Arial:** se define el estilo de texto «Arial» (arial.ttf), igual que el de tu plantilla, y se asigna a las etiquetas de recinto, a las referencias de huecos y al resto de textos.
+- **PDF, cotas generales más finas:** la línea de cota y sus marcas pasan a negro con 0,15 pt de grosor. Las líneas auxiliares, en gris, siguen como estaban.
+
 ### v3.2.0 (29/12/2026)
 - **DXF, fase 1 (alineado con la plantilla JPARQ):**
   - **Capas y colores:** MUROS (2), INTERIOR (3), EXTERIOR (9), SECCIÓN (2, jambas de huecos), CARPINTERÍA (4, hojas, arcos, ventanas y armarios), CARPINTERÍA_ref (7, referencia y ancho), SANITARIOS (6), PILARES (2), ANTEPECHOS y BARANDILLAS (8), ESCALERAS (8), HUECOS_FORJADO (5), Textos (4) y Textos_sup (7). Los nombres llevan tildes.
