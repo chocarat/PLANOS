@@ -149,6 +149,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.3.0 (29/12/2026)
+- **Planta boceto: herramienta ∠ Ángulo.** Para tabiques y muros que giran (esquina de fachadas no ortogonal, quiebros). Se toca el vértice, se miden a cara un tramo sobre cada tabique (a y b) y la distancia entre sus extremos (c), y la app calcula el ángulo (ley del coseno). También admite escribir el ángulo en grados. El boceto gira el tabique y arrastra con él los que le salen casi perpendiculares o alineados (hasta unos 7°), que quedan exactos. Si el ángulo contradice el resto del boceto, no se aplica y se avisa. El ángulo se ve en naranja sobre el vértice y se puede editar o quitar; mover un nodo que lo usa lo retira. Los recintos generados llevan esos ángulos. Queda pendiente la herramienta equivalente en el croquizador de un recinto.
+
 ### v3.2.4 (29/12/2026)
 - **Puertas compartidas por identificador:** en el DXF y en el PDF de la planta conjunta, los huecos que comparten identificador de puerta entre recintos distintos (`gdid`) se tratan como la misma puerta y se dibujan una sola vez, aunque los recintos estén desalineados en la restitución. Antes, si dos copias de una misma puerta quedaban separadas más de unos centímetros, salían las dos. Para el resto de huecos se mantiene la comparación por posición. Si la copia omitida queda lejos de la puerta que se dibuja, el DXF tampoco abre en el muro el hueco de la copia, para que no quede un agujero vacío.
 

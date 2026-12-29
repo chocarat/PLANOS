@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.2.4',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.3.0',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -1650,13 +1650,14 @@ const GDH={
  esp:'ESPESOR: toca un tabique y escribe su espesor en cm. Con 0 el tramo queda sin espesor (línea de puntos): los recintos que lo tengan serán exteriores (terraza, porche…).',
  pue:'PUERTA: toca un tabique para colocar una puerta; tócala de nuevo para quitarla.',
  esc:'ESCALA: toca un tabique del que conozcas la longitud real y escríbela.',
+ ang:'ÁNGULO: toca el vértice donde se encuentran dos tabiques (en un nodo con tres o más, toca después los dos tabiques). Mide a cara, desde el vértice, un tramo sobre cada tabique (a y b) y la distancia entre sus extremos (c), o escribe el ángulo. Los tabiques casi perpendiculares a esos tabiques girados se mantienen perpendiculares. Toca un ángulo (naranja) para cambiarlo o quitarlo.',
  med:'MEDIR ENTRE NODOS: toca dos nodos (de un mismo tramo o no) y escribe su distancia real, a caras interiores o a ejes (se elige en el cuadro). El boceto se estira o comprime para ajustarse, manteniendo nodos y ortogonalidad. Toca una medida (azul) para cambiarla o borrarla.',
  rec:'RECINTOS: toca un recinto para medirlo y editarlo. Los ya medidos se sombrean en verde.',
  man:'VISTA: arrastra para desplazar. Pellizca o usa la rueda para ampliar.'};
 function guiaDef(p){if(!p.guia)p.guia={v:1,img:null,op:.5,fondo:[],N:[],T:[],k:1,ks:false,vw:null};const g=p.guia;g.fondo=g.fondo||[];g.N=g.N||[];g.T=g.T||[];if(!(g.k>0))g.k=1;if(g.op==null)g.op=.5;return g}
-function gdSnap(){const g=gd.g;return JSON.stringify({N:g.N,T:g.T,fondo:g.fondo,k:g.k,ks:g.ks,md:g.md||[]})}
+function gdSnap(){const g=gd.g;return JSON.stringify({N:g.N,T:g.T,fondo:g.fondo,k:g.k,ks:g.ks,md:g.md||[],an:g.an||[]})}
 function gdPush(){gd.undo.push(gdSnap());if(gd.undo.length>60)gd.undo.shift();gd.ch=true;gd.stale=true;gd.g.N.forEach(n=>{delete n.sx;delete n.sy});clearTimeout(gd.sv);gd.sv=setTimeout(()=>{if(gd)save()},900)}
-function gdUndo(){const s=gd.undo.pop();if(!s){toast('Nada que deshacer');return}const o=JSON.parse(s),g=gd.g;g.N=o.N;g.T=o.T;g.fondo=o.fondo;g.k=o.k;g.ks=o.ks;g.md=o.md||[];gd.medA=null;gdChanged();gdDraw()}
+function gdUndo(){const s=gd.undo.pop();if(!s){toast('Nada que deshacer');return}const o=JSON.parse(s),g=gd.g;g.N=o.N;g.T=o.T;g.fondo=o.fondo;g.k=o.k;g.ks=o.ks;g.md=o.md||[];g.an=o.an||[];gd.medA=null;gd.angV=null;gdChanged();gdDraw()}
 function gdChanged(){gd.nm={};gd.g.N.forEach(n=>gd.nm[n.id]=n);gd.gm=gdGm();gd.fc=null}
 function gdGm(){const g=gd.g,k=g.k||1,m={};g.N.forEach(n=>{m[n.id]=(n.sx!=null)?{id:n.id,x:n.sx/k,y:n.sy/k}:n});return m}
 function gdMkNode(x,y){const n={id:uid(),x:Math.round(x*100)/100,y:Math.round(y*100)/100};gd.g.N.push(n);gd.nm[n.id]=n;gd.fc=null;return n}
@@ -1747,11 +1748,12 @@ function gdLin(n,rows){const A=Array.from({length:n},()=>new Float64Array(n+1));
     for(let i=c+1;i<n;i++){const f=A[i][c]/d;if(f)for(let j=c;j<=n;j++)A[i][j]-=f*A[c][j]}}
   const x=new Float64Array(n);for(let i=n-1;i>=0;i--){let s=A[i][n];for(let j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/(A[i][i]||1e-12)}return x}
 function gdOrto(){const g=gd.g,tol=Math.tan(7*Math.PI/180),ix={};g.N.forEach((n,i)=>ix[n.id]=i);const rows=[];let any=false;
-  g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b],dx=B.x-A.x,dy=B.y-A.y;if(Math.hypot(dx,dy)<1e-6)return;
+  const exO=(g.an||[]).length?gdAngFrames().obl:new Set();
+  g.T.forEach(t=>{if(exO.has(t.id))return;const A=gd.nm[t.a],B=gd.nm[t.b],dx=B.x-A.x,dy=B.y-A.y;if(Math.hypot(dx,dy)<1e-6)return;
     if(Math.abs(dx)<Math.abs(dy)*tol){rows.push({c:[[2*ix[t.a],1],[2*ix[t.b],-1]],b:0,w:100});any=true}
     else if(Math.abs(dy)<Math.abs(dx)*tol){rows.push({c:[[2*ix[t.a]+1,1],[2*ix[t.b]+1,-1]],b:0,w:100});any=true}});
-  if(!any)return;g.N.forEach(n=>{rows.push({c:[[2*ix[n.id],1]],b:n.x,w:1},{c:[[2*ix[n.id]+1,1]],b:n.y,w:1})});
-  const x=gdLin(2*g.N.length,rows);g.N.forEach((n,i)=>{n.x=Math.round(x[2*i]*100)/100;n.y=Math.round(x[2*i+1]*100)/100});gdChanged()}
+  if(!any){if((g.an||[]).length)gdAngles();return}g.N.forEach(n=>{rows.push({c:[[2*ix[n.id],1]],b:n.x,w:1},{c:[[2*ix[n.id]+1,1]],b:n.y,w:1})});
+  const x=gdLin(2*g.N.length,rows);g.N.forEach((n,i)=>{n.x=Math.round(x[2*i]*100)/100;n.y=Math.round(x[2*i+1]*100)/100});gdChanged();if((g.an||[]).length)gdAngles()}
 function gdSolve(){const p=gd.p,g=gd.g,k=g.k||1;g.N.forEach(n=>{delete n.sx;delete n.sy});gdChanged();gd.sol=null;gd.disc=[];
   const F=gdFaces().inner,rows=[],ix={};g.N.forEach((n,i)=>ix[n.id]=i);const nv=2*g.N.length;let any=false,skip=0;
   F.forEach(f=>{const r=p.rooms.find(x=>x.gd&&inPoly(x.gd.c,f.poly));if(!r)return;const b=gdBuild(f,k);
@@ -1847,7 +1849,7 @@ function gdAsk(tit,lab,def,cb,opts){const m=document.createElement('div');m.styl
   inp.addEventListener('keydown',e=>{if(fresh&&e.key&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){inp.value='';fresh=false}else if(e.key==='Backspace'||e.key==='Delete')fresh=false});
   const ok=()=>{const v=inp.value,sl=m.querySelector('#gdasel'),sv=sl?sl.value:null;m.remove();cb(v,sv)};
   m.querySelector('#gdao').onclick=ok;m.querySelector('#gdac').onclick=()=>m.remove();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}else if(e.key==='Escape')m.remove()}}
-function gdSetMode(m){gd.mode=m;gd.ov.querySelectorAll('[data-m]').forEach(b=>{const on=b.dataset.m===m;b.style.background=on?'#fff':'';b.style.color=on?VTXT:''});gdInfo();gdDraw()}
+function gdSetMode(m){gd.mode=m;gd.angV=null;gd.ov.querySelectorAll('[data-m]').forEach(b=>{const on=b.dataset.m===m;b.style.background=on?'#fff':'';b.style.color=on?VTXT:''});gdInfo();gdDraw()}
 function gdInfo(){const g=gd.g,n=gdFaces().inner.length;gd.ov.querySelector('#gdi').textContent=GDH[gd.mode]+'  ·  '+(g.ks?'Escala fijada ('+(g.k).toFixed(2).replace('.',',')+' cm/unidad)':'Sin escala fijada')+' · '+g.T.length+' tabiques · '+n+' recinto(s) cerrado(s)'}
 function gdFit(){const r=gd.cv.getBoundingClientRect(),g=gd.g;let a=0,b=0,c=1000,d=700;
   if(g.img){a=0;b=0;c=g.img.w;d=g.img.h}else if(g.N.length>1||g.fondo.length){const pts=g.N.concat(...g.fondo.map(s=>s.p));const bb=bboxOf(pts);a=bb.a;b=bb.b;c=Math.max(bb.c,a+50);d=Math.max(bb.d,b+50)}
@@ -1874,6 +1876,7 @@ function gdDraw(){if(!gd||!gd.ctx)return;const ctx=gd.ctx,cv=gd.cv,g=gd.g,r=cv.g
     const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,s=(m.cm/100).toFixed(2).replace('.',',')+(m.f?' (c)':'');ctx.font='bold 12px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(s,mx,my);ctx.fillStyle='#0d47a1';ctx.fillText(s,mx,my);ctx.font='bold 13px system-ui';
     [a,b].forEach(z=>{ctx.beginPath();ctx.arc(z.x,z.y,6,0,7);ctx.fillStyle='#1565c0';ctx.fill()})});
   if(gd.medA&&gd.nm[gd.medA]){const z=X(gd.nm[gd.medA]);ctx.beginPath();ctx.arc(z.x,z.y,11,0,7);ctx.lineWidth=3;ctx.strokeStyle='#e65100';ctx.stroke()}
+  gdAngDraw(ctx,X);
   const nr=gd.mode==='mov'?7:3.5;g.N.forEach(n=>{const z=X(n);ctx.beginPath();ctx.arc(z.x,z.y,nr,0,7);ctx.fillStyle=gd.mode==='mov'?VTXT:'#666';ctx.fill()});
   if(gd.stroke&&gd.stroke.length>1){ctx.beginPath();gd.stroke.forEach((q,i)=>{const z=X(q);i?ctx.lineTo(z.x,z.y):ctx.moveTo(z.x,z.y)});ctx.lineWidth=3;ctx.strokeStyle=gd.mode==='lap'?'#555':'#c9487f';ctx.stroke()}}
 
@@ -1899,6 +1902,96 @@ function gdRecompose(){const g=gd.g,k=g.k||1,md=(g.md||[]).filter(m=>gd.nm[m.a]&
     dirs.forEach(d=>{if(!d)return;if(Math.abs(d.dx)<1e-3)par.x[fd('x',d.t.a)]=fd('x',d.t.b);else if(Math.abs(d.dy)<1e-3)par.y[fd('y',d.t.a)]=fd('y',d.t.b)});
     ['x','y'].forEach(c=>{const grp={};g.N.forEach(n=>{(grp[fd(c,n.id)]=grp[fd(c,n.id)]||[]).push(n)});Object.values(grp).forEach(L=>{const m=Math.round(L.reduce((a,n)=>a+n[c],0)/L.length*100)/100;L.forEach(n=>{n[c]=m})})})}
   g.N.forEach(n=>{n.x=Math.round(n.x*100)/100;n.y=Math.round(n.y*100)/100});gdChanged();return true}
+
+// ===== Ángulos entre tabiques (planta boceto) =====
+function gdAnRes(an){const nm=gd.nm,V=nm[an.v];if(!V)return null;
+  const inc=gd.g.T.filter(t=>t.a===an.v||t.b===an.v).map(t=>{const o=nm[t.a===an.v?t.b:t.a];return o?{t,o,ang:Math.atan2(o.y-V.y,o.x-V.x)}:null}).filter(Boolean);
+  const pick=id=>{const N=nm[id];if(!N)return null;const ref=Math.atan2(N.y-V.y,N.x-V.x);let best=null,bd=1e9;inc.forEach(c=>{const d=angDiff(c.ang,ref);if(d<bd){bd=d;best=c}});return best&&bd<.35?best:null};
+  const A=pick(an.a),B=pick(an.b);return(A&&B&&A!==B)?{V,A,B}:null}
+function gdAngFrames(){const g=gd.g,nm=gd.nm,res=(g.an||[]).map(a=>({a,r:gdAnRes(a)})),obl=new Set(),junc=[];
+  const inc={};g.T.forEach(t=>{(inc[t.a]=inc[t.a]||[]).push(t);(inc[t.b]=inc[t.b]||[]).push(t)});
+  const key=(v,t1,t2)=>v+'|'+[t1.id,t2.id].sort().join('|'),expl=new Set();res.forEach(x=>{if(x.r)expl.add(key(x.r.V.id,x.r.A.t,x.r.B.t))});
+  const far=(t,v)=>nm[t.a===v?t.b:t.a],TOL=7*Math.PI/180;
+  const rel=(v,t1,t2)=>{const V=nm[v],P1=far(t1,v),P2=far(t2,v);if(!V||!P1||!P2)return 0;const a1=Math.atan2(P1.y-V.y,P1.x-V.x),a2=Math.atan2(P2.y-V.y,P2.x-V.x),d=angDiff(a1,a2);
+    if(Math.abs(d-Math.PI/2)<=TOL)return 1;if(d>=Math.PI-TOL)return 2;return 0};
+  const seen=new Set();
+  res.forEach(x=>{if(!x.r)return;[x.r.A.t,x.r.B.t].forEach(seed=>{if(seen.has(seed.id))return;const comp=[],q=[seed];seen.add(seed.id);
+    while(q.length){const t=q.pop();comp.push(t);[t.a,t.b].forEach(v=>{(inc[v]||[]).forEach(t2=>{if(t2===t||expl.has(key(v,t,t2)))return;const r=rel(v,t,t2);if(!r)return;
+      if(!junc.some(j=>j.v===v&&((j.t1===t&&j.t2===t2)||(j.t1===t2&&j.t2===t))))junc.push({v,t1:t,t2,r});
+      if(!seen.has(t2.id)){seen.add(t2.id);q.push(t2)}})})}
+    let sx=0,sy=0;comp.forEach(t=>{const A=nm[t.a],B=nm[t.b];if(!A||!B)return;const f=Math.atan2(B.y-A.y,B.x-A.x);sx+=Math.cos(4*f);sy+=Math.sin(4*f)});
+    const psi=Math.atan2(sy,sx)/4;if(Math.abs(psi)>TOL)comp.forEach(t=>obl.add(t.id));
+    })});
+  junc.forEach(j=>{j.obl=obl.has(j.t1.id)});
+  return {res,obl,junc:junc.filter(j=>j.obl)}}
+function gdAngles(){const g=gd.g;if(!(g.an||[]).length)return true;gdChanged();
+  const F0=gdAngFrames();const bad=F0.res.filter(x=>!x.r).length;
+  if(bad){g.an=g.an.filter((a,i)=>F0.res[i].r);toast('Se han quitado '+bad+' ángulo(s) cuyos tabiques ya no existen')}
+  if(!g.an.length)return true;
+  const ix={};g.N.forEach((n,i)=>ix[n.id]=i);const nv=2*g.N.length,old=g.N.map(n=>({x:n.x,y:n.y})),L0={};
+  g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b];L0[t.id]=Math.hypot(B.x-A.x,B.y-A.y)});
+  const tolO=Math.tan(7*Math.PI/180);let worst=0;
+  for(let it=0;it<14;it++){gdChanged();const F=gdAngFrames(),rows=[];
+    g.N.forEach(n=>rows.push({c:[[2*ix[n.id],1]],b:n.x,w:.05},{c:[[2*ix[n.id]+1,1]],b:n.y,w:.05}));
+    g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b],dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy);if(l<1e-6)return;const ux=dx/l,uy=dy/l;
+      rows.push({c:[[2*ix[t.b],ux],[2*ix[t.b]+1,uy],[2*ix[t.a],-ux],[2*ix[t.a]+1,-uy]],b:l,w:2});
+      if(!F.obl.has(t.id)){if(Math.abs(dx)<Math.abs(dy)*tolO)rows.push({c:[[2*ix[t.a],1],[2*ix[t.b],-1]],b:0,w:1000});else if(Math.abs(dy)<Math.abs(dx)*tolO)rows.push({c:[[2*ix[t.a]+1,1],[2*ix[t.b]+1,-1]],b:0,w:1000})}});
+    const angRow=(V,A,B,tgFn,wt)=>{const LA=Math.hypot(A.x-V.x,A.y-V.y)||1,LB=Math.hypot(B.x-V.x,B.y-V.y)||1,uA={x:(A.x-V.x)/LA,y:(A.y-V.y)/LA},uB={x:(B.x-V.x)/LB,y:(B.y-V.y)/LB},nA={x:-uA.y,y:uA.x},nB={x:-uB.y,y:uB.x};
+      let d0=Math.atan2(uB.y,uB.x)-Math.atan2(uA.y,uA.x);d0=Math.atan2(Math.sin(d0),Math.cos(d0));let res=tgFn(d0)-d0;res=Math.atan2(Math.sin(res),Math.cos(res));
+      const S=Math.min(LA,LB),iA=ix[A.id],iB=ix[B.id],iv=ix[V.id];
+      rows.push({c:[[2*iB,S*nB.x/LB],[2*iB+1,S*nB.y/LB],[2*iA,-S*nA.x/LA],[2*iA+1,-S*nA.y/LA],[2*iv,S*(nA.x/LA-nB.x/LB)],[2*iv+1,S*(nA.y/LA-nB.y/LB)]],b:S*res,w:wt});return Math.abs(res)};
+    F.junc.forEach(j=>{const V=gd.nm[j.v],P1=gd.nm[j.t1.a===j.v?j.t1.b:j.t1.a],P2=gd.nm[j.t2.a===j.v?j.t2.b:j.t2.a];
+      angRow(V,P1,P2,d0=>j.r===1?(d0>=0?1:-1)*Math.PI/2:Math.PI,1000)});
+    worst=0;F.res.forEach(({a,r})=>{if(!r)return;worst=Math.max(worst,angRow(r.V,r.A.o,r.B.o,d0=>(d0>=0?1:-1)*a.th,1000))});
+    if(it>0&&worst<.0004)break;
+    const x=gdLin(nv,rows);let mv=0;g.N.forEach((n,i)=>{mv=Math.max(mv,Math.abs(x[2*i]-n.x),Math.abs(x[2*i+1]-n.y));n.x=x[2*i];n.y=x[2*i+1]});if(mv<.003&&worst<.0004)break}
+  gdChanged();const F=gdAngFrames();let mx=0;
+  F.res.forEach(({a,r})=>{if(!r)return;const V=r.V,A=r.A.o,B=r.B.o;let d=Math.atan2(B.y-V.y,B.x-V.x)-Math.atan2(A.y-V.y,A.x-V.x);d=Math.atan2(Math.sin(d),Math.cos(d));mx=Math.max(mx,Math.abs(Math.abs(d)-a.th))});
+  let okL=true;g.T.forEach(t=>{const A=gd.nm[t.a],B=gd.nm[t.b],l=Math.hypot(B.x-A.x,B.y-A.y);if(l<.45*L0[t.id]||l>2.2*L0[t.id])okL=false});
+  if(mx>.012||!okL){g.N.forEach((n,i)=>{n.x=old[i].x;n.y=old[i].y});gdChanged();return false}
+  g.N.forEach(n=>{n.x=Math.round(n.x*100)/100;n.y=Math.round(n.y*100)/100});F.res.forEach(({a,r})=>{if(r){a.a=r.A.o.id;a.b=r.B.o.id}});gdChanged();return true}
+const fAng=th=>(th*180/Math.PI).toFixed(1).replace('.',',')+'°';
+function gdAngAsk(an,cb){const unit=localStorage.getItem('planos_unit')==='cm'?'cm':'m',ab=an&&an.abc?an.abc:[],fm=x=>x==null?'':String(unit==='m'?x/100:x).replace('.',',').replace(/(\,\d{2})\d+/,'$1');
+  const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:#0008;z-index:95;display:flex;align-items:center;justify-content:center;padding:14px';
+  m.innerHTML=`<div class="card" style="width:min(400px,100%)"><h3>Ángulo entre los dos tabiques</h3><div class="mut">Mide a cara, desde el vértice: un tramo sobre cada tabique (a y b) y la distancia entre sus extremos (c). O escribe el ángulo directamente.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px"><div><label>a (${unit})</label><input id="gaa" inputmode="decimal" value="${fm(ab[0])}" style="font-size:17px"></div><div><label>b (${unit})</label><input id="gab" inputmode="decimal" value="${fm(ab[1])}" style="font-size:17px"></div><div><label>c (${unit})</label><input id="gac" inputmode="decimal" value="${fm(ab[2])}" style="font-size:17px"></div></div>
+  <label style="margin-top:8px">o ángulo directo (°)</label><input id="gag" inputmode="decimal" value="${an&&!an.abc?(an.th*180/Math.PI).toFixed(1).replace('.',','):''}" style="font-size:17px">
+  <div id="gap" style="margin-top:8px;font-weight:700;min-height:20px"></div>
+  <div style="margin-top:10px;display:flex;gap:6px"><button id="gao" style="flex:1">Aceptar</button>${an?'<button class="sec" id="gad" style="flex:1">Quitar</button>':''}<button class="sec" id="gac2" style="flex:1">Cancelar</button></div></div>`;
+  document.body.appendChild(m);const q=s=>m.querySelector(s);
+  const calc=()=>{const deg=parseFloat(q('#gag').value.replace(',','.'));if(isFinite(deg)&&q('#gag').value.trim()!==''){if(deg>5&&deg<175)return {th:deg*Math.PI/180,abc:null};return {err:'El ángulo debe estar entre 5° y 175°'}}
+    const a=parseVal(q('#gaa').value,unit),b=parseVal(q('#gab').value,unit),c=parseVal(q('#gac').value,unit);if(!a||!b||!c)return {err:'Escribe a, b y c (o el ángulo)'};
+    if(c>=a+b||c<=Math.abs(a-b))return {err:'c debe ser menor que a+b y mayor que |a−b|'};
+    const th=Math.acos((a*a+b*b-c*c)/(2*a*b));const warn=Math.min(a,b)<50?' · tramos cortos: poca precisión':'';return {th,abc:[a,b,c],warn}};
+  const upd=()=>{const r=calc();q('#gap').style.color=r.err?'#b71c1c':'#1b5e20';q('#gap').textContent=r.err?r.err:'Ángulo: '+fAng(r.th)+(r.warn||'')};
+  ['#gaa','#gab','#gac','#gag'].forEach(s=>q(s).addEventListener('input',upd));upd();setTimeout(()=>{try{q('#gaa').focus()}catch(_){}},60);
+  q('#gao').onclick=()=>{const r=calc();if(r.err){toast(r.err);return}m.remove();cb(r)};
+  if(q('#gad'))q('#gad').onclick=()=>{m.remove();cb({del:true})};q('#gac2').onclick=()=>m.remove()}
+function gdAngTap(w,tol){const g=gd.g;g.an=g.an||[];
+  if(gd.angV){const h=gdNearT(w,tol);const V=gd.nm[gd.angV];const t=h&&h.t,ok=t&&(t.a===gd.angV||t.b===gd.angV);
+    if(!ok){const n=gdNearNode(w,tol*1.6);if(n){gd.angV=null;gd.angS=[];return gdAngTap(w,tol)}toast('Toca un tabique que salga de ese vértice');return}
+    const o=t.a===gd.angV?t.b:t.a;if(gd.angS.includes(o))return;gd.angS.push(o);
+    if(gd.angS.length<2){toast('Ahora toca el segundo tabique');gdDraw();return}
+    const v=gd.angV,pair=gd.angS.slice();gd.angV=null;gd.angS=[];gdDraw();return gdAngOpen(v,pair[0],pair[1])}
+  const n=gdNearNode(w,tol*1.6);if(!n){toast('Toca el nodo (vértice) donde se encuentran los dos tabiques');return}
+  const ex=g.an.find(a=>a.v===n.id);if(ex){gdAngOpen(n.id,ex.a,ex.b);return}
+  const inc=g.T.filter(t=>t.a===n.id||t.b===n.id);
+  if(inc.length<2){toast('Ese nodo solo tiene un tabique: no hay ángulo');return}
+  if(inc.length===2){gdAngOpen(n.id,inc[0].a===n.id?inc[0].b:inc[0].a,inc[1].a===n.id?inc[1].b:inc[1].a);return}
+  gd.angV=n.id;gd.angS=[];toast('Hay varios tabiques en ese nodo: toca el primero y luego el segundo');gdDraw()}
+function gdAngOpen(v,a,b){const g=gd.g,ex=g.an.find(x=>x.v===v&&((x.a===a&&x.b===b)||(x.a===b&&x.b===a)));
+  gdAngAsk(ex||null,r=>{gdPush();
+    if(r.del){g.an=g.an.filter(x=>x!==ex);gdInfo();gdDraw();return}
+    if(ex){ex.th=r.th;ex.abc=r.abc}else g.an.push({v,a,b,th:r.th,abc:r.abc});
+    let ok=false;try{ok=gdAngles()}catch(er){console.error(er)}
+    if(!ok){gdUndo();toast('Ese ángulo contradice el resto del boceto (¿falta el ángulo del otro extremo?): no se ha aplicado');return}
+    gdInfo();gdDraw();toast('Ángulo aplicado: '+fAng(r.th))})}
+function gdAngDraw(ctx,X){const g=gd.g;(g.an||[]).forEach(a=>{const r=gdAnRes(a);if(!r)return;const zV=X(r.V),zA=X(r.A.o),zB=X(r.B.o);
+  const fa=Math.atan2(zA.y-zV.y,zA.x-zV.x);let d=Math.atan2(zB.y-zV.y,zB.x-zV.x)-fa;d=Math.atan2(Math.sin(d),Math.cos(d));const R=26;
+  ctx.beginPath();ctx.moveTo(zV.x,zV.y);ctx.arc(zV.x,zV.y,R,fa,fa+d,d<0);ctx.closePath();ctx.fillStyle='rgba(230,81,0,.18)';ctx.fill();
+  ctx.beginPath();ctx.arc(zV.x,zV.y,R,fa,fa+d,d<0);ctx.lineWidth=2.5;ctx.strokeStyle='#e65100';ctx.stroke();
+  const mid=fa+d/2,tx=zV.x+Math.cos(mid)*(R+16),ty=zV.y+Math.sin(mid)*(R+16),s=fAng(a.th);ctx.font='bold 12px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(s,tx,ty);ctx.fillStyle='#bf360c';ctx.fillText(s,tx,ty);ctx.font='bold 13px system-ui'});
+  if(gd.angV&&gd.nm[gd.angV]){const z=X(gd.nm[gd.angV]);ctx.beginPath();ctx.arc(z.x,z.y,11,0,7);ctx.lineWidth=3;ctx.strokeStyle='#e65100';ctx.stroke()}}
 function gdMedTap(w,tol){const g=gd.g,k=g.k||1,unit=localStorage.getItem('planos_unit')==='cm'?'cm':'m';
   const n=gdNearNode(w,tol*1.6);
   if(!n){let hit=null,bd=tol;(g.md||[]).forEach(m=>{const A=gd.nm[m.a],B=gd.nm[m.b];if(!A||!B)return;const dx=B.x-A.x,dy=B.y-A.y,l2=dx*dx+dy*dy||1;let u=((w.x-A.x)*dx+(w.y-A.y)*dy)/l2;u=Math.max(0,Math.min(1,u));const d=Math.hypot(A.x+u*dx-w.x,A.y+u*dy-w.y);if(d<bd){bd=d;hit=m}});
@@ -1928,6 +2021,7 @@ function gdTap(s){const w={x:(s.x-gd.v.x)/gd.v.z,y:(s.y-gd.v.y)/gd.v.z},z=gd.v.z
   if(m==='pue'){const hd=gdHitDoor(w,Math.max(tol,gdDoorW()/(g.k||1)/2));if(hd){gdPush();hd.t.d=hd.t.d.filter(x=>x!==hd.d);gdDraw();return}
     const h=gdNearT(w,tol);if(!h)return;const t=h.t;gdPush();t.d=t.d||[];t.d.push({id:uid(),t:Math.max(.02,Math.min(.98,h.u))});gdDraw();return}
   if(m==='med'){gdMedTap(w,tol);return}
+  if(m==='ang'){gdAngTap(w,tol);return}
   if(m==='esc'){const h=gdNearT(w,tol);if(!h)return;const A=gd.nm[h.t.a],B=gd.nm[h.t.b],len=Math.hypot(B.x-A.x,B.y-A.y),unit=localStorage.getItem('planos_unit')==='cm'?'cm':'m';
     gdAsk('Escala del boceto','Longitud real de ese tabique (eje) en '+unit,'',v=>{const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}gdPush();g.k=cm/len;g.ks=true;gdRecompose();gdInfo();gdDraw();toast('Escala fijada: '+(g.k).toFixed(2).replace('.',',')+' cm por unidad')});return}
   if(m==='rec'){const fx=(gdFaces().exf||[]).find(f=>inPoly(w,f.poly));if(fx){if(confirm('¿Recuperar este recinto excluido? Se generará de nuevo, sin medidas.')){g.ex=(g.ex||[]).filter(e=>e!==fx.key);gdPush();gdGenerar(true);gdInfo();gdDraw();toast('Recinto recuperado')}return}
@@ -1939,7 +2033,7 @@ function gdClose(keep){if(!gd)return;const g=gd.g;g.vw=keep?{z:gd.v.z,x:gd.v.x,y
 function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
   const ov=document.createElement('div');ov.className='ann';ov.id='gd';
   ov.innerHTML=`<div class="tb"><b style="color:#fff;flex:1;padding-left:6px;min-width:90px">Planta boceto</b><button class="sec" id="gdU">↶</button><button class="sec" id="gdx">✕</button><button id="gdok" style="background:#fff;color:${VTXT}">✔ Hecho</button></div>
-  <div class="tb" style="padding-top:0"><button class="sec" data-m="mur">✏ Trazar</button><button class="sec" data-m="mov">✥ Mover</button><button class="sec" data-m="bor">🗑 Borrar</button><button class="sec" data-m="esp">▮ Espesor</button><button class="sec" data-m="pue">🚪 Puerta</button><button class="sec" data-m="esc">📏 Escala</button><button class="sec" data-m="med">📐 Medir</button><button class="sec" data-m="rec">▣ Recintos</button><button class="sec" data-m="lap">🖌 Lápiz</button><button class="sec" data-m="gom">🧽 Goma</button><button class="sec" data-m="man">✋ Vista</button></div>
+  <div class="tb" style="padding-top:0"><button class="sec" data-m="mur">✏ Trazar</button><button class="sec" data-m="mov">✥ Mover</button><button class="sec" data-m="bor">🗑 Borrar</button><button class="sec" data-m="esp">▮ Espesor</button><button class="sec" data-m="pue">🚪 Puerta</button><button class="sec" data-m="esc">📏 Escala</button><button class="sec" data-m="med">📐 Medir</button><button class="sec" data-m="ang">∠ Ángulo</button><button class="sec" data-m="rec">▣ Recintos</button><button class="sec" data-m="lap">🖌 Lápiz</button><button class="sec" data-m="gom">🧽 Goma</button><button class="sec" data-m="man">✋ Vista</button></div>
   <div class="tb" style="padding-top:0"><button class="sec" id="gdim">🖼 Imagen</button><button class="sec" id="gdcq">✏ Croquis</button><label style="color:#fff;font-size:13px">Opacidad <input id="gdop" type="range" min="10" max="100" value="${Math.round(g.op*100)}" style="width:90px;vertical-align:middle"></label><button class="sec" id="gdqi">Quitar imagen</button><button id="gdgen" style="background:#fff;color:${VTXT}">⚙ Generar recintos</button></div>
   <div id="gdi">…</div><div id="czw"><canvas id="gdc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>`;
   document.body.appendChild(ov);
@@ -1963,7 +2057,8 @@ function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
     if(!gd.act)return;if(Math.hypot(s.x-gd.sd.x,s.y-gd.sd.y)>6)gd.mv=true;const a=gd.act;
     if(a.k==='pan'){if(gd.mv){gd.v={z:a.v.z,x:a.v.x+s.x-a.s.x,y:a.v.y+s.y-a.s.y};gdDraw()}}
     else if(a.k==='draw'){const w=Wd(s),l=gd.stroke[gd.stroke.length-1];if(Math.hypot((w.x-l.x)*gd.v.z,(w.y-l.y)*gd.v.z)>2)gd.stroke.push(w);gdDraw()}
-    else if(a.k==='node'&&gd.mv){if(!a.pushed){gdPush();a.pushed=true;if((gd.g.md||[]).some(m=>m.a===a.id||m.b===a.id)){gd.g.md=gd.g.md.filter(m=>m.a!==a.id&&m.b!==a.id);toast('Se han quitado las medidas entre nodos que usaban ese nodo')}}const n=gd.nm[a.id];let w=Wd(s);const t=gdNearNode(w,12/gd.v.z,a.id);if(t)w={x:t.x,y:t.y};else w=gdAlign(w,12/gd.v.z,a.id);n.x=w.x;n.y=w.y;gd.fc=null;gdDraw()}});
+    else if(a.k==='node'&&gd.mv){if(!a.pushed){gdPush();a.pushed=true;if((gd.g.md||[]).some(m=>m.a===a.id||m.b===a.id)){gd.g.md=gd.g.md.filter(m=>m.a!==a.id&&m.b!==a.id);toast('Se han quitado las medidas entre nodos que usaban ese nodo')}
+      if((gd.g.an||[]).some(q=>q.v===a.id||q.a===a.id||q.b===a.id)){gd.g.an=gd.g.an.filter(q=>q.v!==a.id&&q.a!==a.id&&q.b!==a.id);toast('Se han quitado los ángulos que usaban ese nodo')}}const n=gd.nm[a.id];let w=Wd(s);const t=gdNearNode(w,12/gd.v.z,a.id);if(t)w={x:t.x,y:t.y};else w=gdAlign(w,12/gd.v.z,a.id);n.x=w.x;n.y=w.y;gd.fc=null;gdDraw()}});
   const up=e=>{if(!gd.ptrs.has(e.pointerId))return;const s=P(e);gd.ptrs.delete(e.pointerId);if(gd.pz){if(gd.ptrs.size<2)gd.pz=null;if(!gd.ptrs.size){gd.act=null}return}
     const a=gd.act;gd.act=null;if(!a){return}
     if(a.k==='draw'){const raw=gd.stroke;gd.stroke=null;if(raw&&raw.length>2&&gd.mv){if(gd.mode==='lap'){const sp=rdp(raw,1.5/gd.v.z);gdPush();gd.g.fondo.push({p:sp.map(q=>({x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10}))})}
