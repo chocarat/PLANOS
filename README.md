@@ -149,6 +149,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.4.2 (29/12/2026)
+- **Resumen de superficies ordenado por tipo** cuando 🎨 Color está activado en la planta conjunta: vestíbulo, salón, cocina, despensa, dormitorio, baño, despacho, trastero, garaje y otros (los recintos sin tipo, al final) y, dentro de cada tipo, por nombre con numeración natural (Dormitorio 1, 2… 10). Con el color desactivado se mantiene el orden de la planta. Los exteriores se ordenan igual dentro de su bloque.
+
 ### v3.4.1 (29/12/2026)
 - **Hoja de habitación más grande:** el croquis se dibuja a la mayor escala que cabe entre 1:50 y 1:75 (si no cabe, 1:100, 1:125…), girándolo 90° cuando así entra a mejor escala. Con 3 filas de fotos las miniaturas son algo más bajas para dejar más sitio al plano.
 - **Leyenda de colores más grande** (9 pt, con nombres cortos para que quepa en una fila) en la planta conjunta.

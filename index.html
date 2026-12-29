@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.4.1',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.4.2',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -3745,18 +3745,23 @@ function tablaPage(e,p0,ch,idx,tot,imgs,k){
   const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
   if(ct)T(ct,40,52,7,false);T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
   return o}
-function supCol(p,id){const cj=(p.conjs||[]).find(c=>c.color&&c.pdf!==false);if(!cj||!id)return null;const rm=cj.rooms.find(q=>q.id===id),r=(p.rooms||[]).find(q=>q.id===id),u=usoOf(rm||r||{},p);return u?u[2]:null}
+function supUso(p,id){const cj=(p.conjs||[]).find(c=>c.color&&c.pdf!==false);if(!cj||!id)return null;const rm=cj.rooms.find(q=>q.id===id),r=(p.rooms||[]).find(q=>q.id===id);return usoOf(rm||r||{},p)}
+function supCol(p,id){const u=supUso(p,id);return u?u[2]:null}
+const USO_ORD=['vest','sal','coc','dpn','dorm','bano','desp','tras','gar','ext','otro'];
+function supOrden(p,list){if(!(p.conjs||[]).some(c=>c.color&&c.pdf!==false))return list;
+  const ix=x=>{const u=supUso(p,x.id);return u?USO_ORD.indexOf(u[0]):99};
+  return list.map((x,i)=>({x,i,t:ix(x)})).sort((a,b)=>(a.t-b.t)||String(a.x.nm).localeCompare(String(b.x.nm),'es',{numeric:true,sensitivity:'base'})||(a.i-b.i)).map(z=>z.x)}
 function supChunks(plantas){const pls=plantas.filter(p=>p.rooms&&p.rooms.length);if(!pls.length)return [];
   const items=[];let tU=0,tE=0,tX=0;
   pls.forEach(p=>{const q=supPlanta(p);tU+=q.util;tE+=q.esc;tX+=q.xs;
     items.push({k:'h',t:p.nombre||'Planta',g:24});
-    q.rooms.forEach(x=>items.push({k:'r',t:x.nm,v:x.v==null?'sin medir':fm2(x.v)+' m²',g:12,c:supCol(p,x.id)}));
+    supOrden(p,q.rooms).forEach(x=>items.push({k:'r',t:x.nm,v:x.v==null?'sin medir':fm2(x.v)+' m²',g:12,c:supCol(p,x.id)}));
     q.escs.forEach(x=>items.push({k:'r',t:x.nm,v:fm2(x.v)+' m²',g:12}));
     items.push({k:'s',t:'Superficie útil de la planta'+(q.esc>0?' (sin escaleras)':''),v:fm2(q.util)+' m²',g:14});
     if(q.esc>0){items.push({k:'s',t:'Escaleras',v:fm2(q.esc)+' m²',g:13});items.push({k:'S',t:'Total planta (útil + escaleras)',v:fm2(rd2(q.util+q.esc))+' m²',g:18})}
     if(q.hf>0)items.push({k:'n',t:'Huecos de forjado descontados (no computan): '+fm2(q.hf)+' m²',g:12});
     if(q.ext.length){items.push({k:'x',t:'Exteriores (terrazas, porches, balcones): aparte, no se suman al total',g:16});
-      q.ext.forEach(x=>items.push({k:'r',t:x.nm,v:x.v==null?'sin medir':fm2(x.v)+' m²',g:12,c:supCol(p,x.id)}));q.extE.forEach(x=>items.push({k:'r',t:x.nm,v:fm2(x.v)+' m²',g:12}));
+      supOrden(p,q.ext).forEach(x=>items.push({k:'r',t:x.nm,v:x.v==null?'sin medir':fm2(x.v)+' m²',g:12,c:supCol(p,x.id)}));q.extE.forEach(x=>items.push({k:'r',t:x.nm,v:fm2(x.v)+' m²',g:12}));
       items.push({k:'s',t:'Superficie exterior de la planta',v:fm2(q.xs)+' m²',g:14})}});
   if(pls.length>1){items.push({k:'h',t:'Total vivienda',g:24});
     items.push({k:'s',t:'Superficie útil total'+(tE>0?' (sin escaleras)':''),v:fm2(rd2(tU))+' m²',g:14});
