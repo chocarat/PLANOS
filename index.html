@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.2.3',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.2.4',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -3047,9 +3047,14 @@ let CJDS=new Set();const cjDup=op=>CJDS.has(op);
 function conjDupSet(cj){const L=[];
   cj.rooms.forEach((rm,ri)=>{const g=conjG(rm);(rm.openings||[]).forEach(op=>{if(op.tipo==='armario'||op.sn||op.sub==='hueco')return;const s=opSegs(g.c,g.tt,op,0);if(!s||s.ar)return;
     L.push({op,ri,k:L.length,C:{x:s.A.x+s.d.x*(s.pos+s.w/2),y:s.A.y+s.d.y*(s.pos+s.w/2)},d:s.d,w:s.w,t:s.t})})});
-  L.sort((a,b)=>((a.op.dup?1:0)-(b.op.dup?1:0))||(a.k-b.k));
-  const skip=new Set(),kept=[];
-  L.forEach(a=>{const f=a.op.dup?2.5:1,m=kept.find(q=>q.ri!==a.ri&&q.op.tipo===a.op.tipo&&Math.abs(q.w-a.w)<=8*f&&Math.abs(q.d.x*a.d.y-q.d.y*a.d.x)<.12*f&&
+  const skip=new Set(),kept=[],rest=[],gr={};skip.far=new Set();
+  L.forEach(a=>{if(a.op.gdid)(gr[a.op.gdid]=gr[a.op.gdid]||[]).push(a)});
+  const done=new Set();
+  Object.keys(gr).forEach(id=>{const A=gr[id];if(new Set(A.map(a=>a.ri)).size<2)return;
+    const kp=A.find(a=>!a.op.dup)||A[0];kept.push(kp);done.add(kp);
+    A.forEach(a=>{if(a!==kp&&a.ri!==kp.ri){skip.add(a.op);done.add(a);const dx=a.C.x-kp.C.x,dy=a.C.y-kp.C.y;if(Math.abs(dx*kp.d.x+dy*kp.d.y)>12||Math.abs(dx*kp.d.y-dy*kp.d.x)>Math.max(kp.t,a.t)+12)skip.far.add(a.op)}})});
+  L.filter(a=>!done.has(a)).sort((a,b)=>((a.op.dup?1:0)-(b.op.dup?1:0))||(a.k-b.k)).forEach(a=>{
+    const f=a.op.dup?2.5:1,m=kept.find(q=>q.ri!==a.ri&&q.op.tipo===a.op.tipo&&Math.abs(q.w-a.w)<=8*f&&Math.abs(q.d.x*a.d.y-q.d.y*a.d.x)<.12*f&&
       Math.abs((a.C.x-q.C.x)*q.d.x+(a.C.y-q.C.y)*q.d.y)<=Math.max(8,.3*q.w)*f&&Math.abs((a.C.x-q.C.x)*q.d.y-(a.C.y-q.C.y)*q.d.x)<=(Math.max(q.t,a.t)+10)*f);
     if(m)skip.add(a.op);else kept.push(a)});
   return skip}
@@ -3112,7 +3117,7 @@ async function dxfConj(id){
       if(c.arcs[i]){const f1=arcFrame(A,B,c.arcs[i],sg),f2=arcFrame(OE.S[i],OE.E[i],c.arcs[i],sg);[f1,f2].forEach(q=>{if(q)CIRC.push({c:q.cc,R:q.R,tol:.004*q.R+.4})})}}
     ops.forEach(({op,s})=>{
       const bk=bsel(op,s);
-      if(op.tipo!=='armario')GP.push(bk&&bk.door?wgap(s):s.gap);
+      if(op.tipo!=='armario'&&!CJDS.far.has(op))GP.push(bk&&bk.door?wgap(s):s.gap);
       if(op.tipo!=='armario'&&!bk){s.jambs.forEach(j=>line('SECCIÓN',j[0],j[1]))}
       if(bk){if(cjDup(op))return;insB(bk,op,s);return}
       if(s.ar){const Lc=q=>({x:(q.x-s.A.x)*s.d.x+(q.y-s.A.y)*s.d.y-s.pos,y:(q.x-s.A.x)*s.no.x+(q.y-s.A.y)*s.no.y}),rl=s.ar.rect.map(Lc),dpv=s.ar.dp;

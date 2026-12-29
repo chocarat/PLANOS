@@ -149,6 +149,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.2.4 (29/12/2026)
+- **Puertas compartidas por identificador:** en el DXF y en el PDF de la planta conjunta, los huecos que comparten identificador de puerta entre recintos distintos (`gdid`) se tratan como la misma puerta y se dibujan una sola vez, aunque los recintos estén desalineados en la restitución. Antes, si dos copias de una misma puerta quedaban separadas más de unos centímetros, salían las dos. Para el resto de huecos se mantiene la comparación por posición. Si la copia omitida queda lejos de la puerta que se dibuja, el DXF tampoco abre en el muro el hueco de la copia, para que no quede un agujero vacío.
+
 ### v3.2.3 (29/12/2026)
 - **DXF y PDF de la planta conjunta sin puertas duplicadas ni perdidas:** antes solo se omitían las puertas marcadas como repetidas al fundir los recintos, de modo que una puerta compartida que no estaba enlazada salía dos veces (con las dos etiquetas superpuestas) y otra marcada como repetida, sin su pareja cerca, no salía ninguna. Ahora se comparan las posiciones: si dos huecos del mismo tipo, de ancho parecido y paralelos coinciden a ambos lados de un muro, se dibuja uno solo; y un hueco marcado como repetido sin pareja a su lado se dibuja. El recuento de carpinterías del PDF usa el mismo criterio.
 
