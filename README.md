@@ -9,7 +9,7 @@ PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los
 ## Qué hace
 - Croquiza cada **habitación** a mano alzada, con el dedo o el lápiz. El contorno se rectifica a 0°, 90° y 45° y las medidas del láser lo ajustan a escala, con el error de cierre repartido.
 - Traza una **planta boceto** (muros y tabiques sobre un calco o a mano alzada), genera de golpe todos los **recintos** y **coordina las medidas** entre los que comparten pared.
-- Distingue **muros y tabiques** con su espesor, y coloca **huecos y elementos**: puertas (abatible, corredera, corredera doble, corredera exterior, doble, hueco sin carpintería), ventanas (también en esquina), armarios, sanitarios, pilares, escaleras con recorrido, huecos de forjado, tabiques sueltos, antepechos y barandillas.
+- Distingue **muros y tabiques** con su espesor, y coloca **huecos y elementos**: puertas (abatible, corredera, corredera doble, corredera exterior, doble, hueco sin carpintería), ventanas (también en esquina), armarios, sanitarios, **encimeras de cocina y aparatos**, pilares, escaleras con recorrido, huecos de forjado, tabiques sueltos, antepechos y barandillas.
 - **Mide en secuencia** con un láser que funciona como teclado Bluetooth: eliges el orden de los lados y cada medida pasa sola al siguiente.
 - Añade a cada planta **croquis, alzados, secciones y detalles** acotados, y **fotocroquis**: una foto sobre la que se ponen cotas, textos, flechas y globos.
 - Tiene una **tabla de huecos** editable (apertura, hojas, material, vidrio, persiana, estado) con autorrelleno por referencia.
@@ -149,6 +149,12 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.5.0 (29/12/2026)
+- **Encimeras de cocina:** nuevo modo «▭ Encimera» en Elementos. Se traza con el dedo como un recorrido (tipo gusano): se endereza, se pega a las caras interiores de las paredes cercanas y se dibuja como un único contorno continuo, con las esquinas en L resueltas. Ancho de 60 cm por defecto, editable en cada tramo; la longitud de cada tramo (lado más largo) también se edita. Al cambiar el ancho de un tramo pegado a la pared, el borde trasero se mantiene en la pared.
+- **Aparatos:** nuevo modo «🍳 Aparatos»: fregadero de 1 o 2 senos, hornilla, horno, nevera, lavavajillas, lavadora y secadora (60 cm por defecto, editables, con giro de 90° y texto opcional). Se ajustan solos a la encimera o a la pared más cercana; se pueden arrastrar.
+- La encimera queda sobre el suelo y bajo los aparatos. No descuenta superficie. Sale en el croquizador, en las fichas de PDF, en la planta conjunta (también PDF) y en el DXF (capa MOBILIARIO). La ficha resume «Encimera X m · N aparatos».
+- Límites conocidos: la encimera y los aparatos no siguen a la pared si después cambias una medida de la habitación; los aparatos no se recolocan al cambiar el ancho de un tramo; las encimeras se dibujan de un solo trazo (una península o isla se traza aparte). Las plantas conjuntas ya creadas necesitan «Rehacer» para incluirlas.
+
 ### v3.4.2 (29/12/2026)
 - **Resumen de superficies ordenado por tipo** cuando 🎨 Color está activado en la planta conjunta: vestíbulo, salón, cocina, despensa, dormitorio, baño, despacho, trastero, garaje y otros (los recintos sin tipo, al final) y, dentro de cada tipo, por nombre con numeración natural (Dormitorio 1, 2… 10). Con el color desactivado se mantiene el orden de la planta. Los exteriores se ordenan igual dentro de su bloque.
 
