@@ -149,6 +149,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.5.1 (29/12/2026)
+- **Encimera, edición directa:** en modo «▭ Encimera» los nodos se pueden arrastrar para estirar o encoger la encimera (los extremos se enderezan y se pegan a la pared; los vértices intermedios se alinean con los vecinos). Con una pulsación larga sobre la encimera se mueve entera, llevándose los aparatos que tiene encima, y al soltarla se pega a las paredes cercanas. Una pulsación larga sin mover abre la edición del tramo.
+
 ### v3.5.0 (29/12/2026)
 - **Encimeras de cocina:** nuevo modo «▭ Encimera» en Elementos. Se traza con el dedo como un recorrido (tipo gusano): se endereza, se pega a las caras interiores de las paredes cercanas y se dibuja como un único contorno continuo, con las esquinas en L resueltas. Ancho de 60 cm por defecto, editable en cada tramo; la longitud de cada tramo (lado más largo) también se edita. Al cambiar el ancho de un tramo pegado a la pared, el borde trasero se mantiene en la pared.
 - **Aparatos:** nuevo modo «🍳 Aparatos»: fregadero de 1 o 2 senos, hornilla, horno, nevera, lavavajillas, lavadora y secadora (60 cm por defecto, editables, con giro de 90° y texto opcional). Se ajustan solos a la encimera o a la pared más cercana; se pueden arrastrar.
