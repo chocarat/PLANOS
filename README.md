@@ -149,6 +149,22 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.2.0 (29/12/2026)
+- **DXF, fase 1 (alineado con la plantilla JPARQ):**
+  - **Capas y colores:** MUROS (2), INTERIOR (3), EXTERIOR (9), SECCIÓN (2, jambas de huecos), CARPINTERÍA (4, hojas, arcos, ventanas y armarios), CARPINTERÍA_ref (7, referencia y ancho), SANITARIOS (6), PILARES (2), ANTEPECHOS y BARANDILLAS (8), ESCALERAS (8), HUECOS_FORJADO (5), Textos (4) y Textos_sup (7). Los nombres llevan tildes.
+  - **Etiqueta de recinto:** cada recinto lleva un bloque **ETI_RECINTO**, como el de la plantilla, con los atributos NOMBRE y SUPERF (visibles) y PLANTA y VIVIENDA (ocultos). Sustituye a los dos textos sueltos de nombre y superficie.
+  - **Textos:** las referencias de huecos van a CARPINTERÍA_ref con 6 cm de altura. El DXF ya no lleva cotas de texto (capa ACOTACIÓN_ALBAÑILERÍA): se acota después en CAD.
+  - **Codificación:** el archivo se guarda en ANSI (Windows-1252) para conservar las tildes. Sigue siendo formato R12 y en metros.
+- **PDF con los dibujos de la plantilla:** la hoja de cada habitación y la planta conjunta dibujan ahora **puertas** (hoja con espesor de 3 cm, marcos de 4 cm, arco de giro y jambas), **ventanas** (marcos, vidrio y alféizar) y **sanitarios** (WC, bidé, lavabo, bañera y plato de ducha, con la geometría de los bloques de la plantilla) igual que en el DXF. El hueco del muro de las puertas se ensancha 4 cm por lado para alojar los marcos. El croquizador en pantalla no cambia. Las puertas compartidas entre dos recintos se dibujan una sola vez.
+- **DXF, fase 2 (bloques):** puertas, ventanas, armarios, sanitarios y pilares sueltos pasan a ser **bloques** con atributos, con la geometría de la plantilla JPARQ:
+  - **Puertas** (PUERTA, PUERTA_DOBLE, CORREDERA, CORREDERA_DOBLE, PUERTA_EXT_CORR): hoja con **espesor de 3 cm**, **marcos de 4 cm** a cada lado, arco de giro, jambas en SECCIÓN y referencia en círculo (CARPINTERÍA_ref). El hueco del muro se ensancha 4 cm por lado para alojar los marcos.
+  - **Ventanas** (VENTANA): marcos, líneas de vidrio, alféizar y referencia; dos hojas si la tabla de huecos lo indica.
+  - **Armarios** (ARMARIO) y **pilares** rectangulares que no tocan muros (PILAR_axb), con diagonales.
+  - **Sanitarios con los bloques de la plantilla JPARQ:** WC, BIDÉ, LAVABO, BAÑERA y PLATO DUCHA se insertan con la geometría y el nombre exactos de la plantilla (más sus bloques anidados LAV-2, 60607032 y EES). WC, bidé y lavabo van a su tamaño de plantilla, centrados en el rectángulo que dibujó PLANOS. La bañera y el plato de ducha se escalan al largo y fondo medidos, y la bañera se gira 90° si queda con el lado largo hacia el interior. Si se inserta el DXF en la plantilla, se usan sus definiciones (dinámicas) porque los nombres coinciden. No se exportan las máscaras (WIPEOUT).
+  - **Atributos** en puertas y ventanas: REF_CARP y ANCHO_HOJA visibles (en el círculo), y TIPO, MATERIAL y ALTURA_HOJA ocultos, rellenados con la tabla de huecos.
+  - **Nombres:** los bloques son estáticos y se nombran por tipo y medida (por ejemplo, PUERTA_72x10_0 es una puerta de 72 cm en un tabique de 10 cm). Una definición por cada variante.
+  - **Sin bloque** (siguen como líneas): huecos sin carpintería, huecos y ventanas sobre lados curvos, pilares redondos y los pilares fundidos con un muro.
+
 ### v3.1.1 (28/12/2026)
 - **Recintos ya medidos que se desligaban al añadir tramos al boceto:** cuando un tramo se parte en dos al llegar a él otro tramo (por ejemplo, el lado de una terraza que se apoya en un muro), el recinto vecino cambiaba la identidad de ese lado y dejaba de reconocerse, aunque su forma no hubiera cambiado. La app ahora lo reconoce por su forma (mismo número de lados y mismas direcciones) y actualiza su firma. Al pulsar ✔ Hecho en el boceto se regeneran los recintos afectados y se vuelven a anclar a la red de nodos, sin necesidad de tocar nada. Después hay que usar **Rehacer** en la planta conjunta.
 - Al volver a encontrar su forma, desaparece la marca interna de «huérfano» que quedaba en recintos que el boceto ya reconoce.

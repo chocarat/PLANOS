@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.1.1',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.2.0',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -2951,13 +2951,83 @@ function cotasGenPdf(gs,X,Y,bb){
   return o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'}
 function cotasConj(id){const c=(PL().conjs||[]).find(x=>x.id===id);if(!c)return;c.cotas=c.cotas==='hab'?'ambas':(c.cotas==='ambas'?'gen':'hab');save();render();toast('Cotas del PDF: '+({gen:'generales',hab:'por habitación',ambas:'generales y por habitación'})[c.cotas])}
 
+const TPLB={"WC": ["0\nPOLYLINE\n8\nSANITARIOS\n66\n1\n70\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1400218194262948\n20\n0.469465209794862\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1235328928686954\n20\n0.5435983511474661\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.0740661131958973\n20\n0.5930651308203779\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0000670281565931\n20\n0.6095540573778635\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0742001695091972\n20\n0.5930651308203779\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1235999210253453\n20\n0.5435983511474661\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1400218194262948\n20\n0.469465209794862\n30\n0\n0\nSEQEND\n8\nSANITARIOS", "0\nPOLYLINE\n8\nSANITARIOS\n66\n1\n70\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1400218194262948\n20\n0.469465209794862\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1400218194262948\n20\n0.370665706762793\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1235999210253453\n20\n0.3047100005321681\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0742001695091972\n20\n0.2470657857370497\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0000670281565931\n20\n0.230576859179564\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.0740661131958973\n20\n0.2470657857370497\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1235328928686954\n20\n0.2965325654101889\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1400218194262948\n20\n0.370665706762793\n30\n0\n0\nSEQEND\n8\nSANITARIOS", "0\nLINE\n8\nSANITARIOS\n10\n0.1400218194262948\n20\n0.469465209794862\n30\n0\n11\n0.1400218194262948\n21\n0.370665706762793\n31\n0", "0\nPOLYLINE\n8\nSANITARIOS\n66\n1\n70\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1400218194262948\n20\n0.1812441358201795\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1400218194262948\n20\n0.1812441358201795\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0000670281565931\n20\n0.1812441358201795\n30\n0\n0\nSEQEND\n8\nSANITARIOS", "0\nLINE\n8\nSANITARIOS\n10\n-0.1400218194262948\n20\n0.0\n30\n0\n11\n0.1400218194262948\n21\n0.0\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n-0.0000670281565931\n20\n0.469465209794862\n30\n0\n11\n-0.0000670281565931\n21\n0.4777767012305958\n31\n0", "0\nPOLYLINE\n8\nSANITARIOS\n66\n1\n70\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1400218194262948\n20\n0.1812441358201795\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1729996725414935\n20\n0.1647552092626938\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1894885990989792\n20\n0.1317773561472677\n30\n0\n0\nSEQEND\n8\nSANITARIOS", "0\nPOLYLINE\n8\nSANITARIOS\n66\n1\n70\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1894215709424429\n20\n0.1317773561472677\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1729326443848436\n20\n0.1647552092626938\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1400218194262948\n20\n0.1812441358201795\n30\n0\n0\nSEQEND\n8\nSANITARIOS", "0\nPOLYLINE\n8\nSANITARIOS\n66\n1\n70\n1\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1400218194262948\n20\n0.0\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1400218194262948\n20\n0.0\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1894215709424429\n20\n0.0494667796729118\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1894215709424429\n20\n0.469465209794862\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1729326443848436\n20\n0.5435983511474661\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.131710327990902\n20\n0.6095540573778635\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.0740661131958973\n20\n0.6507093456152689\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0000670281565931\n20\n0.6588867807372481\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0742001695091972\n20\n0.6507093456152689\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1318443843040882\n20\n0.6095540573778635\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1729996725414935\n20\n0.5435983511474661\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1894885990989792\n20\n0.469465209794862\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1894885990989792\n20\n0.0494667796729118\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1729996725414935\n20\n0.0164889265574857\n30\n0\n0\nSEQEND\n8\nSANITARIOS"], "BIDÉ": ["0\nARC\n8\nSANITARIOS\n10\n-0.0000000000000018\n20\n0.4150000000000543\n30\n0\n40\n0.125\n50\n90.0\n51\n180.0", "0\nPOLYLINE\n8\nSANITARIOS\n66\n1\n70\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0950000000000007\n20\n0.1500000000000679\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0000000000000018\n20\n0.1500000000000679\n30\n0\n0\nSEQEND\n8\nSANITARIOS", "0\nARC\n8\nSANITARIOS\n10\n-0.0950000000000007\n20\n0.1800000000000406\n30\n0\n40\n0.03\n50\n179.9999963572324\n51\n269.9999999999998", "0\nPOLYLINE\n8\nSANITARIOS\n66\n1\n70\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1250000000000018\n20\n0.4150000000000543\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1250000000000018\n20\n0.1800000019074215\n30\n0\n0\nSEQEND\n8\nSANITARIOS", "0\nARC\n8\nSANITARIOS\n10\n-0.0000000000000018\n20\n0.2349403862611776\n30\n0\n40\n0.023\n50\n90.0\n51\n270.0", "0\nARC\n8\nSANITARIOS\n10\n-0.0000000000000018\n20\n0.2349403862611776\n30\n0\n40\n0.023\n50\n270.0\n51\n90.0", "0\nPOLYLINE\n8\nSANITARIOS\n66\n1\n70\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.125\n20\n0.4150000000000543\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.125\n20\n0.1800000019074215\n30\n0\n0\nSEQEND\n8\nSANITARIOS", "0\nARC\n8\nSANITARIOS\n10\n0.0949999999999989\n20\n0.1800000000000406\n30\n0\n40\n0.03\n50\n270.0\n51\n0.0000036427676455", "0\nPOLYLINE\n8\nSANITARIOS\n66\n1\n70\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.0949999999999989\n20\n0.1500000000000679\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0000000000000018\n20\n0.1500000000000679\n30\n0\n0\nSEQEND\n8\nSANITARIOS", "0\nARC\n8\nSANITARIOS\n10\n-0.0000000000000018\n20\n0.4150000000000543\n30\n0\n40\n0.125\n50\n0.0\n51\n90.0", "0\nPOLYLINE\n8\nSANITARIOS\n66\n1\n70\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0002835923262152\n20\n0.0\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.0948582038381172\n20\n0.0000000000000375\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1251651646120893\n20\n0.0055865998173809\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1549622802381827\n20\n0.0248959235996135\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1765757300045534\n20\n0.0616067121371092\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1798582038368934\n20\n0.0850000000000372\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1798582038368934\n20\n0.4000000000000325\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1783581961609812\n20\n0.4231894963356704\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1743876365416195\n20\n0.4440394949990277\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1664784788319633\n20\n0.4681005430269959\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1556789668938963\n20\n0.4901104311405689\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1485285143319746\n20\n0.501474818439368\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1333470900445464\n20\n0.5207506408225154\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.1170247779294788\n20\n0.5366455045561891\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.0935294156776157\n20\n0.5537065518196947\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.0679596944705629\n20\n0.5666198876889639\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.035820463427686\n20\n0.5763709610030398\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.0148704907334059\n20\n0.5793728832408855\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0001417961631081\n20\n0.5800000000000321\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0151540830596211\n20\n0.5793728832408855\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0361040557539012\n20\n0.5763709610030398\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0682432867967782\n20\n0.5666198876889639\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0938130080038309\n20\n0.5537065518196947\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1173083702556941\n20\n0.5366455045561891\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1336306823707616\n20\n0.5207506408225154\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1488121066581898\n20\n0.501474818439368\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1559625592201115\n20\n0.4901104311405689\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1667620711581785\n20\n0.4681005430269959\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1746712288678347\n20\n0.4440394949990277\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1786417884871965\n20\n0.4231894963356704\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1801417961631086\n20\n0.4000000000000325\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1801417961631086\n20\n0.0850000000000372\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1768593223307686\n20\n0.0616067121371092\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1552458725643979\n20\n0.0248959235996135\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.1254487569383045\n20\n0.0055865998173809\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n-0.0951417961643324\n20\n0.0000000000000375\n30\n0\n0\nVERTEX\n8\nSANITARIOS\n10\n0.0\n20\n0.0\n30\n0\n0\nSEQEND\n8\nSANITARIOS"], "LAVABO": ["0\nINSERT\n8\nSANITARIOS\n2\nLAV-2\n10\n-0.0000000000000002\n20\n-0.0000000000000036\n30\n0\n50\n180.0"], "PLATO DUCHA": ["0\nARC\n8\nSANITARIOS\n10\n0.0299999999988359\n20\n0.770000000001156\n30\n0\n40\n0.03\n50\n90.0\n51\n180.0", "0\nLINE\n8\nSANITARIOS\n10\n0.0\n20\n0.0\n30\n0\n11\n0.0\n21\n0.770000000001156\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n0.0\n20\n0.0\n30\n0\n11\n0.7999999999999706\n21\n-0.0000000000000071\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n0.3999999999999861\n20\n0.2273167606399511\n30\n0\n11\n0.3999999999999861\n21\n0.7114870135090233\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n0.4435843496670575\n20\n0.1923921921988949\n30\n0\n11\n0.6440723581384962\n21\n0.6852935871764121\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n0.3564156503329148\n20\n0.1923921921988949\n30\n0\n11\n0.1559276418614761\n21\n0.6852935871764121\n31\n0", "0\nCIRCLE\n8\nSANITARIOS\n10\n0.3999999999999861\n20\n0.1312741974252276\n30\n0\n40\n0.031", "0\nARC\n8\nSANITARIOS\n10\n0.0800000000017463\n20\n0.0800000000017463\n30\n0\n40\n0.05\n50\n180.0\n51\n270.0", "0\nARC\n8\nSANITARIOS\n10\n0.7199999999982243\n20\n0.0800000000017391\n30\n0\n40\n0.05\n50\n270.0\n51\n0.0", "0\nARC\n8\nSANITARIOS\n10\n0.7199999999982243\n20\n0.7199999999982385\n30\n0\n40\n0.05\n50\n0.0\n51\n90.0", "0\nARC\n8\nSANITARIOS\n10\n0.0800000000017463\n20\n0.7199999999982456\n30\n0\n40\n0.05\n50\n90.0\n51\n180.0", "0\nLINE\n8\nSANITARIOS\n10\n0.7700000000011347\n20\n0.0800000000017391\n30\n0\n11\n0.7700000000011347\n21\n0.7199999999982385\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n0.0800000000017463\n20\n0.770000000001156\n30\n0\n11\n0.7199999999982243\n21\n0.7700000000011489\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n0.0299999999988359\n20\n0.0800000000017463\n30\n0\n11\n0.0299999999988359\n21\n0.7199999999982456\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n0.0800000000017463\n20\n0.0299999999988359\n30\n0\n11\n0.7199999999982243\n21\n0.0299999999988288\n31\n0", "0\nARC\n8\nSANITARIOS\n10\n0.7700000000011347\n20\n0.7700000000011489\n30\n0\n40\n0.03\n50\n0.0\n51\n90.0", "0\nLINE\n8\nSANITARIOS\n10\n0.7999999999999706\n20\n-0.0000000000000071\n30\n0\n11\n0.7999999999999706\n21\n0.7700000000011489\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n0.0299999999988359\n20\n0.7999999999999919\n30\n0\n11\n0.7700000000011347\n21\n0.7999999999999848\n31\n0"], "BAÑERA": ["0\nLINE\n8\nSANITARIOS\n10\n0.0\n20\n0.3500000000000014\n30\n0\n11\n0.0\n21\n0.6900000000000013\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n1.40000000000009\n20\n0.3500000000000014\n30\n0\n11\n1.40000000000009\n21\n0.6900000000000013\n31\n0", "0\nCIRCLE\n8\nSANITARIOS\n10\n1.105000000000018\n20\n0.3500000000000014\n30\n0\n40\n0.026", "0\nLINE\n8\nSANITARIOS\n10\n0.0099999999999909\n20\n0.7000000000000029\n30\n0\n11\n1.3900000000001\n21\n0.7000000000000029\n31\n0", "0\nARC\n8\nSANITARIOS\n10\n0.7000000000000455\n20\n-11.3725\n30\n0\n40\n12.0\n50\n87.61097846930516\n51\n92.13562374444496", "0\nARC\n8\nSANITARIOS\n10\n1.099999999999909\n20\n0.3500000000000014\n30\n0\n40\n1.0\n50\n171.933827249321\n51\n175.9669136246605", "0\nARC\n8\nSANITARIOS\n10\n0.0099999999999909\n20\n0.6900000000000013\n30\n0\n40\n0.01\n50\n90.0\n51\n180.0", "0\nARC\n8\nSANITARIOS\n10\n1.3900000000001\n20\n0.6900000000000013\n30\n0\n40\n0.01\n50\n0.0\n51\n90.0", "0\nARC\n8\nSANITARIOS\n10\n1.194999999999936\n20\n0.4921786724294073\n30\n0\n40\n0.125\n50\n0.0\n51\n87.61097846930516", "0\nLINE\n8\nSANITARIOS\n10\n0.0099999999999909\n20\n0.0\n30\n0\n11\n1.3900000000001\n21\n0.0\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n0.0\n20\n0.3500000000000014\n30\n0\n11\n0.0\n21\n0.0100000000000016\n31\n0", "0\nARC\n8\nSANITARIOS\n10\n0.0099999999999909\n20\n0.0100000000000016\n30\n0\n40\n0.01\n50\n180.0\n51\n270.0", "0\nARC\n8\nSANITARIOS\n10\n1.194999999999936\n20\n0.2078213275705956\n30\n0\n40\n0.125\n50\n272.3890215306948\n51\n0.0", "0\nLINE\n8\nSANITARIOS\n10\n1.40000000000009\n20\n0.3500000000000014\n30\n0\n11\n1.40000000000009\n21\n0.0100000000000016\n31\n0", "0\nARC\n8\nSANITARIOS\n10\n1.3900000000001\n20\n0.0100000000000016\n30\n0\n40\n0.01\n50\n270.0\n51\n0.0", "0\nARC\n8\nSANITARIOS\n10\n0.2584093281084279\n20\n0.4692691954579225\n30\n0\n40\n0.15\n50\n92.13562374444496\n51\n171.9338272493212", "0\nARC\n8\nSANITARIOS\n10\n1.099999999999909\n20\n0.3500000000000014\n30\n0\n40\n1.0\n50\n184.0330863753395\n51\n188.0661727506789", "0\nARC\n8\nSANITARIOS\n10\n0.7000000000000455\n20\n12.0725\n30\n0\n40\n12.0\n50\n267.8643762555549\n51\n272.3890215306948", "0\nARC\n8\nSANITARIOS\n10\n0.2584093281084279\n20\n0.2307308045418495\n30\n0\n40\n0.15\n50\n188.0661727506787\n51\n267.8643762555549", "0\nLINE\n8\nSANITARIOS\n10\n1.319999999999936\n20\n0.2078213275705956\n30\n0\n11\n1.319999999999936\n21\n0.4921786724294073\n31\n0", "0\nLINE\n8\nSANITARIOS\n10\n0.1024763980702127\n20\n0.2796674784100239\n30\n0\n11\n0.1024763980702127\n21\n0.4203325215899792\n31\n0"], "LAV-2": ["0\nINSERT\n8\n0\n2\n60607032\n10\n0.0001310920868258\n20\n-0.0117965632054507\n30\n0\n41\n0.1\n43\n0.1"], "60607032": ["0\nINSERT\n8\n0\n2\nEES\n10\n-0.0401545687657397\n20\n0.0096507412654461\n30\n0\n41\n10.0\n43\n10.0"], "EES": ["0\nLINE\n8\n0\n10\n-0.333295958233716\n20\n0.002145821940001\n30\n0\n11\n-0.333295958233716\n21\n-0.5056438401844013\n31\n0", "0\nLINE\n8\n0\n10\n-0.333295958233716\n20\n-0.5056438401844013\n30\n0\n11\n0.341064687813212\n21\n-0.5056438401844013\n31\n0", "0\nLINE\n8\n0\n10\n0.341064687813212\n20\n0.002145821940001\n30\n0\n11\n-0.333295958233716\n21\n0.002145821940001\n31\n0", "0\nLINE\n8\n0\n10\n0.341064687813212\n20\n0.002145821940001\n30\n0\n11\n0.341064687813212\n21\n-0.5056438401844013\n31\n0", "0\nPOLYLINE\n8\n0\n66\n1\n70\n0\n0\nVERTEX\n8\n0\n10\n-0.0108748336778213\n20\n-0.0854669908115362\n30\n0\n0\nVERTEX\n8\n0\n10\n-0.0108017389283361\n20\n-0.0854676003466182\n30\n0\n0\nSEQEND\n8\n0", "0\nCIRCLE\n8\n0\n10\n0.0852582638516353\n20\n-0.053466459284504\n30\n0\n40\n0.0259387948604648", "0\nCIRCLE\n8\n0\n10\n-0.0778231043723956\n20\n-0.053466459284504\n30\n0\n40\n0.0259387948604648", "0\nPOLYLINE\n8\n0\n66\n1\n70\n0\n0\nVERTEX\n8\n0\n10\n0.0179414580524586\n20\n-0.0859352716375028\n30\n0\n42\n-0.0616212683761691\n0\nVERTEX\n8\n0\n10\n0.0918057181673788\n20\n-0.0994552840730769\n30\n0\n42\n-0.0862887554826292\n0\nVERTEX\n8\n0\n10\n0.1646101074444779\n20\n-0.1370137849233686\n30\n0\n42\n-0.1059182100590749\n0\nVERTEX\n8\n0\n10\n0.2161574770784007\n20\n-0.1968251860037462\n30\n0\n42\n-0.1257246019304926\n0\nVERTEX\n8\n0\n10\n0.232698317989076\n20\n-0.2615674279970257\n30\n0\n42\n-0.1257246019305239\n0\nVERTEX\n8\n0\n10\n0.2161574770784007\n20\n-0.3263096699903052\n30\n0\n42\n-0.105918210059095\n0\nVERTEX\n8\n0\n10\n0.1646101074444779\n20\n-0.386121071070697\n30\n0\n42\n-0.0862887554826294\n0\nVERTEX\n8\n0\n10\n0.0918057181673966\n20\n-0.4236795719209745\n30\n0\n42\n-0.0761772234543887\n0\nVERTEX\n8\n0\n10\n0.0002306261099818\n20\n-0.4377128792747805\n30\n0\n42\n-0.0761772234543808\n0\nVERTEX\n8\n0\n10\n-0.0913444659473974\n20\n-0.4236795719209745\n30\n0\n42\n-0.0862887554826292\n0\nVERTEX\n8\n0\n10\n-0.1641488552244823\n20\n-0.386121071070697\n30\n0\n42\n-0.1059182100590899\n0\nVERTEX\n8\n0\n10\n-0.2156962248584442\n20\n-0.3263096699902874\n30\n0\n42\n-0.1257246019304774\n0\nVERTEX\n8\n0\n10\n-0.2322370657690946\n20\n-0.2615674279970257\n30\n0\n42\n-0.1257246019304967\n0\nVERTEX\n8\n0\n10\n-0.2156962248584264\n20\n-0.1968251860037462\n30\n0\n42\n-0.1059182100590835\n0\nVERTEX\n8\n0\n10\n-0.1641488552244823\n20\n-0.1370137849233686\n30\n0\n42\n-0.0862887554826172\n0\nVERTEX\n8\n0\n10\n-0.0913444659474152\n20\n-0.0994552840730769\n30\n0\n42\n-0.0671263897318243\n0\nVERTEX\n8\n0\n10\n-0.0107815570124501\n20\n-0.0856203175447412\n30\n0\n42\n-0.0761772234543808\n0\nSEQEND\n8\n0", "0\nLINE\n8\n0\n10\n-0.0106360198740205\n20\n-0.0397868244404869\n30\n0\n11\n0.0180711793532638\n21\n-0.0397868244404869\n31\n0", "0\nLINE\n8\n0\n10\n0.0180711793532638\n20\n-0.0397868244404869\n30\n0\n11\n0.0180711793532638\n21\n-0.2185302651284999\n31\n0", "0\nLINE\n8\n0\n10\n0.0180711793532638\n20\n-0.2185302651284999\n30\n0\n11\n-0.0106360198740205\n21\n-0.2185302651284999\n31\n0", "0\nLINE\n8\n0\n10\n-0.0106360198740205\n20\n-0.2185302651284999\n30\n0\n11\n-0.0106360198740205\n21\n-0.0397868244404869\n31\n0"]};
+
+const SNT={wc:['WC',.379,.659,true],bide:['BIDÉ',.36,.58,true],lav:['LAVABO',.674,.508,true],ban:['BAÑERA',1.4,.7,false],du:['PLATO DUCHA',.8,.8,false]};
+function sanTplXf(op,s){const Tp=SNT[op.sn];if(!Tp||!s.ar)return null;const [nm,W0,D0,cen]=Tp,wm=s.w/100,dm=s.ar.dp/100,A=s.A,d=s.d,no=s.no,pos=s.pos;
+  if(cen)return {name:nm,O:{x:A.x+d.x*(pos+s.w/2),y:A.y+d.y*(pos+s.w/2)},ex:d,ey:no,sx:1,sy:1};
+  if((wm>=dm)===(W0>=D0))return {name:nm,O:{x:A.x+d.x*pos,y:A.y+d.y*pos},ex:d,ey:no,sx:wm/W0,sy:dm/D0};
+  return {name:nm,O:{x:A.x+d.x*(pos+s.w),y:A.y+d.y*(pos+s.w)},ex:{x:-no.x,y:-no.y},ey:d,sx:dm/W0,sy:wm/D0}}
+function tplParse(z){const L=z.split('\n'),ents=[];let cur=null,v0=null;
+  for(let i=0;i+1<L.length;i+=2){const c=+L[i],v=L[i+1];
+    if(c===0){if(v==='VERTEX'){v0={};if(cur)cur.vs.push(v0)}else if(v==='SEQEND'){v0=null}else{cur={t:v,d:{},vs:[]};ents.push(cur);v0=null}}
+    else if(v0)v0[c]=v;else if(cur)cur.d[c]=v}
+  return ents}
+function tplPolys(name,M,out){const mp=(x,y)=>({x:M[0]*x+M[2]*y+M[4],y:M[1]*x+M[3]*y+M[5]});
+  (TPLB[name]||[]).forEach(z=>tplParse(z).forEach(e=>{const d=e.d;
+    if(e.t==='LINE')out.push({pts:[mp(+d[10],+d[20]),mp(+d[11],+d[21])],cl:false});
+    else if(e.t==='CIRCLE'){const cx=+d[10],cy=+d[20],r=+d[40],P=[];for(let k=0;k<36;k++){const a=k/36*2*Math.PI;P.push(mp(cx+r*Math.cos(a),cy+r*Math.sin(a)))}out.push({pts:P,cl:true})}
+    else if(e.t==='ARC'){const cx=+d[10],cy=+d[20],r=+d[40];let a0=+d[50],a1=+d[51];if(a1<=a0)a1+=360;const n=Math.max(4,Math.ceil((a1-a0)/6)),P=[];for(let k=0;k<=n;k++){const a=(a0+(a1-a0)*k/n)*Math.PI/180;P.push(mp(cx+r*Math.cos(a),cy+r*Math.sin(a)))}out.push({pts:P,cl:false})}
+    else if(e.t==='POLYLINE'){const vs=e.vs.map(v=>({x:+v[10],y:+v[20],b:+(v[42]||0)})),cl=(+(e.d[70]||0)&1)===1,P=[],n=vs.length;
+      for(let k=0;k<(cl?n:n-1);k++){const p=vs[k],q=vs[(k+1)%n];P.push(mp(p.x,p.y));
+        if(Math.abs(p.b)>1e-9){const th=4*Math.atan(p.b),ch=Math.hypot(q.x-p.x,q.y-p.y),r=ch/(2*Math.sin(Math.abs(th)/2)),mx=(p.x+q.x)/2,my=(p.y+q.y)/2,dx=(q.x-p.x)/ch,dy=(q.y-p.y)/ch,h=r*Math.cos(th/2)*(p.b>0?1:-1),cx=mx-dy*h,cy=my+dx*h,a0=Math.atan2(p.y-cy,p.x-cx),m=Math.max(3,Math.ceil(Math.abs(th)/.2));
+          for(let j=1;j<m;j++){const a=a0+th*j/m;P.push(mp(cx+r*Math.cos(a),cy+r*Math.sin(a)))}}}
+      if(!cl)P.push(mp(vs[n-1].x,vs[n-1].y));out.push({pts:P,cl})}
+    else if(e.t==='INSERT'){const x0=+d[10],y0=+d[20],sx=+(d[41]||1),sy=+(d[42]||1),r=(+(d[50]||0))*Math.PI/180,co=Math.cos(r),si=Math.sin(r),Mi=[sx*co,sx*si,-sy*si,sy*co,x0,y0];
+      tplPolys(d[2],[M[0]*Mi[0]+M[2]*Mi[1],M[1]*Mi[0]+M[3]*Mi[1],M[0]*Mi[2]+M[2]*Mi[3],M[1]*Mi[2]+M[3]*Mi[3],M[0]*Mi[4]+M[2]*Mi[5]+M[4],M[1]*Mi[4]+M[3]*Mi[5]+M[5]],out)}}))}
+function sanTplPdf(op,s,pl){const X=sanTplXf(op,s);if(!X)return null;const M=[X.ex.x*X.sx*100,X.ex.y*X.sx*100,-X.ey.x*X.sy*100,-X.ey.y*X.sy*100,X.O.x,X.O.y],P=[];tplPolys(X.name,M,P);
+  return '0.2 0.05 0.12 rg 0.11 0.29 0.43 RG 0.8 w\n'+P.map(q=>pl(q.pts)+(q.cl?'h S\n':'S\n')).join('')+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'}
+const OP_MARCO=4,OP_HOJA=3;
+function opWgap(s){const dx=s.d.x*OP_MARCO,dy=s.d.y*OP_MARCO,g=s.gap;return [{x:g[0].x-dx,y:g[0].y-dy},{x:g[1].x+dx,y:g[1].y+dy},{x:g[2].x+dx,y:g[2].y+dy},{x:g[3].x-dx,y:g[3].y-dy}]}
+function opGeom(op,s){if(s.curved||op.tipo==='armario'||op.sub==='hueco')return null;
+  const M=OP_MARCO,H=OP_HOJA,w0=s.w,t=s.t,rf=!op.cid,rs=rf?'':'_s',nmv=v=>String(Math.round(v*10)/10).replace('.','p'),bs=nmv(w0)+'x'+nmv(t),P=[];
+  const poly=(lay,pts,cl,col,st)=>P.push({k:'poly',lay,pts,cl,col,st}),line=(lay,a,b,col,st)=>P.push({k:'line',lay,a,b,col,st}),rect=(x0,y0,x1,y1)=>[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
+  const frames=()=>{poly('CARPINTERÍA',rect(-M,0,0,t),true,null,'frame');poly('CARPINTERÍA',rect(w0,0,w0+M,t),true,null,'frame');line('SECCIÓN',{x:-M,y:0},{x:-M,y:t},null,'sec');line('SECCIÓN',{x:w0+M,y:0},{x:w0+M,y:t},null,'sec')};
+  const lbl=side=>{const bc=side>0?t+22:-22;if(rf){P.push({k:'circle',lay:'CARPINTERÍA_ref',c:{x:w0/2,y:bc},r:13.1,st:'ref'});line('CARPINTERÍA_ref',{x:w0/2,y:side>0?t:0},{x:w0/2,y:bc-side*13.1},null,'ref')}return bc};
+  const swing=(xh,dr,face,sg,hw)=>{const pts=[];for(let k=0;k<=12;k++){const ph=k/12*Math.PI/2;pts.push({x:xh+dr*hw*Math.sin(ph),y:face+sg*hw*Math.cos(ph)})}P.push({k:'arc',lay:'CARPINTERÍA',pts,C:{x:xh,y:face},st:'arc'})};
+  const out=(name,tipo,door,side,bc)=>({name,tipo,door,side,bc,w:w0,t,prims:P});
+  if(op.tipo==='ventana'){const nh=(+hv(op,'hj')>=2)?2:1,df=Math.min(10,t),f2=df/2;
+    line('SECCIÓN',{x:0,y:0},{x:0,y:t},null,'sec');line('SECCIÓN',{x:w0,y:0},{x:w0,y:t},null,'sec');
+    poly('CARPINTERÍA',rect(0,0,4,df),true,null,'frame');poly('CARPINTERÍA',rect(4,0,8,f2),true,null,'frame');poly('CARPINTERÍA',rect(w0-4,0,w0,df),true,null,'frame');poly('CARPINTERÍA',rect(w0-8,0,w0-4,f2),true,null,'frame');
+    if(nh>1)poly('CARPINTERÍA',rect(w0/2-2,0,w0/2+2,df),true,null,'frame');
+    [0,f2/2,f2].forEach(y=>line('CARPINTERÍA',{x:8,y},{x:w0-8,y},null,'glass'));line('CARPINTERÍA',{x:4,y:df},{x:w0-4,y:df},8,'glassO');
+    line('CARPINTERÍA',{x:-5,y:t+5},{x:w0+5,y:t+5},6,'sill');line('CARPINTERÍA',{x:-5,y:t+5},{x:-5,y:t},6,'sill');line('CARPINTERÍA',{x:w0+5,y:t+5},{x:w0+5,y:t},6,'sill');
+    return out('VENTANA_'+bs+(nh>1?'_2H':'')+rs,'VENTANA',false,1,lbl(1))}
+  if(op.sub==='doble'){const sw=op.sw||0,w1=op.w1>0?op.w1:0,inw=(sw%2)===0,face=inw?0:t,sg=inw?-1:1,a1=Math.max(15,Math.min(w0-15,w1>0?w1:w0/2)),a2=w0-a1;frames();
+    [[0,1,a1],[w0,-1,a2]].forEach(([xh,dr,hw])=>{const x0=dr>0?xh:xh-H;poly('CARPINTERÍA',rect(x0,face,x0+H,face+sg*hw),true,null,'leaf');swing(xh,dr,face,sg,hw)});
+    return out('PUERTA_DOBLE_'+bs+'_'+(sw%2)+(w1>0?'_a'+nmv(w1):''),'PUERTA DOBLE',true,inw?1:-1,lbl(inw?1:-1))}
+  if(op.sub==='corredera'){const sw=op.sw||0,sl=(sw%2)===0?-1:1,a0=sl<0?-w0:w0,a1=sl<0?0:2*w0;frames();poly('CARPINTERÍA',rect(a0,t*.25,a1,t*.75),true,null,'pocket');poly('CARPINTERÍA',rect(0,t/2-H/2,w0,t/2+H/2),true,null,'leaf');
+    return out('CORREDERA_'+bs+'_'+(sw%2),'CORREDERA',true,1,lbl(1))}
+  if(op.sub==='cdoble'){const h=w0/2,y1=t*.4,y2=t*.6;frames();poly('CARPINTERÍA',rect(-h,t*.25,w0+h,t*.75),true,null,'pocket');poly('CARPINTERÍA',rect(0,y1-H/2,h,y1+H/2),true,null,'leaf');poly('CARPINTERÍA',rect(h,y2-H/2,w0,y2+H/2),true,null,'leaf');
+    return out('CORREDERA_DOBLE_'+bs,'CORREDERA DOBLE',true,1,lbl(1))}
+  if(op.sub==='cext'){const nh=Math.max(2,Math.min(8,op.nh||2));frames();for(let k=0;k<nh;k++){const a=w0*k/nh,b2=w0*(k+1)/nh,yc=k%2?t*.7:t*.3;poly('CARPINTERÍA',rect(a,yc-H/2,b2,yc+H/2),true,null,'leaf')}
+    return out('PUERTA_EXT_CORR_'+bs+'_'+nh+'H','PUERTA EXT CORR',true,1,lbl(1))}
+  {const sw=op.sw||0,inw=sw<=1,hs=(sw===0||sw===3),face=inw?0:t,sg=inw?-1:1,xh=hs?0:w0,x0=hs?0:w0-H;frames();
+    poly('CARPINTERÍA',rect(x0,face,x0+H,face+sg*w0),true,null,'leaf');swing(xh,hs?1:-1,face,sg,w0);
+    return out('PUERTA_'+bs+'_'+sw+rs,'PUERTA',true,inw?1:-1,lbl(inw?1:-1))}}
+function opPdf(op,s,pl){
+  if(s.ar&&op.sn)return sanTplPdf(op,s,pl);
+  if(s.ar)return null;const gm=opGeom(op,s);if(!gm)return null;
+  if(op.dup&&(gm.door||op.sub==='cext'))return '';
+  const W=(a,b)=>({x:s.A.x+s.d.x*(s.pos+a)+s.no.x*b,y:s.A.y+s.d.y*(s.pos+a)+s.no.y*b}),pp=pts=>pl(pts.map(q=>W(q.x,q.y)));
+  let o='1 g\n'+pl(gm.door?opWgap(s):s.gap)+'h f\n';
+  gm.prims.forEach(p=>{const st=p.st;if(st==='ref')return;
+    if(p.k==='arc'){o+='0.4 G 0.5 w\n'+pp(p.pts)+'S\n';return}
+    if(st==='frame'){o+='0.78 g 0.2 0.05 0.12 RG 0.4 w\n'+pp(p.pts)+'h B\n';return}
+    if(st==='leaf'){o+='1 g 0.2 0.05 0.12 RG 0.7 w\n'+pp(p.pts)+'h B\n';return}
+    if(st==='pocket'){o+='0.2 0.05 0.12 RG 0.4 w [2 1.5] 0 d\n'+pp(p.pts)+'h S [] 0 d\n';return}
+    if(st==='sec'){o+='0.2 0.05 0.12 RG 0.8 w\n'+pp([p.a,p.b])+'S\n';return}
+    if(st==='glass'){o+='0.1 0.35 0.7 RG 0.5 w\n'+pp([p.a,p.b])+'S\n';return}
+    if(st==='glassO'){o+='0.5 G 0.4 w\n'+pp([p.a,p.b])+'S\n';return}
+    if(st==='sill'){o+='0.45 0.1 0.45 RG 0.5 w\n'+pp([p.a,p.b])+'S\n'}});
+  return o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'}
 async function dxfConj(id){
   const p=PL(),e=C(),cj=(p.conjs||[]).find(x=>x.id===id);if(!cj||!cj.rooms.length){alert('Esta planta conjunta está vacía.');return}
   try{
-  const U=.01,asc=v=>String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/²/g,'2').replace(/Ø/g,'D').replace(/[^\x20-\x7e]/g,'');
-  const LAY=[['MUROS_TABIQUES',7],['INTERIOR',3],['EXTERIOR',9],['HUECOS',4],['PUERTAS',2],['VENTANAS',5],['ARMARIOS',6],['SANITARIOS',4],['PILARES',1],['ANTEPECHOS',8],['BARANDILLAS',8],['ESCALERAS',6],['HUECOS_FORJADO',5],['COTAS',3],['TEXTOS',7]];
-  const out=[],w=(c,v)=>out.push(c+'\n'+v),f=n=>(Math.round(n*U*1e4)/1e4).toFixed(4);
-  const poly=(lay,pts,cl)=>{if(!pts||pts.length<2)return;w(0,'POLYLINE');w(8,lay);w(66,1);w(70,cl?1:0);pts.forEach(q=>{w(0,'VERTEX');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0)});w(0,'SEQEND');w(8,lay)};
+  const U=.01,asc=v=>String(v==null?'':v).normalize('NFC').replace(/Ø/g,'D').replace(/[^\x20-\xff]/g,'');
+  const LAY=[['MUROS',2],['INTERIOR',3],['EXTERIOR',9],['SECCIÓN',2],['CARPINTERÍA',4],['CARPINTERÍA_ref',7],['SANITARIOS',6],['PILARES',2],['ANTEPECHOS',8],['BARANDILLAS',8],['ESCALERAS',8],['HUECOS_FORJADO',5],['Textos',4],['Textos_sup',7]];
+  let out=[];const MAIN=out,w=(c,v)=>out.push(c+'\n'+v),f=n=>(Math.round(n*U*1e4)/1e4).toFixed(4);
+  const poly=(lay,pts,cl,col)=>{if(!pts||pts.length<2)return;w(0,'POLYLINE');w(8,lay);if(col)w(62,col);w(66,1);w(70,cl?1:0);pts.forEach(q=>{w(0,'VERTEX');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0)});w(0,'SEQEND');w(8,lay)};
   const polyB=(lay,vs,cl)=>{if(!vs||vs.length<2)return;w(0,'POLYLINE');w(8,lay);w(66,1);w(70,cl?1:0);vs.forEach(q=>{w(0,'VERTEX');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);if(q.b)w(42,q.b.toFixed(6))});w(0,'SEQEND');w(8,lay)};
   const nzA=d=>{while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
   const bulgeOf=(pts,C)=>{let sw=0;for(let k=0;k<pts.length-1;k++)sw+=nzA(Math.atan2(pts[k+1].y-C.y,pts[k+1].x-C.x)-Math.atan2(pts[k].y-C.y,pts[k].x-C.x));return {b:-Math.tan(sw/4),sw}};
@@ -2972,11 +3042,35 @@ async function dxfConj(id){
       if(C){while(j+1<n&&on[(s0+j+1)%n]===C){const d=nzA(Math.atan2(at(j+1).y-C.c.y,at(j+1).x-C.c.x)-Math.atan2(at(j).y-C.c.y,at(j).x-C.c.x));if(Math.abs(d)>.7||Math.abs(d)<1e-6||(sgn&&Math.sign(d)!==sgn))break;sgn=Math.sign(d);sw+=d;j++}}
       if(C&&j-i>=2&&Math.abs(sw)<5.8){out.push({x:at(i).x,y:at(i).y,b:-Math.tan(sw/4)});i=j}else{out.push({x:at(i).x,y:at(i).y,b:0});i++}}
     return out};
-  const line=(lay,a,b)=>{w(0,'LINE');w(8,lay);w(10,f(a.x));w(20,f(-a.y));w(30,0);w(11,f(b.x));w(21,f(-b.y));w(31,0)};
+  const line=(lay,a,b,col)=>{w(0,'LINE');w(8,lay);if(col)w(62,col);w(10,f(a.x));w(20,f(-a.y));w(30,0);w(11,f(b.x));w(21,f(-b.y));w(31,0)};
   const text=(lay,q,h,tx,rot)=>{w(0,'TEXT');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);w(40,(h*U).toFixed(4));w(1,asc(tx));w(50,(rot||0).toFixed(2));w(72,1);w(11,f(q.x));w(21,f(-q.y));w(31,0);w(73,2)};
   const circle=(lay,q,r)=>{w(0,'CIRCLE');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);w(40,(r*U).toFixed(4))};
+  const ET_PL=String(p.nombre||'').toUpperCase(),ET_VI=String(e.nombre||'').toUpperCase();
+  const attr=(lay,tag,val,pt,h,fl)=>{w(0,'ATTRIB');w(8,lay);w(10,f(pt.x));w(20,f(-pt.y));w(30,0);w(40,(h*U).toFixed(4));w(1,asc(val));w(2,tag);w(70,fl);w(72,1);w(74,2);w(11,f(pt.x));w(21,f(-pt.y));w(31,0)};
+  const etiRec=(nom,sup,q)=>{w(0,'INSERT');w(8,'Textos');w(66,1);w(2,'ETI_RECINTO');w(10,f(q.x));w(20,f(-q.y));w(30,0);
+    attr('Textos','NOMBRE',nom,q,10,0);attr('Textos_sup','SUPERF',sup,{x:q.x,y:q.y+19},10,0);attr('Textos','PLANTA',ET_PL,{x:q.x,y:q.y-16},10,1);attr('Textos','VIVIENDA',ET_VI,{x:q.x,y:q.y-33},10,1);w(0,'SEQEND');w(8,'Textos')};
   const LMAP=opLabelMap(cj.rooms);
   const WP=[],GP=[],PIL=[];
+
+  const MARCO=OP_MARCO,BLK=new Map(),useTpl=n=>{if(BLK.has(n)||!TPLB[n])return;TPLB[n].forEach(z=>{const m=z.match(/^0\nINSERT\n8\n[^\n]*\n2\n([^\n]*)/);if(m)useTpl(m[1])});BLK.set(n,TPLB[n].slice())},nmv=v=>String(Math.round(v*10)/10).replace('.','p');
+  const mkBlk=(name,fn)=>{if(!BLK.has(name)){const sv=out;out=[];try{fn()}finally{BLK.set(name,out);out=sv}}return name};
+  const adef=(tag,def,a,b,h,fl)=>{w(0,'ATTDEF');w(8,'CARPINTERÍA_ref');w(10,f(a));w(20,f(-b));w(30,0);w(40,(h*U).toFixed(4));w(1,def);w(3,tag);w(2,tag);w(70,fl);w(72,1);w(74,2);w(11,f(a));w(21,f(-b));w(31,0)};
+  const rectP=(x0,y0,x1,y1)=>[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
+  const emitG=gm=>{gm.prims.forEach(p=>{if(p.k==='poly')poly(p.lay,p.pts,p.cl,p.col);else if(p.k==='line')line(p.lay,p.a,p.b,p.col);else if(p.k==='circle')circle(p.lay,p.c,p.r);else if(p.k==='arc')polyArc(p.lay,p.pts,p.C)});
+    const w0=gm.w,bc=gm.bc;adef('REF_CARP','P01',w0/2,bc-3.5,6,0);adef('ANCHO_HOJA','72',w0/2,bc+3.5,6,0);adef('TIPO','PUERTA',w0/2,bc+20,6,1);adef('MATERIAL','',w0/2,bc+27,6,1);adef('ALTURA_HOJA','203',w0/2,bc+34,6,1)};
+  const wgap=opWgap,bsel=opGeom;
+  const insXf=(name,lay,O,ex,ey,att,sx,sy)=>{const th=Math.atan2(-ex.y,ex.x)*180/Math.PI,cr=ex.x*ey.y-ex.y*ey.x;w(0,'INSERT');w(8,lay);if(att)w(66,1);w(2,name);w(10,f(O.x));w(20,f(-O.y));w(30,0);w(41,sx||1);w(42,(cr<0?-1:1)*(sy||1));w(43,1);w(50,th.toFixed(4))};
+  const insB=(bk,op,s)=>{const O={x:s.A.x+s.d.x*s.pos,y:s.A.y+s.d.y*s.pos},W=(a,b)=>({x:O.x+s.d.x*a+s.no.x*b,y:O.y+s.d.y*a+s.no.y*b});
+    mkBlk(bk.name,()=>emitG(bk));const ly='CARPINTERÍA';insXf(bk.name,ly,O,s.d,s.no,true);
+    const bcy=bk.side<0?-22:s.t+22,C=W(s.w/2,bcy),lab=op.cid?'':opLab(op,LMAP),alt=opAlt(op);
+    attr('CARPINTERÍA_ref','REF_CARP',lab,{x:C.x,y:C.y-3.5},6,0);attr('CARPINTERÍA_ref','ANCHO_HOJA',lab?String(Math.round(op.w)):'',{x:C.x,y:C.y+3.5},6,0);
+    attr('CARPINTERÍA_ref','TIPO',bk.tipo,{x:C.x,y:C.y+20},6,1);attr('CARPINTERÍA_ref','MATERIAL',String(op.mat||'').toUpperCase(),{x:C.x,y:C.y+27},6,1);attr('CARPINTERÍA_ref','ALTURA_HOJA',alt==null?'':String(Math.round(alt)),{x:C.x,y:C.y+34},6,1);
+    w(0,'SEQEND');w(8,ly)};
+  const insS=(name,lay,s)=>{insXf(name,lay,{x:s.A.x+s.d.x*s.pos,y:s.A.y+s.d.y*s.pos},s.d,s.no,false)};
+  const pilBlk=pp=>{const c0=pp[0],c1=pp[1],c3=pp[3],dx=dist(c0,c1),dy=dist(c0,c3);if(!(dx>1&&dy>1)){poly('PILARES',pp,true);return}
+    const ex={x:(c1.x-c0.x)/dx,y:(c1.y-c0.y)/dx},ey={x:(c3.x-c0.x)/dy,y:(c3.y-c0.y)/dy},name='PILAR_'+nmv(dx)+'x'+nmv(dy);
+    mkBlk(name,()=>{poly('PILARES',rectP(0,0,dx,dy),true);line('PILARES',{x:0,y:0},{x:dx,y:dy});line('PILARES',{x:dx,y:0},{x:0,y:dy})});insXf(name,'PILARES',c0,ex,ey,false)};
+
   cj.rooms.forEach(rm=>{const g=conjG(rm),c=g.c,tt=g.tt,n=c.n,OE=offEnds(c.P,tt,c.arcs),sg=polySg(c.P);
     polyB(isExt(rm)?'EXTERIOR':'INTERIOR',bvs(c.P,c.arcs),true);
     const ops=(rm.openings||[]).map(op=>({op,s:opSegs(c,tt,op,0)})).filter(o=>o.s);
@@ -2984,32 +3078,36 @@ async function dxfConj(id){
       if(t>0)WP.push(bandPts(c.P,OE.S,OE.E,c.arcs,i,sg));
       if(c.arcs[i]){const f1=arcFrame(A,B,c.arcs[i],sg),f2=arcFrame(OE.S[i],OE.E[i],c.arcs[i],sg);[f1,f2].forEach(q=>{if(q)CIRC.push({c:q.cc,R:q.R,tol:.004*q.R+.4})})}}
     ops.forEach(({op,s})=>{
-      if(op.tipo!=='armario')GP.push(s.gap);
-      if(op.tipo!=='armario'){s.jambs.forEach(j=>line('HUECOS',j[0],j[1]))}
-      if(s.ar){if(op.sn)san(op,s.ar.rect).forEach(it=>poly('SANITARIOS',it.p,true));else{poly('ARMARIOS',s.ar.rect,true);s.ar.parts.forEach(pp=>poly('ARMARIOS',pp,true))}return}
-      if(op.sub==='cext'&&op.dup)return;if(op.tipo==='ventana'||op.sub==='cext'){s.lines.forEach(l=>l.arc?polyArc(op.tipo==='ventana'?'VENTANAS':'PUERTAS',l,l.arc):l.length>2?poly(op.tipo==='ventana'?'VENTANAS':'PUERTAS',l,false):line(op.tipo==='ventana'?'VENTANAS':'PUERTAS',l[0],l[1]));return}
+      const bk=bsel(op,s);
+      if(op.tipo!=='armario')GP.push(bk&&bk.door?wgap(s):s.gap);
+      if(op.tipo!=='armario'&&!bk){s.jambs.forEach(j=>line('SECCIÓN',j[0],j[1]))}
+      if(bk){if((op.sub==='cext'&&op.dup)||(op.dup&&op.tipo!=='ventana'))return;insB(bk,op,s);return}
+      if(s.ar){const Lc=q=>({x:(q.x-s.A.x)*s.d.x+(q.y-s.A.y)*s.d.y-s.pos,y:(q.x-s.A.x)*s.no.x+(q.y-s.A.y)*s.no.y}),rl=s.ar.rect.map(Lc),dpv=s.ar.dp;
+        if(op.sn&&SNT[op.sn]){const X=sanTplXf(op,s);useTpl(X.name);insXf(X.name,'SANITARIOS',X.O,X.ex,X.ey,false,X.sx,X.sy)}
+        else if(op.sn){const nm='SANITARIO_'+nmv(s.w)+'x'+nmv(dpv);mkBlk(nm,()=>san(op,rl).forEach(it=>poly('SANITARIOS',it.p,true)));insS(nm,'SANITARIOS',s)}
+        else{const pl=s.ar.parts.map(pp=>pp.map(Lc)),sig=pl.map(pp=>pp[0].x<0?'i':'d').join(''),nm='ARMARIO_'+nmv(s.w)+'x'+nmv(dpv)+(sig?'_'+sig:'');
+          mkBlk(nm,()=>{poly('CARPINTERÍA',rl,true);pl.forEach(pp=>poly('CARPINTERÍA',pp,true));line('CARPINTERÍA',rl[0],rl[2]);line('CARPINTERÍA',rl[1],rl[3])});insS(nm,'CARPINTERÍA',s)}
+        return}
+      if(op.sub==='cext'&&op.dup)return;if(op.tipo==='ventana'||op.sub==='cext'){s.lines.forEach(l=>l.arc?polyArc(op.tipo==='ventana'?'CARPINTERÍA':'CARPINTERÍA',l,l.arc):l.length>2?poly(op.tipo==='ventana'?'CARPINTERÍA':'CARPINTERÍA',l,false):line(op.tipo==='ventana'?'CARPINTERÍA':'CARPINTERÍA',l[0],l[1]));return}
       if(op.dup)return;
-      if(s.pocket){poly('PUERTAS',s.pocket,true);if(s.leaf){s.leaf.length>2?poly('PUERTAS',s.leaf,false):line('PUERTAS',s.leaf[0],s.leaf[1])}}
-      else if(s.leaves){s.leaves.forEach(l=>line('PUERTAS',l[0],l[1]));s.arcs.forEach((a,ii)=>polyArc('PUERTAS',a,s.leaves[ii]?s.leaves[ii][0]:null))}
-      else if(s.leaf){line('PUERTAS',s.leaf[0],s.leaf[1]);if(s.arc)polyArc('PUERTAS',s.arc,s.leaf?s.leaf[0]:null)}
-      if(!op.cid){const q={x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+10),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+10)};text('TEXTOS',q,8,opLab(op,LMAP)+' '+(op.w/100).toFixed(2).replace('.',','),0)}});
+      if(s.pocket){poly('CARPINTERÍA',s.pocket,true);if(s.leaf){s.leaf.length>2?poly('CARPINTERÍA',s.leaf,false):line('CARPINTERÍA',s.leaf[0],s.leaf[1])}}
+      else if(s.leaves){s.leaves.forEach(l=>line('CARPINTERÍA',l[0],l[1]));s.arcs.forEach((a,ii)=>polyArc('CARPINTERÍA',a,s.leaves[ii]?s.leaves[ii][0]:null))}
+      else if(s.leaf){line('CARPINTERÍA',s.leaf[0],s.leaf[1]);if(s.arc)polyArc('CARPINTERÍA',s.arc,s.leaf?s.leaf[0]:null)}
+      if(!op.cid){const q={x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+10),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+10)};text('CARPINTERÍA_ref',q,6,opLab(op,LMAP)+' '+(op.w/100).toFixed(2).replace('.',','),0)}});
     (rm.pilares||[]).forEach(pp=>{const q=solvePil(c,pp);if(pp.rd)circle('PILARES',{x:q.cx,y:q.cy},pp.w/2);else PIL.push(q.corners)});
-    (rm.tramos||[]).forEach(t=>{const gt=trGeo(t);if(t.tipo==='t')WP.push(gt.pts);else poly(t.tipo==='a'?'ANTEPECHOS':'BARANDILLAS',gt.pts,true);const lb=trLab(t);if(lb)text('TEXTOS',gt.m,6,lb,0)});
+    (rm.tramos||[]).forEach(t=>{const gt=trGeo(t);if(t.tipo==='t')WP.push(gt.pts);else poly(t.tipo==='a'?'ANTEPECHOS':'BARANDILLAS',gt.pts,true);const lb=trLab(t);if(lb)text('Textos',gt.m,6,lb,0)});
     (rm.huecos||[]).forEach(h=>{const gh=hueGeo(c,h),ly=h.tipo==='e'?'ESCALERAS':'HUECOS_FORJADO';if(h.car&&gh.st)circle(ly,gh.cen,h.car.R);else polyB(ly,bvs(gh.pts,gh.arcs),true);if(h.tipo!=='e')gh.pts.forEach(q=>line(ly,gh.cen,q));const ar=hueArrow(gh.arr);if(ar){line(ly,ar.l[0],ar.l[1]);poly(ly,ar.head,true)}
-      if(gh.st){gh.st.steps.forEach(sg=>line(ly,sg[0],sg[1]));gh.st.edges.forEach(sg=>line(ly,sg[0],sg[1]));if(gh.st.post&&gh.st.post.r>0)circle(ly,gh.st.post.c,gh.st.post.r);for(let i=0;i<gh.st.path.length-1;i++)line(ly,gh.st.path[i],gh.st.path[i+1]);if(gh.st.head)poly(ly,gh.st.head,true)}text('TEXTOS',gh.cen,8,hueLab(h),0)});
+      if(gh.st){gh.st.steps.forEach(sg=>line(ly,sg[0],sg[1]));gh.st.edges.forEach(sg=>line(ly,sg[0],sg[1]));if(gh.st.post&&gh.st.post.r>0)circle(ly,gh.st.post.c,gh.st.post.r);for(let i=0;i<gh.st.path.length-1;i++)line(ly,gh.st.path[i],gh.st.path[i+1]);if(gh.st.head)poly(ly,gh.st.head,true)}text('Textos',gh.cen,8,hueLab(h),0)});
     let cx=0,cy=0;c.P.forEach(z=>{cx+=z.x;cy+=z.y});cx/=n;cy/=n;
-    for(let i=0;i<n;i++){const A=c.P[i],B=c.P[(i+1)%n],L=c.lens[i];if(L<40)continue;const d={x:(B.x-A.x)/L,y:(B.y-A.y)/L};let nx=-d.y,ny=d.x;
-      const fr=edgeLabelFrac(c,i,rm.openings),mx=A.x+(B.x-A.x)*fr,my=A.y+(B.y-A.y)*fr;if((mx-cx)*nx+(my-cy)*ny>0){nx=-nx;ny=-ny}
-      let ang=Math.atan2(-d.y,d.x)*180/Math.PI;if(ang>90)ang-=180;if(ang<=-90)ang+=180;
-      text('COTAS',{x:mx+nx*10,y:my+ny*10},9,fmtM(L),ang)}
-    text('TEXTOS',{x:cx,y:cy+8},14,rm.nombre||'Habitacion',0);text('TEXTOS',{x:cx,y:cy-10},10,(c.area/1e4).toFixed(2).replace('.',',')+' m2',0)});
+    etiRec(rm.nombre||'RECINTO',(c.area/1e4).toFixed(2),{x:cx,y:cy})});
   let wallP=WP.slice(),rest=PIL.slice(),chg=true;
   while(chg){chg=false;rest=rest.filter(pp=>{if(wallP.some(w=>pgTouch(pp,w,.5))){wallP.push(pp);chg=true;return false}return true})}
-  pgBool(wallP,GP,.25).forEach(r=>polyB('MUROS_TABIQUES',arcify(r),true));
-  rest.forEach(pp=>poly('PILARES',pp,true));
+  pgBool(wallP,GP,.25).forEach(r=>polyB('MUROS',arcify(r),true));
+  rest.forEach(pilBlk);
   const head=['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC','0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n'+LAY.length+'\n'+LAY.map(l=>'0\nLAYER\n2\n'+l[0]+'\n70\n0\n62\n'+l[1]+'\n6\nCONTINUOUS').join('\n')+'\n0\nENDTAB\n0\nENDSEC','0\nSECTION\n2\nENTITIES'];
-  const txt=head.join('\n')+'\n'+out.join('\n')+'\n0\nENDSEC\n0\nEOF\n';
-  const blob=new Blob([txt],{type:'application/dxf'});
+  head.splice(2,0,'0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n8\n0\n2\nETI_RECINTO\n70\n2\n10\n0.0\n20\n0.0\n30\n0.0\n3\nETI_RECINTO\n'+[['Textos','NOMBRE','Nombre recinto','RECINTO',0,0],['Textos_sup','SUPERF','Superficie Recinto','',-.19,0],['Textos','PLANTA','Planta','',.16,1],['Textos','VIVIENDA','Vivienda','',.33,1]].map(a=>'0\nATTDEF\n8\n'+a[0]+'\n10\n0.0\n20\n'+a[4]+'\n30\n0.0\n40\n0.1\n1\n'+a[3]+'\n3\n'+a[2]+'\n2\n'+a[1]+'\n70\n'+a[5]+'\n72\n1\n74\n2\n11\n0.0\n21\n'+a[4]+'\n31\n0.0\n').join('')+'0\nENDBLK\n8\n0\n'+[...BLK].map(([n,ents])=>'0\nBLOCK\n8\n0\n2\n'+n+'\n70\n'+(ents.some(z=>z.indexOf('0\nATTDEF')===0)?2:0)+'\n10\n0.0\n20\n0.0\n30\n0.0\n3\n'+n+'\n'+ents.join('\n')+'\n0\nENDBLK\n8\n0\n').join('')+'0\nENDSEC');
+  const txt=head.join('\n')+'\n'+MAIN.join('\n')+'\n0\nENDSEC\n0\nEOF\n';
+  const bytes=new Uint8Array(txt.length);for(let i=0;i<txt.length;i++){const cc=txt.charCodeAt(i);bytes[i]=cc<256?cc:63}const blob=new Blob([bytes],{type:'application/dxf'});
   const nmE=String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_'),nmC=String(cj.nombre||'conjunta').normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,'');
   const name='PLANOS_'+nmE+'_'+nmC+'.dxf';
   const ok=DIR?await permisoDir():false;
@@ -3270,12 +3368,13 @@ function roomPage(e,p,r,idx,tot,imgs){
   c.P.forEach(q=>o+=`${(X(q)-2).toFixed(1)} ${(Y(q)-2).toFixed(1)} 4 4 re f\n`);
   const LMAP=opLabelMap(p.rooms);
   (r.openings||[]).forEach(op=>{const g=c.hasScale?opSegs(c,tt,op,0.8/k):null;if(!g)return;const pl=pts=>pts.map((q,i)=>`${X(q).toFixed(1)} ${Y(q).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
-    if(g.ar&&op.sn){o+=sanPdf(san(op,g.ar.rect),pl)}
+    const og=opPdf(op,g,pl);if(og!==null){o+=og}
+    else if(g.ar&&op.sn){o+=sanPdf(san(op,g.ar.rect),pl)}
     else if(g.ar){const A2=g.ar;o+='0.94 0.9 0.82 rg 0.2 0.05 0.12 RG 0.8 w\n'+pl(A2.rect)+'h B\n'+pl([A2.rect[0],A2.rect[2]])+'S\n'+pl([A2.rect[1],A2.rect[3]])+'S\n';
       A2.parts.forEach(pp=>{o+='0.72 g\n'+pl(pp)+'h B\n'});o+='0.2 0.05 0.12 rg\n';
       {const mx=(A2.rect[0].x+A2.rect[2].x)/2,my=(A2.rect[0].y+A2.rect[2].y)/2;T((op.w/100).toFixed(2).replace('.',','),X({x:mx,y:my}),Y({x:mx,y:my})-2.5,7,true,true)}}
     else{o+='1 g\n'+pl(g.gap)+'h f\n0.2 0.05 0.12 RG 0.8 w\n';g.jambs.forEach(j=>o+=pl(j)+'S\n')}
-    if(g.ar){}else if((op.tipo==='ventana'||op.sub==='cext')){o+=(op.sub==='cext'?'0.35 0.04 0.2':'0.1 0.35 0.7')+' RG 0.6 w\n';g.lines.forEach(l=>o+=pl(l)+'S\n')}
+    if(g.ar||og!==null){}else if((op.tipo==='ventana'||op.sub==='cext')){o+=(op.sub==='cext'?'0.35 0.04 0.2':'0.1 0.35 0.7')+' RG 0.6 w\n';g.lines.forEach(l=>o+=pl(l)+'S\n')}
     else if(g.pocket){o+='1 g\n'+pl(g.pocket)+'h f\n0.2 0.05 0.12 RG 0.4 w [2 1.5] 0 d\n'+pl(g.pocket)+'h S [] 0 d\n1 w\n'+pl(g.leaf)+'S\n'}
     else if(g.leaves){o+='0.2 0.05 0.12 RG 1 w\n';g.leaves.forEach(l=>o+=pl(l)+'S\n');o+='0.4 G 0.5 w\n';g.arcs.forEach(a=>o+=pl(a)+'S\n')}
     else if(g.leaf){o+='0.2 0.05 0.12 RG 1 w\n'+pl(g.leaf)+'S\n0.4 G 0.5 w\n'+pl(g.arc)+'S\n'}
@@ -3396,10 +3495,11 @@ function conjPage(e,p,cj,idx,tot,imgs){
   const ints=(shG&&!shH)?gs.map(x=>cotasInt(x,X,Y,OB,hitB,k,WPo)).join(''):'';
   gs.forEach(x=>{const c=x.g.c,tt=x.g.tt;
     (x.g.r.openings||[]).forEach(op=>{const s=opSegs(c,tt,op,0.8/k);if(!s)return;
-      if(s.ar&&op.sn){o+=sanPdf(san(op,s.ar.rect),pl)}
+      const og=opPdf(op,s,pl);if(og!==null){o+=og}
+      else if(s.ar&&op.sn){o+=sanPdf(san(op,s.ar.rect),pl)}
       else if(s.ar){const A2=s.ar;o+='0.94 0.9 0.82 rg 0.2 0.05 0.12 RG 0.8 w\n'+pl(A2.rect)+'h B\n'+pl([A2.rect[0],A2.rect[2]])+'S\n'+pl([A2.rect[1],A2.rect[3]])+'S\n';A2.parts.forEach(pp=>{o+='0.72 g\n'+pl(pp)+'h B\n'});o+='0.2 0.05 0.12 rg\n'}
       else{o+='1 g\n'+pl(s.gap)+'h f\n0.2 0.05 0.12 RG 0.8 w\n';s.jambs.forEach(j=>o+=pl(j)+'S\n')}
-      if(s.ar){}else if((op.tipo==='ventana'||op.sub==='cext')){o+=(op.sub==='cext'?'0.35 0.04 0.2':'0.1 0.35 0.7')+' RG 0.6 w\n';s.lines.forEach(l=>o+=pl(l)+'S\n')}
+      if(s.ar||og!==null){}else if((op.tipo==='ventana'||op.sub==='cext')){o+=(op.sub==='cext'?'0.35 0.04 0.2':'0.1 0.35 0.7')+' RG 0.6 w\n';s.lines.forEach(l=>o+=pl(l)+'S\n')}
       else if(!op.dup){
         if(s.pocket){o+='1 g\n'+pl(s.pocket)+'h f\n0.2 0.05 0.12 RG 0.4 w [2 1.5] 0 d\n'+pl(s.pocket)+'h S [] 0 d\n1 w\n'+pl(s.leaf)+'S\n'}
         else if(s.leaves){o+='0.2 0.05 0.12 RG 1 w\n';s.leaves.forEach(l=>o+=pl(l)+'S\n');o+='0.4 G 0.5 w\n';s.arcs.forEach(a=>o+=pl(a)+'S\n')}
