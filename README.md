@@ -149,6 +149,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.2.3 (29/12/2026)
+- **DXF y PDF de la planta conjunta sin puertas duplicadas ni perdidas:** antes solo se omitían las puertas marcadas como repetidas al fundir los recintos, de modo que una puerta compartida que no estaba enlazada salía dos veces (con las dos etiquetas superpuestas) y otra marcada como repetida, sin su pareja cerca, no salía ninguna. Ahora se comparan las posiciones: si dos huecos del mismo tipo, de ancho parecido y paralelos coinciden a ambos lados de un muro, se dibuja uno solo; y un hueco marcado como repetido sin pareja a su lado se dibuja. El recuento de carpinterías del PDF usa el mismo criterio.
+
 ### v3.2.2 (29/12/2026)
 - **Corrección del DXF:** el estilo de texto Arial llevaba un dato extra que AutoCAD rechazaba («Grupo desconocido 1001 para tabla») y descartaba el dibujo. Se elimina y el estilo queda como `arial.ttf`.
 

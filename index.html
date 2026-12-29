@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.2.2',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.2.3',FECHA_V='28/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -3010,7 +3010,7 @@ function opGeom(op,s){if(s.curved||op.tipo==='armario'||op.sub==='hueco')return 
 function opPdf(op,s,pl){
   if(s.ar&&op.sn)return sanTplPdf(op,s,pl);
   if(s.ar)return null;const gm=opGeom(op,s);if(!gm)return null;
-  if(op.dup&&(gm.door||op.sub==='cext'))return '';
+  if(cjDup(op))return '';
   const W=(a,b)=>({x:s.A.x+s.d.x*(s.pos+a)+s.no.x*b,y:s.A.y+s.d.y*(s.pos+a)+s.no.y*b}),pp=pts=>pl(pts.map(q=>W(q.x,q.y)));
   let o='1 g\n'+pl(gm.door?opWgap(s):s.gap)+'h f\n';
   gm.prims.forEach(p=>{const st=p.st;if(st==='ref')return;
@@ -3042,9 +3042,21 @@ function opCanvas(ctx,op,s,map,skipDoor){
     if(st==='glassO'){path([p.a,p.b],false,true);ctx.strokeStyle='#888';ctx.lineWidth=.8;ctx.stroke();return}
     if(st==='sill'){path([p.a,p.b],false,true);ctx.strokeStyle='#8a2a8a';ctx.lineWidth=1;ctx.stroke()}});
   ctx.restore()}
+
+let CJDS=new Set();const cjDup=op=>CJDS.has(op);
+function conjDupSet(cj){const L=[];
+  cj.rooms.forEach((rm,ri)=>{const g=conjG(rm);(rm.openings||[]).forEach(op=>{if(op.tipo==='armario'||op.sn||op.sub==='hueco')return;const s=opSegs(g.c,g.tt,op,0);if(!s||s.ar)return;
+    L.push({op,ri,k:L.length,C:{x:s.A.x+s.d.x*(s.pos+s.w/2),y:s.A.y+s.d.y*(s.pos+s.w/2)},d:s.d,w:s.w,t:s.t})})});
+  L.sort((a,b)=>((a.op.dup?1:0)-(b.op.dup?1:0))||(a.k-b.k));
+  const skip=new Set(),kept=[];
+  L.forEach(a=>{const f=a.op.dup?2.5:1,m=kept.find(q=>q.ri!==a.ri&&q.op.tipo===a.op.tipo&&Math.abs(q.w-a.w)<=8*f&&Math.abs(q.d.x*a.d.y-q.d.y*a.d.x)<.12*f&&
+      Math.abs((a.C.x-q.C.x)*q.d.x+(a.C.y-q.C.y)*q.d.y)<=Math.max(8,.3*q.w)*f&&Math.abs((a.C.x-q.C.x)*q.d.y-(a.C.y-q.C.y)*q.d.x)<=(Math.max(q.t,a.t)+10)*f);
+    if(m)skip.add(a.op);else kept.push(a)});
+  return skip}
 async function dxfConj(id){
   const p=PL(),e=C(),cj=(p.conjs||[]).find(x=>x.id===id);if(!cj||!cj.rooms.length){alert('Esta planta conjunta está vacía.');return}
   try{
+  CJDS=conjDupSet(cj);
   const U=.01,asc=v=>String(v==null?'':v).normalize('NFC').replace(/Ø/g,'D').replace(/[^\x20-\xff]/g,'');
   const LAY=[['MUROS',2],['INTERIOR',3],['EXTERIOR',9],['SECCIÓN',2],['CARPINTERÍA',4],['CARPINTERÍA_ref',7],['SANITARIOS',6],['PILARES',2],['ANTEPECHOS',8],['BARANDILLAS',8],['ESCALERAS',8],['HUECOS_FORJADO',5],['Textos',4],['Textos_sup',7]];
   let out=[];const MAIN=out,w=(c,v)=>out.push(c+'\n'+v),f=n=>(Math.round(n*U*1e4)/1e4).toFixed(4);
@@ -3102,15 +3114,15 @@ async function dxfConj(id){
       const bk=bsel(op,s);
       if(op.tipo!=='armario')GP.push(bk&&bk.door?wgap(s):s.gap);
       if(op.tipo!=='armario'&&!bk){s.jambs.forEach(j=>line('SECCIÓN',j[0],j[1]))}
-      if(bk){if((op.sub==='cext'&&op.dup)||(op.dup&&op.tipo!=='ventana'))return;insB(bk,op,s);return}
+      if(bk){if(cjDup(op))return;insB(bk,op,s);return}
       if(s.ar){const Lc=q=>({x:(q.x-s.A.x)*s.d.x+(q.y-s.A.y)*s.d.y-s.pos,y:(q.x-s.A.x)*s.no.x+(q.y-s.A.y)*s.no.y}),rl=s.ar.rect.map(Lc),dpv=s.ar.dp;
         if(op.sn&&SNT[op.sn]){const X=sanTplXf(op,s);useTpl(X.name);insXf(X.name,'SANITARIOS',X.O,X.ex,X.ey,false,X.sx,X.sy)}
         else if(op.sn){const nm='SANITARIO_'+nmv(s.w)+'x'+nmv(dpv);mkBlk(nm,()=>san(op,rl).forEach(it=>poly('SANITARIOS',it.p,true)));insS(nm,'SANITARIOS',s)}
         else{const pl=s.ar.parts.map(pp=>pp.map(Lc)),sig=pl.map(pp=>pp[0].x<0?'i':'d').join(''),nm='ARMARIO_'+nmv(s.w)+'x'+nmv(dpv)+(sig?'_'+sig:'');
           mkBlk(nm,()=>{poly('CARPINTERÍA',rl,true);pl.forEach(pp=>poly('CARPINTERÍA',pp,true));line('CARPINTERÍA',rl[0],rl[2]);line('CARPINTERÍA',rl[1],rl[3])});insS(nm,'CARPINTERÍA',s)}
         return}
-      if(op.sub==='cext'&&op.dup)return;if(op.tipo==='ventana'||op.sub==='cext'){s.lines.forEach(l=>l.arc?polyArc(op.tipo==='ventana'?'CARPINTERÍA':'CARPINTERÍA',l,l.arc):l.length>2?poly(op.tipo==='ventana'?'CARPINTERÍA':'CARPINTERÍA',l,false):line(op.tipo==='ventana'?'CARPINTERÍA':'CARPINTERÍA',l[0],l[1]));return}
-      if(op.dup)return;
+      if(op.sub==='cext'&&cjDup(op))return;if(op.tipo==='ventana'||op.sub==='cext'){s.lines.forEach(l=>l.arc?polyArc(op.tipo==='ventana'?'CARPINTERÍA':'CARPINTERÍA',l,l.arc):l.length>2?poly(op.tipo==='ventana'?'CARPINTERÍA':'CARPINTERÍA',l,false):line(op.tipo==='ventana'?'CARPINTERÍA':'CARPINTERÍA',l[0],l[1]));return}
+      if(cjDup(op))return;
       if(s.pocket){poly('CARPINTERÍA',s.pocket,true);if(s.leaf){s.leaf.length>2?poly('CARPINTERÍA',s.leaf,false):line('CARPINTERÍA',s.leaf[0],s.leaf[1])}}
       else if(s.leaves){s.leaves.forEach(l=>line('CARPINTERÍA',l[0],l[1]));s.arcs.forEach((a,ii)=>polyArc('CARPINTERÍA',a,s.leaves[ii]?s.leaves[ii][0]:null))}
       else if(s.leaf){line('CARPINTERÍA',s.leaf[0],s.leaf[1]);if(s.arc)polyArc('CARPINTERÍA',s.arc,s.leaf?s.leaf[0]:null)}
@@ -3465,6 +3477,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
   imgs.filter(im=>im.side==='R').reverse().forEach(im=>{const w=lh*im.w/im.h;xr-=w;o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xr.toFixed(1)} 802 cm /${im.name} Do Q\n`;xr-=10});
   T('PLANOS · '+(e.nombre||dirCorta(e)||'Expediente'),40,786,14,true);
   T((p.nombre||'Planta')+' · '+cj.nombre,40,770,12,true);
+  CJDS=conjDupSet(cj);
   const gs=cj.rooms.map(rm=>{const g=conjG(rm);return {rm,g,P:g.c.P,Q:outlinePts(g.c.P,g.c.arcs),O:offsetPoly(g.c.P,g.tt,g.c.arcs),S:offEnds(g.c.P,g.tt,g.c.arcs).S,E:offEnds(g.c.P,g.tt,g.c.arcs).E}});
   const d=new Date(),l3='Fecha: '+(p.fecha?fmtF(p.fecha):d.toLocaleDateString('es-ES')),m2s=x=>(x/1e4).toFixed(2).replace('.',',');
   let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;gs.forEach(x=>x.P.concat(x.O).forEach(z=>{minx=Math.min(minx,z.x);miny=Math.min(miny,z.y);maxx=Math.max(maxx,z.x);maxy=Math.max(maxy,z.y)}));
@@ -3484,7 +3497,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
   gs.forEach(x=>{const c=x.g.c,tt=x.g.tt;
     (x.g.r.openings||[]).forEach(op=>{const s=opSegs(c,tt,op,0.8/k);if(!s)return;
       const sp=opShapePts(s).map(z=>({x:X(z),y:Y(z)}));if(sp.length)OB.push(bboxOf(sp));
-      if(!op.dup&&!op.cid&&!s.ar){const lq={x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+7/k),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+7/k)},lw=opLab(op,LMAP).length*3.5+2;OB.push({a:X(lq)-lw/2,c:X(lq)+lw/2,b:Y(lq)-4.5,d:Y(lq)+4.5})}});
+      if(!cjDup(op)&&!op.cid&&!s.ar){const lq={x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+7/k),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+7/k)},lw=opLab(op,LMAP).length*3.5+2;OB.push({a:X(lq)-lw/2,c:X(lq)+lw/2,b:Y(lq)-4.5,d:Y(lq)+4.5})}});
     (x.g.r.pilares||[]).forEach(pp=>{const q=solvePil(c,pp);OB.push(bboxOf(q.corners.map(z=>({x:X(z),y:Y(z)}))))});
     (x.g.r.tramos||[]).forEach(t=>{const bb=bboxOf(trGeo(t).pts.map(z=>({x:X(z),y:Y(z)})));bb.b-=10;bb.d+=10;OB.push(bb)});
     (x.g.r.huecos||[]).forEach(h=>{const g=hueGeo(c,h);OB.push(bboxOf(g.pts.map(z=>({x:X(z),y:Y(z)}))))});
@@ -3493,7 +3506,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
   const WP=[],OBP=[],OBL=[],tp=pts=>pts.map(z=>({x:X(z),y:Y(z)}));
   gs.forEach(y=>y.P.forEach((_,i)=>{WP.push(tp(bandPts(y.P,y.S,y.E,y.g.c.arcs,i,polySg(y.P))))}));
   gs.forEach(x=>{const c=x.g.c,tt=x.g.tt;
-    (x.g.r.openings||[]).forEach(op=>{if(op.dup)return;const s=opSegs(c,tt,op,0.8/k);if(!s)return;
+    (x.g.r.openings||[]).forEach(op=>{if(cjDup(op))return;const s=opSegs(c,tt,op,0.8/k);if(!s)return;
       if(s.pocket)OBP.push(tp(s.pocket));
       if(s.leaves)s.leaves.forEach((l,ii)=>OBP.push(tp(l.concat((s.arcs||[])[ii]||[]))));
       else if(s.leaf&&s.arc)OBP.push(tp(s.leaf.concat(s.arc)));
@@ -3523,11 +3536,11 @@ function conjPage(e,p,cj,idx,tot,imgs){
       else if(s.ar){const A2=s.ar;o+='0.94 0.9 0.82 rg 0.2 0.05 0.12 RG 0.8 w\n'+pl(A2.rect)+'h B\n'+pl([A2.rect[0],A2.rect[2]])+'S\n'+pl([A2.rect[1],A2.rect[3]])+'S\n';A2.parts.forEach(pp=>{o+='0.72 g\n'+pl(pp)+'h B\n'});o+='0.2 0.05 0.12 rg\n'}
       else{o+='1 g\n'+pl(s.gap)+'h f\n0.2 0.05 0.12 RG 0.8 w\n';s.jambs.forEach(j=>o+=pl(j)+'S\n')}
       if(s.ar||og!==null){}else if((op.tipo==='ventana'||op.sub==='cext')){o+=(op.sub==='cext'?'0.35 0.04 0.2':'0.1 0.35 0.7')+' RG 0.6 w\n';s.lines.forEach(l=>o+=pl(l)+'S\n')}
-      else if(!op.dup){
+      else if(!cjDup(op)){
         if(s.pocket){o+='1 g\n'+pl(s.pocket)+'h f\n0.2 0.05 0.12 RG 0.4 w [2 1.5] 0 d\n'+pl(s.pocket)+'h S [] 0 d\n1 w\n'+pl(s.leaf)+'S\n'}
         else if(s.leaves){o+='0.2 0.05 0.12 RG 1 w\n';s.leaves.forEach(l=>o+=pl(l)+'S\n');o+='0.4 G 0.5 w\n';s.arcs.forEach(a=>o+=pl(a)+'S\n')}
         else if(s.leaf){o+='0.2 0.05 0.12 RG 1 w\n'+pl(s.leaf)+'S\n0.4 G 0.5 w\n'+pl(s.arc)+'S\n'}}
-      if(!op.dup&&!op.cid&&!s.ar){const lq={x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+7/k),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+7/k)};o+='0.2 0.05 0.12 rg\n';T(opLab(op,LMAP),X(lq),Y(lq)-2.5,7,true,true)}
+      if(!cjDup(op)&&!op.cid&&!s.ar){const lq={x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+7/k),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+7/k)};o+='0.2 0.05 0.12 rg\n';T(opLab(op,LMAP),X(lq),Y(lq)-2.5,7,true,true)}
       o+='0.2 0.05 0.12 rg\n'});
     (x.g.r.pilares||[]).forEach(pp=>{const q=solvePil(c,pp),ccx=X({x:q.cx,y:q.cy}),ccy=Y({x:q.cx,y:q.cy});
       o+='0.2 g\n'+(pp.rd?circ(ccx,ccy,pp.w/2*k)+'f\n':pl(q.corners)+'h f\n')+'0.2 0.05 0.12 rg\n'});
@@ -3545,7 +3558,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
   if(!cj.nOff)o+=notePdf(cj.notes,X,Y);
   o+='0 g\n';const bl=100*k;o+=`0.2 0.05 0.12 RG 1 w 40 100 m ${(40+bl).toFixed(1)} 100 l S\n`;T('1 m',40,104,8,false);T('Espesores: muro (oscuro) · tabique (claro) · '+(shG?(shH?'cotas generales (cara interior) y por habitación':'cotas generales a cara interior, en m'):'cotas interiores')+'',200,104,8,false);
   const wrap=(s,n)=>{const out=[];let l='';String(s).split(' ').forEach(w=>{if((l+' '+w).length>n&&l){out.push(l);l=w}else l=l?l+' '+w:w});if(l)out.push(l);return out};
-  const hu=[];cj.rooms.forEach(rm=>(rm.openings||[]).forEach(op=>{if(!op.dup)hu.push(op)}));
+  const hu=[];cj.rooms.forEach(rm=>(rm.openings||[]).forEach(op=>{if(!cjDup(op))hu.push(op)}));
   const hp=[cntOps(hu,LMAP),cntPil([].concat(...cj.rooms.map(rm=>rm.pilares||[]))),cntHue([].concat(...cj.rooms.map(rm=>rm.huecos||[])))].filter(Boolean).join(' · ');
   let nota='';{const mt=gs.map(x=>({x,r:(p.rooms||[]).find(q=>q.id===x.rm.id)})).filter(z=>z.r).map(z=>({x:z.x,c:compute(z.r)})).filter(z=>z.c.hasScale);if(mt.length){const uF=rd2(mt.reduce((a,z)=>a+m2r(z.c.area),0)),uC=rd2(mt.reduce((a,z)=>a+m2r(z.x.g.c.area),0)),df=rd2(uC-uF);if(Math.abs(df)>=0.01)nota='Planta conjunta con reajustes: superficie '+(df>0?'+':'-')+fm2(Math.abs(df))+' m² respecto a las fichas ('+fm2(uF)+' m²), por pequeños reajustes debidos a descuadres.'}}
   if(nota)wrap(nota,66).slice(0,2).forEach((l,i)=>T(l,290,764-i*8,7,true));
