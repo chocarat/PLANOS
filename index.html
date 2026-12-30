@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.6.0',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.6.1',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -1743,7 +1743,7 @@ function puertaSync(p,old,r){if(!old)return 0;let n=0;const nms=[],nm=q=>q.nombr
 // ===== Planta boceto (3.0) =====
 let gd=null;
 const GDH={
- fon:'FONDO: arrastra con un dedo para mover la planta de fondo · con dos dedos la giras y la ajustas (la escala se respeta si ya la fijaste) · usa ↺ ↻ para afinar el giro · escaleras y huecos (naranja), pilares (rojo) y muros (azul oscuro) van más marcados · para mover la vista usa ✋ Vista',
+ fon:'FONDO: arrastra con un dedo para mover la planta de fondo · con dos dedos la giras y la ajustas (la escala del boceto se respeta) · usa ↺ ↻ para afinar el giro · escaleras y huecos (naranja), pilares (rojo) y muros (azul oscuro) van más marcados · para mover la vista usa ✋ Vista',
  mur:'TRAZAR: dibuja con el dedo el contorno y los tabiques. Se enderezan solos y se unen entre sí. Cierra cada recinto volviendo al punto de partida.',
  lap:'LÁPIZ: dibuja a mano alzada el boceto de fondo (no genera muros).',
  gom:'GOMA: toca un trazo del lápiz para borrarlo.',
@@ -1952,7 +1952,7 @@ function gdAsk(tit,lab,def,cb,opts){const m=document.createElement('div');m.styl
   const ok=()=>{const v=inp.value,sl=m.querySelector('#gdasel'),sv=sl?sl.value:null;m.remove();cb(v,sv)};
   m.querySelector('#gdao').onclick=ok;m.querySelector('#gdac').onclick=()=>m.remove();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}else if(e.key==='Escape')m.remove()}}
 function gdSetMode(m){gd.mode=m;gd.angV=null;gd.ov.querySelectorAll('[data-m]').forEach(b=>{const on=b.dataset.m===m;b.style.background=on?'#fff':'';b.style.color=on?VTXT:''});gdInfo();gdDraw()}
-function gdInfo(){const g=gd.g,n=gdFaces().inner.length;gd.ov.querySelector('#gdi').textContent=GDH[gd.mode]+'  ·  '+(g.ks?'Escala fijada ('+(g.k).toFixed(2).replace('.',',')+' cm/unidad)':'Sin escala fijada')+' · '+g.T.length+' tabiques · '+n+' recinto(s) cerrado(s)'}
+function gdInfo(){const g=gd.g,n=gdFaces().inner.length;gd.ov.querySelector('#gdi').textContent=GDH[gd.mode]+'  ·  '+(g.ks?'Escala fijada'+(g.kref&&g.ref?' desde la planta de fondo':'')+' ('+(g.k).toFixed(2).replace('.',',')+' cm/unidad)':'Sin escala fijada')+' · '+g.T.length+' tabiques · '+n+' recinto(s) cerrado(s)'}
 function gdFit(){const r=gd.cv.getBoundingClientRect(),g=gd.g;let a=0,b=0,c=1000,d=700;
   if(g.img){a=0;b=0;c=g.img.w;d=g.img.h}else if(g.N.length>1||g.fondo.length){const pts=g.N.concat(...g.fondo.map(s=>s.p));const bb=bboxOf(pts);a=bb.a;b=bb.b;c=Math.max(bb.c,a+50);d=Math.max(bb.d,b+50)}
   const w=c-a,h=d-b,z=Math.min((r.width-30)/w,(r.height-30)/h);gd.v={z,x:(r.width-w*z)/2-a*z,y:(r.height-h*z)/2-b*z}}
@@ -2132,7 +2132,7 @@ function gdTap(s){const w={x:(s.x-gd.v.x)/gd.v.z,y:(s.y-gd.v.y)/gd.v.z},z=gd.v.z
   if(m==='med'){gdMedTap(w,tol);return}
   if(m==='ang'){gdAngTap(w,tol);return}
   if(m==='esc'){const h=gdNearT(w,tol);if(!h)return;const A=gd.nm[h.t.a],B=gd.nm[h.t.b],len=Math.hypot(B.x-A.x,B.y-A.y),unit=localStorage.getItem('planos_unit')==='cm'?'cm':'m';
-    gdAsk('Escala del boceto','Longitud real de ese tabique (eje) en '+unit,'',v=>{const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}gdPush();g.k=cm/len;g.ks=true;gdRecompose();gdInfo();gdDraw();toast('Escala fijada: '+(g.k).toFixed(2).replace('.',',')+' cm por unidad')});return}
+    gdAsk('Escala del boceto','Longitud real de ese tabique (eje) en '+unit,'',v=>{const cm=parseVal(v,unit);if(!cm){toast('Medida no válida');return}gdPush();g.k=cm/len;g.ks=true;g.kref=false;gdRecompose();gdInfo();gdDraw();toast('Escala fijada: '+(g.k).toFixed(2).replace('.',',')+' cm por unidad')});return}
   if(m==='rec'){const fx=(gdFaces().exf||[]).find(f=>inPoly(w,f.poly));if(fx){if(confirm('¿Recuperar este recinto excluido? Se generará de nuevo, sin medidas.')){g.ex=(g.ex||[]).filter(e=>e!==fx.key);gdPush();gdGenerar(true);gdInfo();gdDraw();toast('Recinto recuperado')}return}
     const f=gdHitFace(w);if(!f){return}let rm=gdRoomOf(f);if(!rm){toast('Pulsa «Generar recintos» para crear los recintos');return}
     if(gd.stale&&gd.p.rooms.some(r=>r.gd)){gdGenerar(true);const f2=gdHitFace(w);rm=f2?gdRoomOf(f2):rm}
@@ -2219,8 +2219,8 @@ function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
   const refSet=o=>{let it=null;try{it=refItems(o.pid,o.cid)}catch(_){}if(!it||!it.pts.length){toast('Esa planta no tiene habitaciones con medidas');return}
     const bb=bboxOf(it.pts),w=Math.max(bb.c-bb.a,1),h=Math.max(bb.d-bb.b,1),r=gd.cv.getBoundingClientRect();let rg;
     if(g.img)rg={a:0,b:0,c:g.img.w,d:g.img.h};else if(g.N.length>1||g.fondo.length){const q=bboxOf(g.N.concat(...g.fondo.map(s2=>s2.p)));rg={a:q.a,b:q.b,c:Math.max(q.c,q.a+50),d:Math.max(q.d,q.b+50)}}else{const tl=Wd({x:0,y:0}),br=Wd({x:r.width,y:r.height});rg={a:tl.x,b:tl.y,c:br.x,d:br.y}}
-    const s=g.ks?1/g.k:Math.min((rg.c-rg.a)*.8/w,(rg.d-rg.b)*.8/h);
-    g.ref={pid:o.pid,cid:o.cid,op:.35,hl:true,r:0,s,tx:(rg.a+rg.c)/2-s*(bb.a+bb.c)/2,ty:(rg.b+rg.d)/2-s*(bb.b+bb.d)/2};gd.rf=it;gd.ch=true;rfUI();gdSetMode('fon');save();toast('Planta de fondo colocada · arrástrala y gírala con dos dedos para encajarla')};
+    const s=g.ks?1/g.k:Math.min((rg.c-rg.a)*.8/w,(rg.d-rg.b)*.8/h),adopt=!g.ks;if(adopt){gdPush();g.k=1/s;g.ks=true;g.kref=true}
+    g.ref={pid:o.pid,cid:o.cid,op:.35,hl:true,r:0,s,tx:(rg.a+rg.c)/2-s*(bb.a+bb.c)/2,ty:(rg.b+rg.d)/2-s*(bb.b+bb.d)/2};gd.rf=it;gd.ch=true;rfUI();gdSetMode('fon');save();toast(adopt?'Planta de fondo colocada · el boceto toma su escala (≈ '+g.k.toFixed(2).replace('.',',')+' cm por unidad): lo que trazas ya sale a medida aproximada · arrástrala y gírala con dos dedos':'Planta de fondo colocada a la escala del boceto · arrástrala y gírala con dos dedos para encajarla')};
   ov.querySelector('#gdrf').onclick=()=>{const e=C(),opts=[];e.plantas.forEach(pp=>{if(pp.id===p.id)return;const cjs=(pp.conjs||[]).filter(c=>c.rooms.length);
       if(cjs.length)cjs.forEach(c=>opts.push({pid:pp.id,cid:c.id,t:(pp.nombre||'Planta')+' · '+c.nombre}));
       else if((pp.rooms||[]).some(r=>{try{return compute(r).hasScale}catch(_){return false}}))opts.push({pid:pp.id,cid:null,t:(pp.nombre||'Planta')+' · habitaciones enlazadas'})});

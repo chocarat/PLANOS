@@ -149,6 +149,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.6.1 (30/12/2026)
+- **El boceto toma la escala de la planta de fondo:** si el boceto aún no tenía escala, al elegir una planta de fondo se fija automáticamente la escala del boceto a la de esa planta (se indica como «Escala fijada desde la planta de fondo»). Así, lo que trazas sobre una pared de 4 m sale ya con unos 4 m, sin pinzamientos, y a partir de ahí se meten las medidas de premedición (Medir entre nodos, Escala) que ajustan el boceto. Si el boceto ya tenía escala, el fondo se coloca a esa escala. Con la herramienta Escala sigues pudiendo fijarla con una cota real.
+
 ### v3.6.0 (30/12/2026)
 - **Planta de fondo en el boceto:** en la planta boceto, botón «🗂 Fondo: otra planta». Elige otra planta del expediente (su planta conjunta, o sus habitaciones enlazadas si no tiene) y se dibuja muy suave bajo el boceto para proporcionar el trazado y localizar elementos comunes. Escaleras y huecos de forjado (naranja y azul), pilares (rojo) y muros (azul oscuro) se marcan con más fuerza; los tabiques, más suaves. Con «✥ Colocar» se arrastra con un dedo y se gira y ajusta con dos; ↺ ↻ afinan el giro en pasos de 0,5°. Si ya fijaste la escala del boceto, la planta de fondo se coloca a escala 1:1 y no se deforma. Opacidad regulable, opción de resaltar y «Quitar fondo». La colocación se guarda con el boceto. Es solo una ayuda visual: no se exporta ni cambia medidas.
 
