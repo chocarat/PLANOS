@@ -149,6 +149,10 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.5.2 (30/12/2026)
+- **⊾ Recuadrar en la planta conjunta:** nuevo botón en el visor de la planta conjunta. Toca un recinto, o pulsa «Todos los recintos», y los lados casi rectos (hasta 10° de desvío) se cuadran respecto a la orientación dominante de toda la planta; las esquinas se recalculan como intersección de los lados corregidos y los tramos colineales se enderezan juntos. Los lados en diagonal y los curvos no se tocan. Se puede deshacer con ↶.
+- **DXF de la planta conjunta, muros:** corregido un fallo por el que los muros podían desaparecer del DXF (o salir solo fragmentos) cuando los recintos tenían pequeños descuadres entre sí (huecos de 0,3 a 3 cm entre paredes). Ahora se cierran esos huecos al generar el contorno de muros (hasta 6 cm). La misma tolerancia se aplica al perímetro exterior de las cotas generales del PDF.
+
 ### v3.5.1 (29/12/2026)
 - **Encimera, edición directa:** en modo «▭ Encimera» los nodos se pueden arrastrar para estirar o encoger la encimera (los extremos se enderezan y se pegan a la pared; los vértices intermedios se alinean con los vecinos). Con una pulsación larga sobre la encimera se mueve entera, llevándose los aparatos que tiene encima, y al soltarla se pega a las paredes cercanas. Una pulsación larga sin mover abre la edición del tramo.
 
