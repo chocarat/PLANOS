@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.8.1',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.9.0',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -784,7 +784,7 @@ function vPlanta(){const e=C(),p=PL();
     return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}${exTipo(r)?' · exterior ('+esc(exTipo(r).toLowerCase())+')':''}${cntAll(r,opLabelMap(p.rooms))?' · '+cntAll(r,opLabelMap(p.rooms)):''}</div>
     <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="rafaga('${r.id}')" title="Fotos">📷</button>${(r.fotos||[]).length?`<button class="sec" onclick="galeria('${r.id}')">🖼 ${r.fotos.length}</button>`:''}<button class="sec" onclick="abrirEnlace('${r.id}')">🔗</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button><button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
   ${fichasCard(p)}
-  <div class="card"><h3>Planta conjunta</h3>${huecosPlanta(p)?`<div class="mut">Huecos de la planta (los compartidos cuentan una vez): ${huecosPlanta(p)}</div>`:''}<button class="big" style="margin-top:6px" onclick="fundirUI(PL())">🧩 Fundir planta</button>${(p.conjs||[]).map(cj=>`<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(cj.nombre)}</b><div class="mut">${fmtF(cj.fecha)} · ${cj.rooms.length} hab. · ${cj.pdf===false?'no va':'va'} en el PDF</div><button onclick="verConj('${cj.id}')">Abrir</button><button class="sec" onclick="rehacerConj('${cj.id}')">Rehacer</button><button class="sec" onclick="coordConj('${cj.id}')">🧭 Coordinar</button>${cj.bak?`<button class="sec" onclick="restaurarConj('${cj.id}')">↶ Deshacer coordinación</button>`:''}<button class="sec" onclick="dxfConj('${cj.id}')">📐 DXF</button><button class="sec" onclick="pdfConj('${cj.id}')">PDF ${cj.pdf===false?'✗':'✓'}</button><button class="sec" onclick="colorConj('${cj.id}')">🎨 ${cj.color?'Color: sí':'Color: no'}</button><button class="sec" onclick="cotasConj('${cj.id}')">📏 ${cj.cotas==='hab'?'Cotas: hab.':(cj.cotas==='ambas'?'Cotas: ambas':'Cotas: generales')}</button><button class="sec" onclick="renConj('${cj.id}')">✎</button><button class="red" onclick="delConj('${cj.id}')">✕</button></div>`).join('')}</div>
+  <div class="card"><h3>Planta conjunta</h3>${huecosPlanta(p)?`<div class="mut">Huecos de la planta (los compartidos cuentan una vez): ${huecosPlanta(p)}</div>`:''}<button class="big" style="margin-top:6px" onclick="fundirUI(PL())">🧩 Fundir planta</button>${(p.conjs||[]).map(cj=>`<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(cj.nombre)}</b><div class="mut">${fmtF(cj.fecha)} · ${cj.rooms.length} hab. · ${cj.pdf===false?'no va':'va'} en el PDF</div><button onclick="verConj('${cj.id}')">Abrir</button><button class="sec" onclick="rehacerConj('${cj.id}')">Rehacer</button><button class="sec" onclick="coordConj('${cj.id}')">🧭 Coordinar</button>${cj.bak?`<button class="sec" onclick="restaurarConj('${cj.id}')">↶ Deshacer coordinación</button>`:''}<button class="sec" onclick="dxfConj('${cj.id}')">📐 DXF</button>${(cj.parc&&parcOK(C()))?`<button class="sec" onclick="dxfConj('${cj.id}',true)">📐 DXF geo</button>`:''}<button class="sec" onclick="pdfConj('${cj.id}')">PDF ${cj.pdf===false?'✗':'✓'}</button><button class="sec" onclick="colorConj('${cj.id}')">🎨 ${cj.color?'Color: sí':'Color: no'}</button><button class="sec" onclick="cotasConj('${cj.id}')">📏 ${cj.cotas==='hab'?'Cotas: hab.':(cj.cotas==='ambas'?'Cotas: ambas':'Cotas: generales')}</button><button class="sec" onclick="renConj('${cj.id}')">✎</button><button class="red" onclick="delConj('${cj.id}')">✕</button></div>`).join('')}</div>
   <div class="card"><h3>Observaciones</h3><textarea id="obsl" data-t="k" data-k="obs">${esc(p.obs)}</textarea><button class="sec" onclick="dictar('obsl')">🎤 Dictar</button></div>
   <div class="card"><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF de esta planta</button></div>
   <div class="bar"><button class="big" onclick="go('plantas','${e.id}')">✔ Hecho</button></div>`}
@@ -2232,6 +2232,55 @@ async function catDxf(utm){const e=C(),c=e.catastro;if(!c)return;const L=[],w=(a
   await catSave(blob,'PLANOS_'+String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_')+'_catastro_'+(utm?'UTM':'local')+'.dxf')}
 async function catGml(){const e=C(),c=e.catastro;if(!c||!c.raw)return;const nm='PLANOS_'+String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_')+'_catastro_';
   if(c.raw.cp)await catSave(new Blob([c.raw.cp],{type:'application/gml+xml'}),nm+'parcela.gml');if(c.raw.bu)await catSave(new Blob([c.raw.bu],{type:'application/gml+xml'}),nm+'edificios.gml')}
+// ===== Parcela bajo la planta conjunta, georreferenciación (v3.9.0) =====
+function parcT(cj){const r=cj.parc||{};return {c:Math.cos(r.r||0),s:Math.sin(r.r||0),tx:r.tx||0,ty:r.ty||0}}
+function parcInvT(cj){const r=cj.parc||{},c=Math.cos(r.r||0),s=-Math.sin(r.r||0),tx=r.tx||0,ty=r.ty||0;return {c,s,tx:-(c*tx-s*ty),ty:-(s*tx+c*ty)}}
+function parcGeo(e,cj,pt){const q=xf(parcInvT(cj),pt),c=e.catastro;return {E:c.E0+q.x/100,N:c.N0-q.y/100}}
+function parcOK(e){return !!(e&&e.catastro&&(e.catastro.par||[]).length)}
+function parcInit(e,cj,P){const it=catItems(e),all=[].concat(...P);const itB={rms:P,pts:all};let o=null;try{o=coordSuggest(itB,it)}catch(_){}
+  const bb=bboxOf(all),bc=bboxOf(it.pts);
+  cj.parc=Object.assign({on:true,op:.7,pdf:true},cj.parc||{});
+  if(o){cj.parc.r=o.T.r;cj.parc.tx=o.T.tx;cj.parc.ty=o.T.ty}else{cj.parc.r=0;cj.parc.tx=(bb.a+bb.c)/2-(bc.a+bc.c)/2;cj.parc.ty=(bb.b+bb.d)/2-(bc.b+bc.d)/2}
+  return o?o.score:null}
+function parcCentro(cj){let x=0,y=0,n=0;cj.rooms.forEach(r=>r.P.forEach(z=>{x+=z.x;y+=z.y;n++}));return n?{x:x/n,y:y/n}:{x:0,y:0}}
+function parcaPage(e,p,cj,idx,tot,imgs){
+  const W=595,H=842,cmpt=28.3465;let o='';
+  const T=(txt,x,y,size,bold,center)=>{const w=center?txt.length*size*0.5/2:0;o+=`BT /${bold?'F2':'F1'} ${size} Tf ${(x-w).toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
+  const st=S.studio||{},lh=28;let xl=40,xr=555;
+  imgs.forEach(im=>{const w=lh*im.w/im.h;if(im.side==='L'){o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xl} 802 cm /${im.name} Do Q\n`;xl+=w+10}});
+  imgs.filter(im=>im.side==='R').reverse().forEach(im=>{const w=lh*im.w/im.h;xr-=w;o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xr.toFixed(1)} 802 cm /${im.name} Do Q\n`;xr-=10});
+  T('PLANOS · '+(e.nombre||dirCorta(e)||'Expediente'),40,786,14,true);
+  T((p.nombre||'Planta')+' · '+cj.nombre+' · Situación en la parcela',40,770,12,true);
+  CJDS=conjDupSet(cj);const c=e.catastro,TT=parcT(cj),cat=catItems(e),tp=pts=>pts.map(z=>xf(TT,z));
+  const gs=cj.rooms.map(rm=>{const g=conjG(rm);return {rm,g,P:g.c.P,Q:outlinePts(g.c.P,g.c.arcs),O:offsetPoly(g.c.P,g.tt,g.c.arcs),S:offEnds(g.c.P,g.tt,g.c.arcs).S,E:offEnds(g.c.P,g.tt,g.c.arcs).E}});
+  const pts=[];gs.forEach(x=>x.P.concat(x.O).forEach(z=>pts.push(z)));(c.par||[]).forEach(q=>tp(q.p).forEach(z=>pts.push(z)));(c.edif||[]).forEach(q=>tp(q.p).forEach(z=>pts.push(z)));
+  const bb=bboxOf(pts),minx=bb.a,miny=bb.b,maxx=bb.c,maxy=bb.d,aw=515,ah=516;let N=2000;
+  for(const n of [50,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000]){if((maxx-minx)*cmpt/n<=aw&&(maxy-miny)*cmpt/n<=ah){N=n;break}}
+  T('Fecha: '+(p.fecha?fmtF(p.fecha):new Date().toLocaleDateString('es-ES'))+'    Escala 1:'+N+' (A4)',40,756,10,false);
+  o+='0.79 0.28 0.5 RG 1 w 40 748 m 555 748 l S\n';
+  const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=176+(ah-(maxy-miny)*k)/2,X=z=>ox+(z.x-minx)*k,Y=z=>H-(oy+(z.y-miny)*k);
+  const pl=ps=>ps.map((z,i)=>`${X(z).toFixed(1)} ${Y(z).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
+  (c.par||[]).forEach(q=>{o+='0.18 0.49 0.2 RG 0.9 w [6 3] 0 d\n'+pl(tp(q.p))+'h S [] 0 d\n'});
+  (c.edif||[]).forEach(q=>{const z=tp(q.p);if(q.t==='Building')o+='0.82 0.89 0.97 rg 0.08 0.4 0.75 RG 0.8 w\n'+pl(z)+'h B\n';else if(q.t==='BuildingPart')o+='0.08 0.4 0.75 RG 0.4 w [2 2] 0 d\n'+pl(z)+'h S [] 0 d\n';else o+='0.8 0.93 0.95 rg 0.0 0.59 0.65 RG 0.5 w\n'+pl(z)+'h B\n'});
+  gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){if(!(x.g.tt[i]>0))continue;o+=(x.rm.edges[i].tipo==='muro'?'0.25 g':'0.72 g')+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
+  gs.forEach(x=>{o+='0.2 0.05 0.12 RG 0.5 w\n'+pl(x.Q)+'h S\n'});
+  gs.forEach(x=>{let cx=0,cy=0;x.P.forEach(z=>{cx+=z.x;cy+=z.y});cx/=x.P.length;cy/=x.P.length;o+='0.2 0.05 0.12 rg\n';if(Math.sqrt(Math.abs(polyArea(x.P)))*k>14)T(x.rm.nombre||'Hab.',X({x:cx,y:cy}),Y({x:cx,y:cy})-2,Math.min(7,Math.max(4.5,Math.sqrt(Math.abs(polyArea(x.P)))*k/9)),false,true)});
+  o+='0.2 0.05 0.12 rg 0 G\n';
+  const r=cj.parc.r||0,dx=Math.sin(r),dy=Math.cos(r),nx=520,ny=700,L1=24,tipx=nx+dx*L1,tipy=ny+dy*L1,bx=nx-dx*L1,by=ny-dy*L1,px=-dy,py=dx;
+  o+=`0.2 0.05 0.12 RG 1 w ${bx.toFixed(1)} ${by.toFixed(1)} m ${tipx.toFixed(1)} ${tipy.toFixed(1)} l S\n0.2 0.05 0.12 rg ${tipx.toFixed(1)} ${tipy.toFixed(1)} m ${(tipx-dx*9+px*4.5).toFixed(1)} ${(tipy-dy*9+py*4.5).toFixed(1)} l ${(tipx-dx*9-px*4.5).toFixed(1)} ${(tipy-dy*9-py*4.5).toFixed(1)} l h f\n`;
+  T('N',tipx+dx*8-3,tipy+dy*8-3.5,10,true);
+  let bm=[1,2,5,10,20,50].find(m=>m*100*k>=60)||10;{const L2=bm*100*k,x0=555-L2;o+=`0.2 0.05 0.12 RG 1 w ${x0.toFixed(1)} 142 m 555 142 l S ${x0.toFixed(1)} 139 m ${x0.toFixed(1)} 145 l S 555 139 m 555 145 l S\n`;T(bm+' m',x0,147,8,false)}
+  const cen=parcCentro(cj),g0=parcGeo(e,cj,cen),fmt=(v,d)=>v.toFixed(d).replace('.',',');
+  const wrap=(s,n)=>{const out=[];let l='';String(s).split(' ').forEach(w=>{if((l+' '+w).length>n&&l){out.push(l);l=w}else l=l?l+' '+w:w});if(l)out.push(l);return out};
+  const edB=(c.edif||[]).filter(q=>q.t==='Building');
+  let yy=134;[ 'Referencia catastral '+(c.rc||'')+' · '+c.srs+' · datos del Catastro de '+fmtF(c.fecha)+(c.areaCP?' · parcela '+Math.round(c.areaCP)+' m²':'')+(edB.length?' · huella de edificio(s) '+edB.map(q=>Math.round(Math.abs(polyArea(q.p))/1e4)+' m²').join(', '):''),
+    'Centro de la planta: E '+fmt(g0.E,1)+' m · N '+fmt(g0.N,1)+' m (UTM, '+c.srs+'). El norte queda a '+fmt(((r*180/Math.PI)%360+360)%360,1)+'° en sentido horario respecto a la parte superior del plano.'].forEach(s=>wrap(s,118).forEach(l=>{T(l,40,yy,8,false);yy-=9}));
+  o+='0.55 0.1 0.1 rg\n';wrap('Referenciación APROXIMADA: la parcela y la huella proceden del Catastro, que es información orientativa, y la planta se ha colocado sobre ellas a ojo. No sustituye a un levantamiento topográfico.',118).forEach(l=>{T(l,40,yy-2,8,true);yy-=9});o+='0.2 0.05 0.12 rg\n';
+  o+='0.18 0.49 0.2 RG 0.9 w [6 3] 0 d 40 80 m 62 80 l S [] 0 d\n';T('Parcela catastral',66,77,8,false);o+='0.82 0.89 0.97 rg 0.08 0.4 0.75 RG 0.8 w 170 75 14 9 re B\n0.2 0.05 0.12 rg\n';T('Huella de edificación (Catastro)',190,77,8,false);o+='0.25 g 360 75 14 9 re f\n0.2 0.05 0.12 rg\n';T('Planta levantada (muros)',380,77,8,false);
+  if(st.firmante)T(st.firmante,40,63,8,false);
+  const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');if(ct)T(ct,40,52,7,false);
+  T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
+  return o}
 // ===== Girar y coordinar plantas conjuntas (v3.7.0) =====
 function xfConj(cj,T){const ph=Math.atan2(T.s,T.c),f=z=>xf(T,z),dg=ph*180/Math.PI;
   const rdir=d=>{if(!d||!HDIR[d])return d;const v=xfv(T,HDIR[d]),a=Math.atan2(v.y,v.x);let best=d,bd=9;Object.keys(HDIR).forEach(k=>{const dd=angDiff(a,Math.atan2(HDIR[k].y,HDIR[k].x));if(dd<bd){bd=dd;best=k}});return best};
@@ -3608,12 +3657,16 @@ function conjDupSet(cj){const L=[];
       Math.abs((a.C.x-q.C.x)*q.d.x+(a.C.y-q.C.y)*q.d.y)<=Math.max(8,.3*q.w)*f&&Math.abs((a.C.x-q.C.x)*q.d.y-(a.C.y-q.C.y)*q.d.x)<=(Math.max(q.t,a.t)+10)*f);
     if(m)skip.add(a.op);else kept.push(a)});
   return skip}
-async function dxfConj(id){
-  const p=PL(),e=C(),cj=(p.conjs||[]).find(x=>x.id===id);if(!cj||!cj.rooms.length){alert('Esta planta conjunta está vacía.');return}
+async function dxfConj(id,geo){
+  const p=PL(),e=C();let cj=(p.conjs||[]).find(x=>x.id===id);if(!cj||!cj.rooms.length){alert('Esta planta conjunta está vacía.');return}
+  if(geo&&!(cj.parc&&parcOK(e))){alert('Coloca antes la parcela bajo esta planta conjunta (🌐 Parcela).');return}
+  if(geo&&!confirm('DXF georreferenciado: las coordenadas salen en UTM ('+e.catastro.srs+') y la planta orientada al norte, a partir de la parcela que has colocado a ojo. Son coordenadas APROXIMADAS (el Catastro es orientativo). ¿Continuar?'))return;
+  const cjG=cj;if(geo){cj=JSON.parse(JSON.stringify(cj));xfConj(cj,parcInvT(cjG))}
   try{
   CJDS=conjDupSet(cj);
   const U=.01,asc=v=>String(v==null?'':v).normalize('NFC').replace(/Ø/g,'D').replace(/[^\x20-\xff]/g,'');
   const LAY=[['MUROS',2],['INTERIOR',3],['EXTERIOR',9],['SECCIÓN',2],['CARPINTERÍA',4],['CARPINTERÍA_ref',7],['SANITARIOS',6],['MOBILIARIO',30],['PILARES',2],['ANTEPECHOS',8],['BARANDILLAS',8],['ESCALERAS',8],['HUECOS_FORJADO',5],['Textos',4],['Textos_sup',7]];
+  if(geo)LAY.push(['CATASTRO_PARCELA',3],['CATASTRO_EDIFICIO',5],['CATASTRO_PARTES',8]);
   let out=[];const MAIN=out,w=(c,v)=>out.push(c+'\n'+v),f=n=>(Math.round(n*U*1e4)/1e4).toFixed(4);
   const poly=(lay,pts,cl,col)=>{if(!pts||pts.length<2)return;w(0,'POLYLINE');w(8,lay);if(col)w(62,col);w(66,1);w(70,cl?1:0);pts.forEach(q=>{w(0,'VERTEX');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0)});w(0,'SEQEND');w(8,lay)};
   const polyB=(lay,vs,cl)=>{if(!vs||vs.length<2)return;w(0,'POLYLINE');w(8,lay);w(66,1);w(70,cl?1:0);vs.forEach(q=>{w(0,'VERTEX');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0);if(q.b)w(42,q.b.toFixed(6))});w(0,'SEQEND');w(8,lay)};
@@ -3696,10 +3749,12 @@ async function dxfConj(id){
   rest.forEach(pilBlk);
   const head=['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC','0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n'+LAY.length+'\n'+LAY.map(l=>'0\nLAYER\n2\n'+l[0]+'\n70\n0\n62\n'+l[1]+'\n6\nCONTINUOUS').join('\n')+'\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n0.1\n3\nsimplex.shx\n4\n\n0\nSTYLE\n2\nArial\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n0.2\n3\narial.ttf\n4\n\n0\nENDTAB\n0\nENDSEC','0\nSECTION\n2\nENTITIES'];
   head.splice(2,0,'0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n8\n0\n2\nETI_RECINTO\n70\n2\n10\n0.0\n20\n0.0\n30\n0.0\n3\nETI_RECINTO\n'+[['Textos','NOMBRE','Nombre recinto','RECINTO',0,0],['Textos_sup','SUPERF','Superficie Recinto','',-.19,0],['Textos','PLANTA','Planta','',.16,1],['Textos','VIVIENDA','Vivienda','',.33,1]].map(a=>'0\nATTDEF\n8\n'+a[0]+'\n7\nArial\n10\n0.0\n20\n'+a[4]+'\n30\n0.0\n40\n0.1\n1\n'+a[3]+'\n3\n'+a[2]+'\n2\n'+a[1]+'\n70\n'+a[5]+'\n72\n1\n74\n2\n11\n0.0\n21\n'+a[4]+'\n31\n0.0\n').join('')+'0\nENDBLK\n8\n0\n'+[...BLK].map(([n,ents])=>'0\nBLOCK\n8\n0\n2\n'+n+'\n70\n'+(ents.some(z=>z.indexOf('0\nATTDEF')===0)?2:0)+'\n10\n0.0\n20\n0.0\n30\n0.0\n3\n'+n+'\n'+ents.join('\n')+'\n0\nENDBLK\n8\n0\n').join('')+'0\nENDSEC');
+  if(geo){const ct=e.catastro;(ct.par||[]).forEach(q2=>poly('CATASTRO_PARCELA',q2.p,true));(ct.edif||[]).forEach(q2=>poly(q2.t==='Building'?'CATASTRO_EDIFICIO':'CATASTRO_PARTES',q2.p,true));
+    MAIN.forEach((s2,ix)=>{const m=/^(10|11|20|21)\n(.*)$/.exec(s2);if(m){MAIN[ix]=m[1]+'\n'+(parseFloat(m[2])+((m[1]==='10'||m[1]==='11')?ct.E0:ct.N0)).toFixed(4)}})}
   const txt=head.join('\n')+'\n'+MAIN.join('\n')+'\n0\nENDSEC\n0\nEOF\n';
   const bytes=new Uint8Array(txt.length);for(let i=0;i<txt.length;i++){const cc=txt.charCodeAt(i);bytes[i]=cc<256?cc:63}const blob=new Blob([bytes],{type:'application/dxf'});
   const nmE=String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_'),nmC=String(cj.nombre||'conjunta').normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,'');
-  const name='PLANOS_'+nmE+'_'+nmC+'.dxf';
+  const name='PLANOS_'+nmE+'_'+nmC+(geo?'_UTM':'')+'.dxf';
   const ok=DIR?await permisoDir():false;
   if(DIR&&ok){try{const ruta=await guardarEnCarpeta(blob,name,e);alert('✔ DXF guardado en: '+ruta);return}catch(er){alert('No se pudo guardar en la carpeta ('+(er.message||er)+'). Se descargará.')}}
   dl(blob,name)}catch(err){alert('Error al generar el DXF: '+(err&&err.message||err))}}
@@ -3714,14 +3769,14 @@ function verPlanta(){const p=PL(),lay=layoutPlanta(p);
     tap:id=>croquizar(id)})}
 function abrirVisor(cfg){
   const ed=!!cfg.conj,cj=cfg.conj,ov=document.createElement('div');ov.className='ann';
-  ov.innerHTML=`<div class="tb"><b style="color:#fff;flex:1;padding-left:6px;min-width:100px">${esc(cfg.titulo)}</b>${ed?'<button class="sec" id="pvm0">Ver</button><button class="sec" id="pvm1">✥ Nodos</button><button class="sec" id="pvm2">▮ Espesor</button><button class="sec" id="pvm3">✏ Notas</button><button class="sec" id="pvm4">⇄ Restituir</button><button class="sec" id="pvm6">⊾ Recuadrar</button><button class="sec" id="pvm7">⟳ Girar</button><button class="sec" id="pvm5">🎨 Tipos</button><button class="sec" id="pvu">↶ Deshacer</button>':''}<button id="pvx" class="sec">✕ Cerrar</button></div><div class="tb" id="pvn" style="display:none;padding-top:0">${NBAR}</div><div class="tb" id="pvr" style="display:none;padding-top:0"><button class="sec" data-rs="ali">≡ Alinear</button><button class="sec" data-rs="uni">⊞ Unir tabiques</button><button class="sec" data-rs="tra">✎ Trazo</button><button class="sec" id="pvra">✔ Aplicar</button><button class="sec" id="pvrc">Limpiar</button></div><div class="tb" id="pvq" style="display:none;padding-top:0"><button class="sec" id="pvqa">⊾ Todos los recintos</button></div><div id="pvi" style="padding:7px 12px;font-size:14px;background:#fbe4ee;color:#5a0a33"></div><div style="flex:1;position:relative;min-height:0;background:#fff"><canvas id="pvc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>`;
+  ov.innerHTML=`<div class="tb"><b style="color:#fff;flex:1;padding-left:6px;min-width:100px">${esc(cfg.titulo)}</b>${ed?'<button class="sec" id="pvm0">Ver</button><button class="sec" id="pvm1">✥ Nodos</button><button class="sec" id="pvm2">▮ Espesor</button><button class="sec" id="pvm3">✏ Notas</button><button class="sec" id="pvm4">⇄ Restituir</button><button class="sec" id="pvm6">⊾ Recuadrar</button><button class="sec" id="pvm7">⟳ Girar</button><button class="sec" id="pvm5">🎨 Tipos</button><button class="sec" id="pvu">↶ Deshacer</button>':''}${(ed&&parcOK(C()))?'<button class="sec" id="pvm8">🌐 Parcela</button>':''}<button id="pvx" class="sec">✕ Cerrar</button></div><div class="tb" id="pvn" style="display:none;padding-top:0">${NBAR}</div><div class="tb" id="pvr" style="display:none;padding-top:0"><button class="sec" data-rs="ali">≡ Alinear</button><button class="sec" data-rs="uni">⊞ Unir tabiques</button><button class="sec" data-rs="tra">✎ Trazo</button><button class="sec" id="pvra">✔ Aplicar</button><button class="sec" id="pvrc">Limpiar</button></div><div class="tb" id="pvq" style="display:none;padding-top:0"><button class="sec" id="pvqa">⊾ Todos los recintos</button></div><div class="tb" id="pvp" style="display:none;padding-top:0"><button class="sec" id="pvps">⌖ Sugerir</button><button class="sec" id="pvpl" title="Girar la parcela 0,5° a la izquierda">↺</button><button class="sec" id="pvpr" title="Girar la parcela 0,5° a la derecha">↻</button><label style="color:#fff;font-size:13px">Opacidad <input id="pvpo" type="range" min="15" max="100" value="70" style="width:80px;vertical-align:middle"></label><button class="sec" id="pvpv">👁 Parcela: visible</button><button class="sec" id="pvpd">PDF: sí</button><button class="sec" id="pvpg">📍 Coordenadas</button><button class="sec" id="pvpx">Quitar</button></div><div id="pvi" style="padding:7px 12px;font-size:14px;background:#fbe4ee;color:#5a0a33"></div><div style="flex:1;position:relative;min-height:0;background:#fff"><canvas id="pvc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>`;
   document.body.appendChild(ov);
   const cv=ov.querySelector('#pvc'),ctx=cv.getContext('2d'),V={k:1,ox:0,oy:0},LM=opLabelMap((cfg.p||{rooms:[]}).rooms),q=s=>ov.querySelector(s);
   let R={},mode='ver',sol=[],flag={},undo=[],drag=null,nSt=null,nCol=0,nW=0,nEr=false,penSeen=false,rsm='ali',rsel=[],rstk=null,rprev=null;
   const build=()=>{R={};cfg.build().forEach(it=>{R[it.id]={g:it.g,T:it.T,P:it.g.c.P.map(z=>xf(it.T,z)),O:offsetPoly(it.g.c.P,it.g.tt,it.g.c.arcs).map(z=>xf(it.T,z)),S:offEnds(it.g.c.P,it.g.tt,it.g.c.arcs).S.map(z=>xf(it.T,z)),E:offEnds(it.g.c.P,it.g.tt,it.g.c.arcs).E.map(z=>xf(it.T,z)),f:it.g.c.arcs};R[it.id].Q=outlinePts(R[it.id].P,R[it.id].f)});
     sol=solapes(R);flag={};sol.forEach(([a,b])=>{flag[a]=1;flag[b]=1})};
   const nmOf=id=>cfg.nm(R[id].g,id)||'—';
-  const info=()=>{let t=cfg.info();if(ed&&mode==='res')t=resTxt();if(ed&&mode==='cua')t='RECUADRAR: toca un recinto para cuadrar sus ángulos casi rectos (hasta 10°) o pulsa «Todos los recintos». Los lados en diagonal se respetan; las esquinas se recalculan y los desvíos se reparten. ↶ lo deshace.';if(ed&&mode==='tipo')t='TIPOS: toca un recinto para asignarle su tipo (color pastel). Sin asignar, se deduce del nombre. El color solo sale en el PDF si activas «Color» en la planta conjunta.';if(sol.length)t+=' · ⚠ SOLAPE: '+sol.map(([a,b])=>nmOf(a)+' / '+nmOf(b)).join(', ');q('#pvi').textContent=t;q('#pvi').style.background=sol.length?'#fff3cd':'#fbe4ee'};
+  const info=()=>{let t=cfg.info();if(ed&&mode==='res')t=resTxt();if(ed&&mode==='cua')t='RECUADRAR: toca un recinto para cuadrar sus ángulos casi rectos (hasta 10°) o pulsa «Todos los recintos». Los lados en diagonal se respetan; las esquinas se recalculan y los desvíos se reparten. ↶ lo deshace.';if(ed&&mode==='parc')t='PARCELA: arrastra con un dedo para mover la parcela del Catastro por debajo de la planta; con dos dedos la giras (no se escala) · ↺ ↻ afinan 0,5° · ⌖ Sugerir la coloca sola · Datos del Catastro aproximados';if(ed&&mode==='tipo')t='TIPOS: toca un recinto para asignarle su tipo (color pastel). Sin asignar, se deduce del nombre. El color solo sale en el PDF si activas «Color» en la planta conjunta.';if(sol.length)t+=' · ⚠ SOLAPE: '+sol.map(([a,b])=>nmOf(a)+' / '+nmOf(b)).join(', ');q('#pvi').textContent=t;q('#pvi').style.background=sol.length?'#fff3cd':'#fbe4ee'};
   const fit=()=>{const r=cv.getBoundingClientRect(),m=30;let a=1e9,b=1e9,c2=-1e9,d=-1e9;
     Object.values(R).forEach(x=>x.O.concat(x.P).forEach(z=>{a=Math.min(a,z.x);b=Math.min(b,z.y);c2=Math.max(c2,z.x);d=Math.max(d,z.y)}));
     const w=Math.max(c2-a,1),h=Math.max(d-b,1);V.k=Math.min((r.width-2*m)/w,(r.height-2*m)/h);V.ox=(r.width-w*V.k)/2-a*V.k;V.oy=(r.height-h*V.k)/2-b*V.k};
@@ -3729,6 +3784,8 @@ function abrirVisor(cfg){
   function draw(){const r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;cv.width=r.width*dp;cv.height=r.height*dp;ctx.setTransform(dp,0,0,dp,0,0);ctx.clearRect(0,0,r.width,r.height);
     const poly=(pts,cl)=>{ctx.beginPath();pts.forEach((z,i)=>{const s2=X(z);i?ctx.lineTo(s2.x,s2.y):ctx.moveTo(s2.x,s2.y)});if(cl)ctx.closePath()};
     const ids=Object.keys(R);
+    const PC=(ed&&cj.parc&&cj.parc.on&&parcOK(C()))?catItems(C()):null,PR=PC?{r:cj.parc.r||0,s:1,tx:cj.parc.tx||0,ty:cj.parc.ty||0,op:cj.parc.op||.7,hl:true,fill:.1,pal:{m:'#2f5d8f',t:'#7f9ab8'}}:null;
+    if(PC)refDraw(ctx,PR,PC,X);
     ids.forEach(id=>{const x=R[id],E=x.g.r.edges,n=E.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(!(x.g.tt[i]>0))continue;poly(bandPts(x.P,x.S,x.E,x.f,i,polySg(x.P)),1);ctx.fillStyle=E[i].tipo==='muro'?'#6b2146':'#d9a9c0';ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle='#5a0a33';ctx.stroke()}});
     ids.forEach(id=>{const x=R[id];poly(x.Q||x.P,1);{const rm0=ed&&cj.rooms.find(q2=>q2.id===id),u0=(rm0&&(mode==='tipo'||cj.color))?usoOf(rm0,cfg.p):null;ctx.fillStyle=u0?u0[2]:'#fdf3f8'}ctx.fill();if(isExt(x.g.r)){const o0=X({x:0,y:0});gridCv(ctx,(x.Q||x.P).map(X),40*V.k,'#cfc8cc',.6,o0.x,o0.y);poly(x.Q||x.P,1);ctx.lineWidth=1;ctx.strokeStyle='#6f5a65';ctx.stroke()}if(flag[id]){ctx.lineWidth=3;ctx.strokeStyle='#d32f2f';ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([])}});
     ids.forEach(id=>{const x=R[id],g=x.g,T=x.T,lk=g.r.link,Xp=z=>X(xf(T,z)),pl=(pts,cl)=>{ctx.beginPath();pts.forEach((z,i)=>{const s2=Xp(z);i?ctx.lineTo(s2.x,s2.y):ctx.moveTo(s2.x,s2.y)});if(cl)ctx.closePath()};
@@ -3758,12 +3815,13 @@ function abrirVisor(cfg){
       let cx=0,cy=0;x.P.forEach(z=>{cx+=z.x;cy+=z.y});const cs=X({x:cx/x.P.length,y:cy/x.P.length});
       ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#5a0a33';ctx.fillText(nmOf(id),cs.x,cs.y-8);
       ctx.font='12px system-ui';ctx.fillStyle='#777';ctx.fillText(g.c.known?(g.c.area/1e4).toFixed(2).replace('.',',')+' m²':'',cs.x,cs.y+9)});
+    if(PC)refDraw(ctx,Object.assign({},PR,{fill:0}),{bands:[],pil:[],hue:[],pts:[],rms:[],lines:PC.lines.filter(l=>l.c==='#1565c0'||l.c==='#2e7d32').map(l=>Object.assign({},l,{f:null}))},X);
     if(ed&&cj&&!cj.nOff){const nd=(pts,col,wd)=>{poly(pts,0);ctx.lineWidth=NW[wd];ctx.strokeStyle=NCOL[col];ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();ctx.lineCap='butt';ctx.lineJoin='miter'};(cj.notes||[]).forEach(nt=>nd(nt.p,nt.c,nt.w));if(nSt&&!nEr&&nSt.pts.length>1)nd(nSt.pts,nCol,nW)}
     if(ed&&mode==='nodo'){ids.forEach(id=>R[id].P.forEach((z,i)=>{const s2=X(z);ctx.beginPath();ctx.arc(s2.x,s2.y,(drag&&drag.id===id&&drag.i===i)?9:6,0,7);ctx.fillStyle=(drag&&drag.id===id&&drag.i===i)?'#1565c0':'#c9487f';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke()}))}
     if(ed&&mode==='res'){const hl=(list,col)=>list.forEach(s=>{if(!R[s.id])return;const e=eGeo(s.id,s.i);poly([e.A,e.B],0);ctx.lineWidth=6;ctx.strokeStyle=col;ctx.stroke()});hl(rsel,'#1565c0');if(rprev){hl(rprev.items,'#e65100');poly([rprev.line.a,rprev.line.b],0);ctx.lineWidth=2;ctx.strokeStyle='#1565c0';ctx.setLineDash([8,5]);ctx.stroke();ctx.setLineDash([])}
       if(rstk&&rstk.pts.length>1){poly(rstk.pts,0);ctx.lineWidth=2;ctx.strokeStyle='#1565c0';ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([])}}
     info()}
-  const setMode=m=>{mode=m;rsel=[];rprev=null;rstk=null;if(ed)[['ver','#pvm0'],['nodo','#pvm1'],['esp','#pvm2'],['nota','#pvm3'],['res','#pvm4'],['tipo','#pvm5'],['cua','#pvm6']].forEach(([k,id])=>{q(id).style.background=mode===k?'#fff':'';q(id).style.color=mode===k?VTXT:''});q('#pvn').style.display=(ed&&mode==='nota')?'flex':'none';if(ed){q('#pvr').style.display=mode==='res'?'flex':'none';q('#pvq').style.display=mode==='cua'?'flex':'none'}draw()};
+  const setMode=m=>{mode=m;rsel=[];rprev=null;rstk=null;if(ed)[['ver','#pvm0'],['nodo','#pvm1'],['esp','#pvm2'],['nota','#pvm3'],['res','#pvm4'],['tipo','#pvm5'],['cua','#pvm6'],['parc','#pvm8']].forEach(([k,id])=>{const bq=q(id);if(!bq)return;bq.style.background=mode===k?'#fff':'';bq.style.color=mode===k?VTXT:''});q('#pvn').style.display=(ed&&mode==='nota')?'flex':'none';if(ed){q('#pvr').style.display=mode==='res'?'flex':'none';q('#pvq').style.display=mode==='cua'?'flex':'none';q('#pvp').style.display=mode==='parc'?'flex':'none';if(mode==='parc')parcUI()}draw()};
   const pushU=()=>{undo.push(JSON.stringify({r:cj.rooms,n:cj.notes||[]}));if(undo.length>40)undo.shift()};
   if(ed){q('#pvm4').onclick=()=>{setMode('res');updRs()};ov.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{rsm=b.dataset.rs;rsel=[];rprev=null;updRs();draw()});q('#pvra').onclick=resAlinear;q('#pvrc').onclick=()=>{rsel=[];draw()};
     q('#pvm0').onclick=()=>setMode('ver');q('#pvm1').onclick=()=>setMode('nodo');q('#pvm2').onclick=()=>setMode('esp');q('#pvm5').onclick=()=>setMode('tipo');q('#pvm6').onclick=()=>setMode('cua');
@@ -3781,7 +3839,7 @@ function abrirVisor(cfg){
     ov.querySelectorAll('[data-nc]').forEach(b=>b.onclick=()=>{nCol=+b.dataset.nc;nEr=false;updN()});ov.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{nW=+b.dataset.nw;nEr=false;updN()});
     q('[data-ne]').onclick=()=>{nEr=!nEr;updN()};q('[data-nv]').onclick=()=>{pushU();cj.nOff=!cj.nOff;save();updN();draw()};
     q('[data-nx]').onclick=()=>{if((cj.notes||[]).length&&confirm('¿Borrar todas las notas de esta planta?')){pushU();cj.notes=[];save();draw()}}}
-  const ptrs=new Map();let pz=null,moved=0,sx=0,sy=0;
+  const ptrs=new Map();let pz=null,moved=0,sx=0,sy=0,pzp=null,parcCh=false;
   const cp=e=>{const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
   const nearV0=0;
 
@@ -3845,8 +3903,12 @@ function abrirVisor(cfg){
   const nearE=sp=>{let b=null,bd=26;Object.keys(R).forEach(id=>{const P=R[id].P;P.forEach((z,i)=>{const d=ptSegDist(sp,X(z),X(P[(i+1)%P.length]));if(d<bd){bd=d;b={id,i}}})});return b};
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const s0=cp(e);ptrs.set(e.pointerId,s0);
     if(ptrs.size===1){moved=0;sx=s0.x;sy=s0.y;drag=null;nSt=null;rstk=(ed&&mode==='res'&&rsm==='tra')?{pts:[inv(s0)]}:null;if(ed&&mode==='nodo'){const v=nearV(s0);if(v){drag=v;drag.pushed=false}}
-      if(ed&&mode==='nota'){if(e.pointerType==='pen')penSeen=true;if(e.pointerType==='pen'||!penSeen){if(cj.nOff){cj.nOff=false;window._updNv()}nSt={pts:[inv(s0)]};if(nEr){pushU();noteErase(cj.notes=cj.notes||[],nSt.pts[0],14/V.k)}}}}else{drag=null;nSt=null;rstk=null}pz=null});
+      if(ed&&mode==='nota'){if(e.pointerType==='pen')penSeen=true;if(e.pointerType==='pen'||!penSeen){if(cj.nOff){cj.nOff=false;window._updNv()}nSt={pts:[inv(s0)]};if(nEr){pushU();noteErase(cj.notes=cj.notes||[],nSt.pts[0],14/V.k)}}}}else{drag=null;nSt=null;rstk=null}pz=null;
+    if(ed&&mode==='parc'&&cj.parc){if(ptrs.size===2){const a=[...ptrs.values()];pzp={a0:inv(a[0]),b0:inv(a[1]),p0:{r:cj.parc.r||0,tx:cj.parc.tx||0,ty:cj.parc.ty||0}}}else pzp=null}});
   cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const o=ptrs.get(e.pointerId),z=cp(e);ptrs.set(e.pointerId,z);
+    if(ed&&mode==='parc'&&cj.parc){if(ptrs.size===1){cj.parc.tx=(cj.parc.tx||0)+(z.x-o.x)/V.k;cj.parc.ty=(cj.parc.ty||0)+(z.y-o.y)/V.k;parcCh=true;moved=99;draw();return}
+      if(ptrs.size===2&&pzp){const a=[...ptrs.values()],a1=inv(a[0]),b1=inv(a[1]),da=Math.atan2(b1.y-a1.y,b1.x-a1.x)-Math.atan2(pzp.b0.y-pzp.a0.y,pzp.b0.x-pzp.a0.x),M0={x:(pzp.a0.x+pzp.b0.x)/2,y:(pzp.a0.y+pzp.b0.y)/2},M1={x:(a1.x+b1.x)/2,y:(a1.y+b1.y)/2},r0=pzp.p0.r,c0=Math.cos(r0),n0=Math.sin(r0),dx=M0.x-pzp.p0.tx,dy=M0.y-pzp.p0.ty,qx=dx*c0+dy*n0,qy=-dx*n0+dy*c0,r1=r0+da,c1=Math.cos(r1),n1=Math.sin(r1);
+        cj.parc.r=r1;cj.parc.tx=M1.x-(c1*qx-n1*qy);cj.parc.ty=M1.y-(n1*qx+c1*qy);parcCh=true;moved=99;draw();return}return}
     if(nSt&&ptrs.size===1){const w=inv(z);if(nEr)noteErase(cj.notes||[],w,14/V.k);else{const l=nSt.pts[nSt.pts.length-1];if(dist(w,l)*V.k>2)nSt.pts.push(w)}moved=Math.max(moved,Math.hypot(z.x-sx,z.y-sy));draw();return}
     if(rstk&&ptrs.size===1){const w=inv(z),l=rstk.pts[rstk.pts.length-1];if(dist(w,l)*V.k>2)rstk.pts.push(w);moved=Math.max(moved,Math.hypot(z.x-sx,z.y-sy));draw();return}
     if(drag&&ptrs.size===1){moved=Math.max(moved,Math.hypot(z.x-sx,z.y-sy));if(moved<4)return;if(!drag.pushed){pushU();drag.pushed=true}
@@ -3855,7 +3917,8 @@ function abrirVisor(cfg){
     if(ptrs.size===1){V.ox+=z.x-o.x;V.oy+=z.y-o.y;moved=Math.max(moved,Math.hypot(z.x-sx,z.y-sy));draw()}
     else if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};moved=99;
       if(pz){const f=d/pz.d,nk=Math.max(.02,Math.min(50,V.k*f)),r2=nk/V.k;V.ox=m.x-(m.x-V.ox)*r2+(m.x-pz.m.x);V.oy=m.y-(m.y-V.oy)*r2+(m.y-pz.m.y);V.k=nk;draw()}pz={d,m}}});
-  const up=e=>{if(rstk){const st=rstk;rstk=null;ptrs.delete(e.pointerId);pz=null;draw();resStroke(st);return}
+  const up=e=>{if(parcCh){ptrs.delete(e.pointerId);pz=null;pzp=null;if(!ptrs.size){parcCh=false;save()}draw();return}
+    if(rstk){const st=rstk;rstk=null;ptrs.delete(e.pointerId);pz=null;draw();resStroke(st);return}
     if(nSt){if(!nEr){pushU();(cj.notes=cj.notes||[]).push({c:nCol,w:nW,p:noteSimp(nSt.pts)})}save();nSt=null;ptrs.delete(e.pointerId);pz=null;draw();return}
     const z=cp(e),was=ptrs.size===1&&moved<8;ptrs.delete(e.pointerId);pz=null;
     if(drag){if(drag.pushed)save();drag=null;draw();return}
@@ -3872,6 +3935,22 @@ function abrirVisor(cfg){
     m.querySelector('#eek').onclick=()=>m.remove();
     m.querySelector('#eeo').onclick=()=>{const v=parseFloat(m.querySelector('#eee').value.replace(',','.'));if(!isFinite(v)||v<0||v>200){toast('Espesor no válido');return}
       pushU();ed2.tipo=m.querySelector('#eet').value;ed2.esp=v;save();m.remove();build();draw()}}
+  const parcUI=()=>{if(!cj.parc)return;q('#pvpo').value=Math.round((cj.parc.op||.7)*100);q('#pvpv').textContent=cj.parc.on?'👁 Parcela: visible':'👁 Parcela: oculta';q('#pvpd').textContent='PDF: '+(cj.parc.pdf===false?'no':'sí')};
+  if(ed&&q('#pvm8')){
+    const sugerir=()=>{const sc=parcInit(C(),cj,Object.keys(R).map(id=>R[id].P));save();parcUI();draw();toast(sc==null?'No he podido calcular la propuesta: la he centrado':'Propuesta: solape de huellas '+Math.round(sc*100)+' % · ajústala con el dedo (arrastrar y girar)')};
+    q('#pvm8').onclick=()=>{if(!cj.parc){parcInit(C(),cj,Object.keys(R).map(id=>R[id].P));save();toast('🌐 Parcela colocada con una propuesta automática · muévela y gírala con los dedos hasta encajarla (aproximado)')}else if(!cj.parc.on){cj.parc.on=true;save()}setMode('parc')};
+    q('#pvps').onclick=sugerir;
+    const rotP=d=>{const r=cv.getBoundingClientRect(),W=inv({x:r.width/2,y:r.height/2}),da=d*Math.PI/180,c=Math.cos(da),n=Math.sin(da),dx=(cj.parc.tx||0)-W.x,dy=(cj.parc.ty||0)-W.y;cj.parc.r=(cj.parc.r||0)+da;cj.parc.tx=W.x+c*dx-n*dy;cj.parc.ty=W.y+n*dx+c*dy;save();draw()};
+    q('#pvpl').onclick=()=>rotP(-.5);q('#pvpr').onclick=()=>rotP(.5);
+    q('#pvpo').oninput=ev=>{cj.parc.op=ev.target.value/100;draw()};q('#pvpo').onchange=()=>save();
+    q('#pvpv').onclick=()=>{cj.parc.on=!cj.parc.on;save();parcUI();draw()};
+    q('#pvpd').onclick=()=>{cj.parc.pdf=cj.parc.pdf===false;save();parcUI()};
+    q('#pvpx').onclick=()=>{if(!confirm('¿Quitar la parcela de esta planta conjunta? Los datos del Catastro del expediente se mantienen.'))return;delete cj.parc;save();setMode('ver');toast('Parcela quitada de esta planta conjunta')};
+    q('#pvpg').onclick=()=>{const e=C(),c=e.catastro,cen=parcCentro(cj),g=parcGeo(e,cj,cen),fm=(v,d)=>v.toFixed(d).replace('.',','),rg=((cj.parc.r||0)*180/Math.PI%360+360)%360;
+      const rows=[];cj.rooms.forEach(rm=>rm.P.forEach((z,i)=>{const gg=parcGeo(e,cj,z);rows.push([rm.nombre||'recinto',i+1,gg.E,gg.N])}));
+      rsheet('📍 Coordenadas georreferenciadas','<p class="mut"><b>Aproximadas</b>: la parcela viene del Catastro (información orientativa) y la has colocado a ojo bajo la planta. No sirven como topografía.</p><p>Sistema: <b>'+esc(c.srs)+'</b> (UTM, metros)<br>Centro de la planta: <b>E '+fm(g.E,2)+' · N '+fm(g.N,2)+'</b><br>El norte queda a <b>'+fm(rg,1)+'°</b> en sentido horario respecto a la parte superior del plano.<br>Vértices de recintos (cara interior): '+rows.length+'</p>',
+        [{t:'Descargar CSV de vértices',f:()=>{const csv='\ufeffrecinto;vertice;E_m;N_m;sistema\n'+rows.map(r=>[r[0],r[1],r[2].toFixed(3).replace('.',','),r[3].toFixed(3).replace('.',','),c.srs].join(';')).join('\n')+'\n';dl(new Blob([csv],{type:'text/csv'}),'PLANOS_'+String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_')+'_coordenadas_UTM.csv')}},{t:'Copiar centro',sec:1,f:()=>{try{navigator.clipboard.writeText('E '+g.E.toFixed(2)+' N '+g.N.toFixed(2)+' ('+c.srs+')');toast('Copiado')}catch(_){}}},{t:'Cerrar',sec:1}])};
+    cv.addEventListener('wheel',ev=>{ev.preventDefault();const z=cp(ev),f=Math.pow(1.0015,-ev.deltaY),nk=Math.max(.02,Math.min(50,V.k*f)),r2=nk/V.k;V.ox=z.x-(z.x-V.ox)*r2;V.oy=z.y-(z.y-V.oy)*r2;V.k=nk;draw()},{passive:false})}
   const rs=()=>{fit();draw()};window.addEventListener('resize',rs);
   q('#pvx').onclick=()=>{window.removeEventListener('resize',rs);ov.remove()};
   build();setTimeout(()=>{setMode('ver');rs()},30)}
@@ -4313,7 +4392,7 @@ function logoImgs(e){const L=[];let n=0;const add=(j,w,h,side)=>{if(!j)return;tr
   add(S.studio.logoJ,S.studio.lw,S.studio.lh,'L');(e.logos||[]).forEach(l=>add(l.j,l.w,l.h,'R'));return L}
 async function generarPDF(id,btn,onlyId){const t=btn.textContent;btn.textContent='Generando…';
   try{const e=await fullOf(id);if(!e){alert('No se encuentran los datos de este expediente.');return}DEFX=e;
-    const items=[];e.plantas.filter(p=>!onlyId||p.id===onlyId).forEach(p=>{(p.conjs||[]).filter(c=>c.pdf!==false&&c.rooms.length).forEach(c=>items.push([p,c,1]));p.rooms.forEach(r=>items.push([p,r,0]));(p.fichas||[]).forEach(f=>items.push([p,f,4]))});
+    const items=[];e.plantas.filter(p=>!onlyId||p.id===onlyId).forEach(p=>{(p.conjs||[]).filter(c=>c.pdf!==false&&c.rooms.length).forEach(c=>{items.push([p,c,1]);if(c.parc&&c.parc.on&&c.parc.pdf!==false&&parcOK(e))items.push([p,c,5])});p.rooms.forEach(r=>items.push([p,r,0]));(p.fichas||[]).forEach(f=>items.push([p,f,4]))});
     if(!items.length){alert('No hay habitaciones croquizadas todavía.');return}
     const imgs=logoImgs(e);
     const PRE=[];if(e.portada!==false){const rl=refList(e,imgs);PRE.push((i,t)=>portadaPage(e,i,t,imgs,rl));const ex=rl.slice(2),np=Math.ceil(ex.length/6);for(let k=0;k<ex.length;k+=6){const g=ex.slice(k,k+6),kk=k/6;PRE.push((i,t)=>fotosRefPage(e,i,t,imgs,g,kk,np))}}const P0=PRE.length;
@@ -4331,8 +4410,8 @@ async function generarPDF(id,btn,onlyId){const t=btn.textContent;btn.textContent
         if(plist.length>9){const rest=plist.slice(9),np=Math.ceil(rest.length/12);for(let k=0;k<np;k++)all.push([p,r,2,rest.slice(k*12,k*12+12),k,np,rest.length])}}}
 
     const pfl=e.plantas.filter(p=>!onlyId||p.id===onlyId),sch=supChunks(pfl),tch=carpChunks(pfl),hch=hChunks(pfl);
-    const mkIt=it=>{const p=it[0],r=it[1],cf=it[2];return (i,t)=>cf===4?(r.foto?fcPage(e,p,r,i,t,imgs,FCIM.get(r)):fichaPage(e,p,r,i,t,imgs)):cf===1?conjPage(e,p,r,i,t,imgs):(cf===2?fotosPage(e,p,r,i,t,imgs,it[3],it[4],it[5],it[6]):(cf===3?detPage(e,p,r,i,t,imgs,it[3],it[4],it[5],it[6]):roomPage(e,p,r,i,t,imgs,it[3])))};
-    const fns=[].concat(PRE,all.filter(it=>it[2]===1).map(mkIt),sch.map((ch,k)=>(i,t)=>supPage(e,ch,i,t,imgs,k)),tch.map((ch,k)=>(i,t)=>tablaPage(e,null,ch,i,t,imgs,k)),hch.map((ch,k)=>(i,t)=>huecosPage(e,ch,i,t,imgs,k)),all.filter(it=>it[2]===0||it[2]===2||it[2]===3).map(mkIt),all.filter(it=>it[2]===4).map(mkIt));
+    const mkIt=it=>{const p=it[0],r=it[1],cf=it[2];return (i,t)=>cf===4?(r.foto?fcPage(e,p,r,i,t,imgs,FCIM.get(r)):fichaPage(e,p,r,i,t,imgs)):cf===1?conjPage(e,p,r,i,t,imgs):cf===5?parcaPage(e,p,r,i,t,imgs):(cf===2?fotosPage(e,p,r,i,t,imgs,it[3],it[4],it[5],it[6]):(cf===3?detPage(e,p,r,i,t,imgs,it[3],it[4],it[5],it[6]):roomPage(e,p,r,i,t,imgs,it[3])))};
+    const fns=[].concat(PRE,all.filter(it=>it[2]===1||it[2]===5).map(mkIt),sch.map((ch,k)=>(i,t)=>supPage(e,ch,i,t,imgs,k)),tch.map((ch,k)=>(i,t)=>tablaPage(e,null,ch,i,t,imgs,k)),hch.map((ch,k)=>(i,t)=>huecosPage(e,ch,i,t,imgs,k)),all.filter(it=>it[2]===0||it[2]===2||it[2]===3).map(mkIt),all.filter(it=>it[2]===4).map(mkIt));
     const tot=fns.length,pages=fns.map((f,i)=>f(i+1,tot));
     const blob=buildPDF(pages,imgs);
     const pl=onlyId?'_'+String((e.plantas.find(p=>p.id===onlyId)||{}).nombre||'planta').normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,''):'';
