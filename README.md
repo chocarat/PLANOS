@@ -149,6 +149,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.6.0 (30/12/2026)
+- **Planta de fondo en el boceto:** en la planta boceto, botón «🗂 Fondo: otra planta». Elige otra planta del expediente (su planta conjunta, o sus habitaciones enlazadas si no tiene) y se dibuja muy suave bajo el boceto para proporcionar el trazado y localizar elementos comunes. Escaleras y huecos de forjado (naranja y azul), pilares (rojo) y muros (azul oscuro) se marcan con más fuerza; los tabiques, más suaves. Con «✥ Colocar» se arrastra con un dedo y se gira y ajusta con dos; ↺ ↻ afinan el giro en pasos de 0,5°. Si ya fijaste la escala del boceto, la planta de fondo se coloca a escala 1:1 y no se deforma. Opacidad regulable, opción de resaltar y «Quitar fondo». La colocación se guarda con el boceto. Es solo una ayuda visual: no se exporta ni cambia medidas.
+
 ### v3.5.2 (30/12/2026)
 - **⊾ Recuadrar en la planta conjunta:** nuevo botón en el visor de la planta conjunta. Toca un recinto, o pulsa «Todos los recintos», y los lados casi rectos (hasta 10° de desvío) se cuadran respecto a la orientación dominante de toda la planta; las esquinas se recalculan como intersección de los lados corregidos y los tramos colineales se enderezan juntos. Los lados en diagonal y los curvos no se tocan. Se puede deshacer con ↶.
 - **DXF de la planta conjunta, muros:** corregido un fallo por el que los muros podían desaparecer del DXF (o salir solo fragmentos) cuando los recintos tenían pequeños descuadres entre sí (huecos de 0,3 a 3 cm entre paredes). Ahora se cierran esos huecos al generar el contorno de muros (hasta 6 cm). La misma tolerancia se aplica al perímetro exterior de las cotas generales del PDF.

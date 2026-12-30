@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.5.2',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.6.0',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -1743,6 +1743,7 @@ function puertaSync(p,old,r){if(!old)return 0;let n=0;const nms=[],nm=q=>q.nombr
 // ===== Planta boceto (3.0) =====
 let gd=null;
 const GDH={
+ fon:'FONDO: arrastra con un dedo para mover la planta de fondo · con dos dedos la giras y la ajustas (la escala se respeta si ya la fijaste) · usa ↺ ↻ para afinar el giro · escaleras y huecos (naranja), pilares (rojo) y muros (azul oscuro) van más marcados · para mover la vista usa ✋ Vista',
  mur:'TRAZAR: dibuja con el dedo el contorno y los tabiques. Se enderezan solos y se unen entre sí. Cierra cada recinto volviendo al punto de partida.',
  lap:'LÁPIZ: dibuja a mano alzada el boceto de fondo (no genera muros).',
  gom:'GOMA: toca un trazo del lápiz para borrarlo.',
@@ -1958,6 +1959,7 @@ function gdFit(){const r=gd.cv.getBoundingClientRect(),g=gd.g;let a=0,b=0,c=1000
 function gdDraw(){if(!gd||!gd.ctx)return;const ctx=gd.ctx,cv=gd.cv,g=gd.g,r=cv.getBoundingClientRect(),v=gd.v,X=p=>({x:p.x*v.z+v.x,y:p.y*v.z+v.y});
   ctx.setTransform(gd.dp,0,0,gd.dp,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,r.width,r.height);
   if(gd.im&&g.img){ctx.globalAlpha=g.op;ctx.drawImage(gd.im,v.x,v.y,g.img.w*v.z,g.img.h*v.z);ctx.globalAlpha=1}
+  if(g.ref&&gd.rf)refDraw(ctx,g.ref,gd.rf,X);
   ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#8a8a8a';ctx.lineWidth=2;
   g.fondo.forEach(s=>{ctx.beginPath();s.p.forEach((q,i)=>{const z=X(q);i?ctx.lineTo(z.x,z.y):ctx.moveTo(z.x,z.y)});ctx.stroke()});
   const F=gdFaces(),k=g.k||1;ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -2137,37 +2139,65 @@ function gdTap(s){const w={x:(s.x-gd.v.x)/gd.v.z,y:(s.y-gd.v.y)/gd.v.z},z=gd.v.z
     if(!rm)return;gdClose(true);croquizar(rm.id,null,true);return}}
 function gdClose(keep){if(!gd)return;const g=gd.g;g.vw=keep?{z:gd.v.z,x:gd.v.x,y:gd.v.y}:null;if(gd.ro)gd.ro.disconnect();window.removeEventListener('resize',gd.rs);gd.ov.remove();gd=null;render()}
 
+// ===== Planta de fondo en el boceto (v3.6.0) =====
+function refItems(pid,cid){const e=C(),p2=e.plantas.find(x=>x.id===pid);if(!p2)return null;let src=[];
+  const cj=(p2.conjs||[]).find(c=>c.id===cid)||(!cid?null:null);
+  if(cj&&cj.rooms.length)src=cj.rooms.map(rm=>({g:conjG(rm),T:ID_T}));
+  else{const lay=layoutPlanta(p2);src=lay.ids.map(id=>({g:lay.G[id],T:lay.T[id]}))}
+  const out={bands:[],pil:[],hue:[],pts:[]};
+  src.forEach(it=>{const g=it.g,c=g.c,T=it.T;if(!c||!c.hasScale)return;const P=c.P.map(z=>xf(T,z)),tt=g.tt,oe=offEnds(c.P,tt,c.arcs),S=oe.S.map(z=>xf(T,z)),E2=oe.E.map(z=>xf(T,z)),sg=polySg(P);
+    P.forEach(z=>out.pts.push(z));
+    g.r.edges.forEach((ed,i)=>{if(!(tt[i]>0))return;try{out.bands.push({p:bandPts(P,S,E2,c.arcs,i,sg),m:ed.tipo==='muro'})}catch(_){}});
+    (g.r.pilares||[]).forEach(pl=>{try{const q=solvePil(c,pl);if(pl.rd){const z=xf(T,{x:q.cx,y:q.cy});out.pil.push({c:z,r:pl.w/2})}else out.pil.push({p:q.corners.map(z=>xf(T,z))})}catch(_){}});
+    (g.r.huecos||[]).forEach(h=>{try{const q=hueGeo(c,h);if(h.car&&q.st)out.hue.push({c:xf(T,q.cen),r:h.car.R,e:h.tipo==='e'});else out.hue.push({p:(q.Q||q.pts).map(z=>xf(T,z)),e:h.tipo==='e'})}catch(_){}})});
+  return out}
+function refDraw(ctx,ref,it,X){const c=Math.cos(ref.r||0),sn=Math.sin(ref.r||0),s=ref.s,hl=ref.hl!==false,op=ref.op,W=p=>X({x:s*(c*p.x-sn*p.y)+ref.tx,y:s*(sn*p.x+c*p.y)+ref.ty});
+  const path=P=>{ctx.beginPath();P.forEach((q,i)=>{const w=W(q);i?ctx.lineTo(w.x,w.y):ctx.moveTo(w.x,w.y)});ctx.closePath()};
+  const k=X({x:s,y:0}).x-X({x:0,y:0}).x;ctx.save();
+  it.bands.forEach(b=>{path(b.p);ctx.globalAlpha=Math.min(1,op*(hl?(b.m?1.1:.55):.8));ctx.fillStyle=b.m?'#2f5d8f':'#7f9ab8';ctx.fill()});
+  it.hue.forEach(h=>{ctx.globalAlpha=Math.min(1,op*(hl?1.5:.8));if(h.c){const w=W(h.c);ctx.beginPath();ctx.arc(w.x,w.y,h.r*k,0,7)}else path(h.p);ctx.fillStyle=h.e?'rgba(230,81,0,.30)':'rgba(53,92,138,.22)';ctx.fill();ctx.lineWidth=hl?2.2:1.2;ctx.strokeStyle=h.e?'#e65100':'#355c8a';ctx.setLineDash(h.e?[]:[6,4]);ctx.stroke();ctx.setLineDash([])});
+  it.pil.forEach(p=>{ctx.globalAlpha=Math.min(1,op*(hl?2.2:.9));ctx.fillStyle=hl?'#b3261e':'#555';if(p.c){const w=W(p.c);ctx.beginPath();ctx.arc(w.x,w.y,p.r*k,0,7)}else path(p.p);ctx.fill()});
+  ctx.restore()}
 function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
   const ov=document.createElement('div');ov.className='ann';ov.id='gd';
   ov.innerHTML=`<div class="tb"><b style="color:#fff;flex:1;padding-left:6px;min-width:90px">Planta boceto</b><button class="sec" id="gdU">↶</button><button class="sec" id="gdx">✕</button><button id="gdok" style="background:#fff;color:${VTXT}">✔ Hecho</button></div>
   <div class="tb" style="padding-top:0"><button class="sec" data-m="mur">✏ Trazar</button><button class="sec" data-m="mov">✥ Mover</button><button class="sec" data-m="bor">🗑 Borrar</button><button class="sec" data-m="esp">▮ Espesor</button><button class="sec" data-m="pue">🚪 Puerta</button><button class="sec" data-m="esc">📏 Escala</button><button class="sec" data-m="med">📐 Medir</button><button class="sec" data-m="ang">∠ Ángulo</button><button class="sec" data-m="rec">▣ Recintos</button><button class="sec" data-m="lap">🖌 Lápiz</button><button class="sec" data-m="gom">🧽 Goma</button><button class="sec" data-m="man">✋ Vista</button></div>
-  <div class="tb" style="padding-top:0"><button class="sec" id="gdim">🖼 Imagen</button><button class="sec" id="gdcq">✏ Croquis</button><label style="color:#fff;font-size:13px">Opacidad <input id="gdop" type="range" min="10" max="100" value="${Math.round(g.op*100)}" style="width:90px;vertical-align:middle"></label><button class="sec" id="gdqi">Quitar imagen</button><button id="gdgen" style="background:#fff;color:${VTXT}">⚙ Generar recintos</button></div>
+  <div class="tb" style="padding-top:0"><button class="sec" id="gdrf">🗂 Fondo: otra planta</button><button class="sec" id="gdim">🖼 Imagen</button><button class="sec" id="gdcq">✏ Croquis</button><label style="color:#fff;font-size:13px">Opacidad <input id="gdop" type="range" min="10" max="100" value="${Math.round(g.op*100)}" style="width:90px;vertical-align:middle"></label><button class="sec" id="gdqi">Quitar imagen</button><button id="gdgen" style="background:#fff;color:${VTXT}">⚙ Generar recintos</button></div>
+  <div class="tb" id="gdrfb" style="padding-top:0;display:none"><b id="gdrft" style="color:#fff;font-size:13px"></b><button class="sec" data-m="fon">✥ Colocar</button><button class="sec" id="gdrfl" title="Girar a la izquierda">↺</button><button class="sec" id="gdrfr" title="Girar a la derecha">↻</button><label style="color:#fff;font-size:13px">Opacidad <input id="gdrfo" type="range" min="5" max="80" value="35" style="width:80px;vertical-align:middle"></label><label style="color:#fff;font-size:13px"><input id="gdrfh" type="checkbox" checked style="vertical-align:middle"> Resaltar</label><button class="sec" id="gdrfx">Quitar fondo</button></div>
   <div id="gdi">…</div><div id="czw"><canvas id="gdc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>`;
   document.body.appendChild(ov);
   gd={p,g,ov,cv:ov.querySelector('#gdc'),mode:modo||(g.N.length?'rec':'mur'),undo:[],ptrs:new Map(),v:g.vw?{...g.vw}:{z:1,x:0,y:0},snap:JSON.stringify({g:g,rooms:p.rooms}),im:null,nm:{},fc:null,stroke:null,act:null,ch:false,stale:false};
   gd.ctx=gd.cv.getContext('2d');gd.dp=window.devicePixelRatio||1;gdChanged();
   const resize=()=>{const r=gd.cv.getBoundingClientRect();gd.cv.width=r.width*gd.dp;gd.cv.height=r.height*gd.dp;gdDraw()};gd.rs=resize;window.addEventListener('resize',resize);
   if(window.ResizeObserver){gd.ro=new ResizeObserver(()=>{if(gd&&document.body.contains(gd.ov))resize()});gd.ro.observe(gd.cv.parentNode)}
+  if(g.ref){try{gd.rf=refItems(g.ref.pid,g.ref.cid)}catch(_){gd.rf=null}}
   const loadIm=()=>{if(g.img){const im=new Image();im.onload=()=>{gd.im=im;gdDraw()};im.src=g.img.d}else gd.im=null};loadIm();
   setTimeout(()=>{resize();if(!g.vw)gdFit();gdSetMode(gd.mode)},30);
   const cv=gd.cv,P=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}},Wd=s=>({x:(s.x-gd.v.x)/gd.v.z,y:(s.y-gd.v.y)/gd.v.z});
   cv.addEventListener('contextmenu',e=>e.preventDefault());
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const s=P(e);gd.ptrs.set(e.pointerId,s);
-    if(gd.ptrs.size===2){const a=[...gd.ptrs.values()];gd.pz={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,m:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},v:{...gd.v}};gd.act=null;gd.stroke=null;gd.mv=true;return}
+    if(gd.ptrs.size===2){const a=[...gd.ptrs.values()];if(gd.mode==='fon'&&g.ref){gd.pzf={a:a.map(z=>({x:z.x,y:z.y})),r0:{...g.ref},v:{...gd.v}};gd.act=null;gd.stroke=null;gd.mv=true;return}gd.pz={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,m:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},v:{...gd.v}};gd.act=null;gd.stroke=null;gd.mv=true;return}
     if(gd.ptrs.size>2)return;gd.sd=s;gd.mv=false;gd.act=null;gd.stroke=null;const m=gd.mode;
     if(e.button===1||e.button===2||m==='man'){gd.act={k:'pan',v:{...gd.v},s};return}
+    if(m==='fon'){if(g.ref)gd.act={k:'fon',w0:Wd(s),t0:{tx:g.ref.tx,ty:g.ref.ty}};return}
     if(m==='mur'||m==='lap'){gd.stroke=[Wd(s)];gd.act={k:'draw'};return}
     if(m==='mov'){const n=gdNearNode(Wd(s),16/gd.v.z);if(n){gd.act={k:'node',id:n.id,pushed:false}}else gd.act={k:'pan',v:{...gd.v},s};return}
     gd.act={k:'tap'}});
   cv.addEventListener('pointermove',e=>{if(!gd.ptrs.has(e.pointerId))return;const s=P(e);gd.ptrs.set(e.pointerId,s);
+    if(gd.pzf&&gd.ptrs.size>=2&&g.ref){const q=[...gd.ptrs.values()],z=gd.pzf,v0=z.v,W0=u=>({x:(u.x-v0.x)/v0.z,y:(u.y-v0.y)/v0.z}),a0=W0(z.a[0]),b0=W0(z.a[1]),a1=Wd(q[0]),b1=Wd(q[1]);
+      const u0={x:b0.x-a0.x,y:b0.y-a0.y},u1={x:b1.x-a1.x,y:b1.y-a1.y},d0=Math.hypot(u0.x,u0.y)||1,d1=Math.hypot(u1.x,u1.y)||1,da=Math.atan2(u1.y,u1.x)-Math.atan2(u0.y,u0.x),f=g.ks?1:d1/d0;
+      const r0=z.r0,M0={x:(a0.x+b0.x)/2,y:(a0.y+b0.y)/2},M1={x:(a1.x+b1.x)/2,y:(a1.y+b1.y)/2},c0=Math.cos(r0.r||0),n0=Math.sin(r0.r||0),dx=M0.x-r0.tx,dy=M0.y-r0.ty,qx=(dx*c0+dy*n0)/r0.s,qy=(-dx*n0+dy*c0)/r0.s;
+      const r1=(r0.r||0)+da,s1=r0.s*f,c1=Math.cos(r1),n1=Math.sin(r1);g.ref.r=r1;g.ref.s=s1;g.ref.tx=M1.x-s1*(c1*qx-n1*qy);g.ref.ty=M1.y-s1*(n1*qx+c1*qy);gdDraw();return}
     if(gd.pz&&gd.ptrs.size>=2){const a=[...gd.ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},z0=gd.pz.v.z,z=Math.max(.05,Math.min(40,z0*d/gd.pz.d)),wx=(gd.pz.m.x-gd.pz.v.x)/z0,wy=(gd.pz.m.y-gd.pz.v.y)/z0;gd.v={z,x:mid.x-wx*z,y:mid.y-wy*z};gdDraw();return}
     if(!gd.act)return;if(Math.hypot(s.x-gd.sd.x,s.y-gd.sd.y)>6)gd.mv=true;const a=gd.act;
     if(a.k==='pan'){if(gd.mv){gd.v={z:a.v.z,x:a.v.x+s.x-a.s.x,y:a.v.y+s.y-a.s.y};gdDraw()}}
+    else if(a.k==='fon'){if(gd.mv&&g.ref){const w=Wd(s);g.ref.tx=a.t0.tx+(w.x-a.w0.x);g.ref.ty=a.t0.ty+(w.y-a.w0.y);gdDraw()}}
     else if(a.k==='draw'){const w=Wd(s),l=gd.stroke[gd.stroke.length-1];if(Math.hypot((w.x-l.x)*gd.v.z,(w.y-l.y)*gd.v.z)>2)gd.stroke.push(w);gdDraw()}
     else if(a.k==='node'&&gd.mv){if(!a.pushed){gdPush();a.pushed=true;if((gd.g.md||[]).some(m=>m.a===a.id||m.b===a.id)){gd.g.md=gd.g.md.filter(m=>m.a!==a.id&&m.b!==a.id);toast('Se han quitado las medidas entre nodos que usaban ese nodo')}
       if((gd.g.an||[]).some(q=>q.v===a.id||q.a===a.id||q.b===a.id)){gd.g.an=gd.g.an.filter(q=>q.v!==a.id&&q.a!==a.id&&q.b!==a.id);toast('Se han quitado los ángulos que usaban ese nodo')}}const n=gd.nm[a.id];let w=Wd(s);const t=gdNearNode(w,12/gd.v.z,a.id);if(t)w={x:t.x,y:t.y};else w=gdAlign(w,12/gd.v.z,a.id);n.x=w.x;n.y=w.y;gd.fc=null;gdDraw()}});
-  const up=e=>{if(!gd.ptrs.has(e.pointerId))return;const s=P(e);gd.ptrs.delete(e.pointerId);if(gd.pz){if(gd.ptrs.size<2)gd.pz=null;if(!gd.ptrs.size){gd.act=null}return}
+  const up=e=>{if(!gd.ptrs.has(e.pointerId))return;const s=P(e);gd.ptrs.delete(e.pointerId);if(gd.pzf){if(gd.ptrs.size<2)gd.pzf=null;if(!gd.ptrs.size)gd.act=null;gd.ch=true;save();return}if(gd.pz){if(gd.ptrs.size<2)gd.pz=null;if(!gd.ptrs.size){gd.act=null}return}
     const a=gd.act;gd.act=null;if(!a){return}
+    if(a.k==='fon'){if(gd.mv){gd.ch=true;save()}gdDraw();return}
     if(a.k==='draw'){const raw=gd.stroke;gd.stroke=null;if(raw&&raw.length>2&&gd.mv){if(gd.mode==='lap'){const sp=rdp(raw,1.5/gd.v.z);gdPush();gd.g.fondo.push({p:sp.map(q=>({x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10}))})}
         else if(!gdStroke(raw))toast('Trazo demasiado corto');gdInfo()}gdDraw();return}
     if(a.k==='node'){if(a.pushed){const n=gd.nm[a.id],tol=12/gd.v.z,o=gdNearNode(n,tol,a.id);
@@ -2185,6 +2215,24 @@ function guiaAbrir(modo){const p=PL(),g=guiaDef(p);
   ov.querySelector('#gdop').oninput=e=>{g.op=e.target.value/100;gdDraw()};
   ov.querySelector('#gdqi').onclick=()=>{if(!g.img)return;if(!confirm('¿Quitar la imagen de fondo? Los tabiques y recintos se mantienen.'))return;g.img=null;g.piz=null;gd.im=null;gdDraw()};
   ov.querySelector('#gdcq').onclick=pizarraBoceto;
+  const rfUI=()=>{const b=ov.querySelector('#gdrfb');b.style.display=g.ref?'flex':'none';if(g.ref){const pp=C().plantas.find(x=>x.id===g.ref.pid);ov.querySelector('#gdrft').textContent='Fondo: '+((pp&&pp.nombre)||'planta');ov.querySelector('#gdrfo').value=Math.round(g.ref.op*100);ov.querySelector('#gdrfh').checked=g.ref.hl!==false}};rfUI();
+  const refSet=o=>{let it=null;try{it=refItems(o.pid,o.cid)}catch(_){}if(!it||!it.pts.length){toast('Esa planta no tiene habitaciones con medidas');return}
+    const bb=bboxOf(it.pts),w=Math.max(bb.c-bb.a,1),h=Math.max(bb.d-bb.b,1),r=gd.cv.getBoundingClientRect();let rg;
+    if(g.img)rg={a:0,b:0,c:g.img.w,d:g.img.h};else if(g.N.length>1||g.fondo.length){const q=bboxOf(g.N.concat(...g.fondo.map(s2=>s2.p)));rg={a:q.a,b:q.b,c:Math.max(q.c,q.a+50),d:Math.max(q.d,q.b+50)}}else{const tl=Wd({x:0,y:0}),br=Wd({x:r.width,y:r.height});rg={a:tl.x,b:tl.y,c:br.x,d:br.y}}
+    const s=g.ks?1/g.k:Math.min((rg.c-rg.a)*.8/w,(rg.d-rg.b)*.8/h);
+    g.ref={pid:o.pid,cid:o.cid,op:.35,hl:true,r:0,s,tx:(rg.a+rg.c)/2-s*(bb.a+bb.c)/2,ty:(rg.b+rg.d)/2-s*(bb.b+bb.d)/2};gd.rf=it;gd.ch=true;rfUI();gdSetMode('fon');save();toast('Planta de fondo colocada · arrástrala y gírala con dos dedos para encajarla')};
+  ov.querySelector('#gdrf').onclick=()=>{const e=C(),opts=[];e.plantas.forEach(pp=>{if(pp.id===p.id)return;const cjs=(pp.conjs||[]).filter(c=>c.rooms.length);
+      if(cjs.length)cjs.forEach(c=>opts.push({pid:pp.id,cid:c.id,t:(pp.nombre||'Planta')+' · '+c.nombre}));
+      else if((pp.rooms||[]).some(r=>{try{return compute(r).hasScale}catch(_){return false}}))opts.push({pid:pp.id,cid:null,t:(pp.nombre||'Planta')+' · habitaciones enlazadas'})});
+    if(!opts.length){toast('No hay otra planta con habitaciones medidas');return}
+    const m=document.createElement('div');m.style.cssText='position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 20px #0005;padding:14px;z-index:95';
+    m.innerHTML='<h3>Planta de fondo</h3><div class="mut" style="margin-bottom:6px">Se muestra muy suave bajo el boceto, con escaleras, huecos, pilares y muros más marcados.</div><select id="gdrfs" style="width:100%;font-size:18px;padding:9px;margin-bottom:8px">'+opts.map((o,i)=>'<option value="'+i+'">'+esc(o.t)+'</option>').join('')+'</select><div style="display:flex;gap:6px"><button id="gdrfa" style="flex:1">Usar de fondo</button><button class="sec" id="gdrfk" style="flex:1">Cancelar</button></div>';
+    document.body.appendChild(m);m.querySelector('#gdrfk').onclick=()=>m.remove();m.querySelector('#gdrfa').onclick=()=>{const o=opts[+m.querySelector('#gdrfs').value];m.remove();refSet(o)}};
+  ov.querySelector('#gdrfo').oninput=e=>{if(g.ref){g.ref.op=e.target.value/100;gdDraw()}};
+  ov.querySelector('#gdrfh').onchange=e=>{if(g.ref){g.ref.hl=e.target.checked;gdDraw()}};
+  const rfRot=d=>{const rr=g.ref;if(!rr)return;const r=gd.cv.getBoundingClientRect(),W=Wd({x:r.width/2,y:r.height/2}),da=d*Math.PI/180,c=Math.cos(da),n=Math.sin(da),dx=W.x-rr.tx,dy=W.y-rr.ty;rr.tx=W.x-(c*dx-n*dy);rr.ty=W.y-(n*dx+c*dy);rr.r=(rr.r||0)+da;gd.ch=true;gdDraw()};
+  ov.querySelector('#gdrfl').onclick=()=>rfRot(-.5);ov.querySelector('#gdrfr').onclick=()=>rfRot(.5);
+  ov.querySelector('#gdrfx').onclick=()=>{if(!g.ref)return;if(!confirm('¿Quitar la planta de fondo?'))return;g.ref=null;gd.rf=null;rfUI();if(gd.mode==='fon')gdSetMode('mur');gd.ch=true;save();gdDraw()};
   ov.querySelector('#gdim').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;
       try{const u=URL.createObjectURL(f),im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});const M=1600,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
         const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);gdPush();g.img={d:c.toDataURL('image/jpeg',.8),w:c.width,h:c.height};g.piz=null;loadIm();if(!g.N.length&&!g.fondo.length)setTimeout(()=>{gdFit();gdDraw()},60);gd.ch=true;toast('Imagen cargada · traza los muros encima')}catch(er){toast('No se pudo leer la imagen')}};inp.click()};
