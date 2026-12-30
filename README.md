@@ -18,12 +18,13 @@ PWA para croquizar plantas en campo: dibujas a mano alzada, la app rectifica los
 - Hace fotos en ráfaga por habitación y detalles con foto y nota, guardados en la carpeta del expediente.
 - **Borrado al toque** de elementos (puertas, ventanas, pilares, escaleras, huecos y tramos) con el botón 🗑 del croquizador.
 - **Bloqueo de giro de pantalla** en el croquizador, en los croquis y en los fotocroquis (activado por defecto), para poder girar la tablet al dibujar.
-- Funciona sin conexión una vez instalada y no usa librerías externas.
+- Trae del **Catastro** la parcela y la huella de los edificios a partir de la referencia catastral (aproximado), para usarlas de fondo en el boceto y en el croquis, para colocar la planta conjunta y para georreferenciarla de forma orientativa.
+- Funciona sin conexión una vez instalada y no usa librerías externas. Solo se conecta a internet cuando se pulsa «Traer del Catastro».
 
 ## Cómo funciona
 
 ### Sin servidor
-No hay cuenta ni servidor propio. La app se descarga desde GitHub Pages y todos los datos se guardan en el navegador del dispositivo (IndexedDB). Es independiente del resto de apps de la suite, aunque comparten dominio, por lo que no conviene borrar los datos del sitio.
+No hay cuenta ni servidor propio. La app se descarga desde GitHub Pages y todos los datos se guardan en el navegador del dispositivo (IndexedDB). Es independiente del resto de apps de la suite, aunque comparten dominio, por lo que no conviene borrar los datos del sitio. Los datos del navegador son de ese dispositivo y ese navegador: para pasar un expediente a otro equipo hay que exportarlo e importarlo, o usar la carpeta de guardado.
 
 ### Expedientes, plantas y habitaciones
 Un **expediente** reúne los datos generales (nombre de la obra, tipo de elemento, fecha, titular, dirección, referencia catastral, plano de situación, fotografías de referencia, logos y valores por defecto). Cada expediente tiene **plantas**, que se pueden reordenar arrastrando, y cada planta tiene sus habitaciones, su planta boceto, sus fichas de croquis y sus plantas conjuntas. La lista de expedientes es solo un índice y los datos de cada uno se cargan al abrirlo.
@@ -112,7 +113,16 @@ En la planta conjunta editable, **⇄ Restituir** resuelve los pequeños descuad
 
 ### PDF y DXF
 - **PDF A4 a escala:** portada opcional con los datos generales, el plano de situación y la fotografía principal; plantas conjuntas, resumen de superficies, resumen de carpinterías y ficha de huecos, y después una hoja por habitación (croquis a 1:50–1:75 con cotas interiores, huecos con su referencia, barra de 1 m y fotos en miniatura debajo), hojas de detalles y de fotos sobrantes, y al final las fichas de croquis y fotocroquis. La planta conjunta puede colorearse por tipo de recinto.
+- **Hoja «Situación en la parcela»** (si hay parcela colocada bajo la planta conjunta): parcela y huella del Catastro con la planta a escala, flecha del norte, barra de escala, coordenadas UTM del centro de la planta y advertencia de que la referenciación es aproximada.
 - **DXF** de la planta conjunta en formato R12, en metros y a escala 1:1, con capas (muros y tabiques fundidos, huecos, puertas, ventanas, armarios, sanitarios, pilares, antepechos, barandillas, escaleras, cotas y textos). Los lados curvos, los muros curvos, las ventanas sobre curvas y los barridos de puerta se exportan como arcos reales, y la escalera de caracol con su circunferencia y su poste como círculos.
+
+### Catastro: parcela, huella y georreferenciación
+Los datos del Catastro son siempre aproximados y la colocación se hace a ojo: sirven para encajar y orientar, no sustituyen a un levantamiento topográfico.
+- **Traer los datos:** en Datos generales, la tarjeta «🌐 Catastro: parcela y huella» usa la referencia catastral (14 primeros caracteres) y descarga del Catastro el GML de la parcela y el de los edificios (servicios INSPIRE). El huso se deduce de la provincia y se puede cambiar. Si el navegador no deja leer el servicio, se ofrece abrir los dos enlaces, guardar los .gml y **cargarlos a mano**, o indicar un proxy. En el expediente se guardan la geometría (en cm, con el norte arriba) y los GML originales. Desde la tarjeta se descargan además un DXF local (en metros, origen en el centro de la parcela), un DXF UTM y los GML.
+- **Fondo del boceto:** en «🗂 Fondo: otra planta» aparece «Catastro: parcela y huella». Se coloca y se gira como cualquier otro fondo. Si el boceto no tenía escala, la toma del fondo (metros reales).
+- **Croquis sobre el fondo:** con un fondo colocado, el ✏ Croquis (pizarra) se abre con el fondo debajo y el dibujo se carga como calco alineado y a escala, sin fijar la escala después.
+- **Coordinar con el Catastro como base:** la planta conjunta se coloca sobre la huella (⌖ Sugerir, pares, giro). Solo hay ajuste rígido, no se deforma la planta.
+- **Parcela bajo la planta conjunta (🌐 Parcela, en el visor):** la parcela se coloca por debajo de la planta (un dedo la mueve, dos dedos la giran, sin escalar; ⌖ Sugerir, ↺ ↻ de 0,5°). Con ella colocada se obtienen: la hoja «Situación en la parcela» del PDF, las **coordenadas UTM** (centro de la planta y CSV con los vértices de los recintos) y el **DXF georreferenciado** (botón «DXF geo»: planta orientada al norte, en UTM, con las capas CATASTRO_PARCELA, CATASTRO_EDIFICIO y CATASTRO_PARTES).
 
 ### Carpeta de guardado
 En Ajustes se elige una carpeta, normalmente dentro de OneDrive (Android con Chrome). La app escribe en ella los PDF, los DXF, las fotos (subcarpeta `Fotos`), la copia automática (`planos-autocopia.json`) y la subcarpeta `Intercambio`, con un JSON por expediente. Sin carpeta, los archivos se descargan.
@@ -149,7 +159,22 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
-### v3.7.0 (30/12/2026) · en pruebas
+### v3.9.0 (30/12/2026)
+- **Parcela bajo la planta conjunta:** nuevo botón «🌐 Parcela» en el visor de la planta conjunta (aparece si el expediente tiene datos del Catastro). Se coloca una propuesta automática (⌖ Sugerir) y se ajusta moviendo la parcela con un dedo y girándola con dos, sin escalar; ↺ ↻ giran 0,5°, con opacidad regulable, ocultar y quitar. La colocación se guarda en la planta conjunta. En el visor, la rueda del ratón también hace zoom.
+- **PDF:** hoja nueva «Situación en la parcela» a continuación de la planta conjunta (se activa o desactiva con «PDF: sí/no»): parcela, huella y planta a escala, flecha del norte, barra de escala, referencia catastral, coordenadas UTM del centro y advertencia de que es aproximado.
+- **📍 Coordenadas:** centro de la planta en UTM, orientación del norte y CSV de los vértices de los recintos (E, N). Con advertencia de aproximación.
+- **DXF georreferenciado:** botón «DXF geo» en la tarjeta de la planta conjunta. La planta sale orientada al norte y en coordenadas UTM, con las capas CATASTRO_PARCELA, CATASTRO_EDIFICIO y CATASTRO_PARTES. Pide confirmación porque las coordenadas son aproximadas. El DXF normal no cambia.
+
+### v3.8.1 (30/12/2026)
+- **✏ Croquis sobre el fondo:** en la planta boceto, con una planta o el Catastro de fondo, la pizarra se abre con el fondo debajo (se ve más marcado) y el dibujo se carga como calco alineado con el fondo y a su escala, sin fijar la escala después. La goma solo borra el dibujo. Si el croquis ya existía sin fondo, no se puede alinear y se avisa (hay que borrarlo y rehacerlo). El grosor del trazo se mide ahora en unidades del boceto.
+
+### v3.8.0 (30/12/2026)
+- **Catastro: parcela y huella.** Tarjeta nueva en Datos generales para traer, a partir de la referencia catastral, la parcela y los edificios del Catastro (GML de los servicios INSPIRE), con superficie de parcela, huella y plantas si las trae. Alternativas si el navegador bloquea la conexión: cargar los .gml guardados o usar un proxy. Se guardan en el expediente la geometría y los GML originales. Descargas: DXF local, DXF UTM y GML.
+- **Fondo del boceto:** «Catastro: parcela y huella» como planta de fondo (parcela en verde discontinuo, huella en azul).
+- **Coordinar con el Catastro como base:** la planta conjunta se encaja sobre la huella (⌖ Sugerir, pares, giro). Solo ajuste rígido.
+- **⌖ Sugerir** de Coordinar busca ahora cualquier ángulo (antes solo múltiplos de 90°).
+
+### v3.7.0 (30/12/2026)
 - **⟳ Girar planta conjunta:** nuevo botón en el visor de la planta conjunta: 90° a la izquierda, 90° a la derecha, 180° u otro ángulo (positivo = sentido horario). Gira todo a la vez (recintos, huecos y escaleras, pilares, tabiques sueltos, encimeras, aparatos y notas) alrededor del centro. Se deshace con ↶.
 - **🧭 Coordinar plantas:** nuevo botón en la tarjeta de cada planta conjunta. Eliges otra planta conjunta del expediente como base (queda fija, en azul) y la actual (en naranja) se superpone para moverla y girarla encima: un dedo la desplaza, dos dedos la giran y la desplazan, ↶ 90°, ↷ 90°, 180° y ↺ ↻ (0,5°) giran, «✋ Vista» mueve y amplía la vista. «⌖ Sugerir» propone giro y posición por mejor solape de las huellas de los recintos; el solape se muestra en %. «✔ Aplicar» transforma solo esa planta conjunta (las fichas no se tocan) y guarda una copia para «↶ Deshacer coordinación». **🔗 Pares:** en el modo «Pares» se marca, en cada planta, el elemento que sabes que está sobre el otro: un lado de pared (también de un hueco o escalera), una esquina o un pilar. Un lado solo se empareja con otro lado, y una esquina o pilar con otra esquina o pilar. «⚖ Ajustar con los pares» gira y desplaza la planta naranja sin deformarla para que los pares encajen, y la lista muestra el desfase que queda de cada par (en cm y en grados). Para cada par se elige quién manda: la planta azul, el promedio o la naranja. Al aplicar, si está marcada la casilla «Corregir también los lados y esquinas», el elemento que no manda se mueve hasta coincidir (los lados de un recinto se desplazan y sus lados contiguos se ajustan; las esquinas y los pilares se mueven). Si manda la naranja o el promedio, también se modifica la planta azul, y en ese caso se guarda copia de las dos para «↶ Deshacer coordinación».
 
