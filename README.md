@@ -131,8 +131,9 @@ En Ajustes se elige una carpeta, normalmente dentro de OneDrive (Android con Chr
 | Copia | Contenido | Para qué sirve |
 |---|---|---|
 | Copia automática | Ajustes y lista de expedientes | Recuperar la estructura |
-| Exportar JSON | Copia completa de ajustes y expedientes | Copia de seguridad total |
-| Intercambio | Un JSON por expediente (`plan-….json`) | Pasar el trabajo entre dispositivos |
+| Exportar JSON | Copia completa de ajustes y expedientes (`planos-backup-AAAA-MM-DD_HHMM.json`) | Copia de seguridad total |
+| Intercambio | Un JSON por expediente (`plan-NOMBRE__id.json`, en `Intercambio`) | Pasar el trabajo entre dispositivos |
+| Exportar expediente | Un JSON de un solo expediente (`plan-NOMBRE_AAAA-MM-DD_HHMM.json`) | Enviar una obra o reproducir un fallo |
 
 Las fotos no van en ninguna copia JSON: están en la subcarpeta `Fotos` de cada expediente.
 
@@ -159,6 +160,9 @@ En Chrome, abre la dirección y pulsa **Instalar** en la barra de direcciones (o
 | `guia.pdf` | Guía de uso ilustrada (botón ? de la app) |
 
 ## Historial de versiones
+### v3.9.1 (30/12/2026)
+- **Nombres de los JSON legibles.** Intercambio: `plan-NOMBRE__id.json` (antes solo el código del expediente); si renombras el expediente, el archivo se renombra solo y desaparece el antiguo, y los archivos con el nombre antiguo se migran al sincronizar. Exportar expediente: `plan-NOMBRE_AAAA-MM-DD_HHMM.json`. Exportar JSON (copia total): `planos-backup-AAAA-MM-DD_HHMM.json`, con la hora, de modo que ya no se sobrescribe la copia del mismo día. La copia automática mantiene su nombre.
+
 ### v3.9.0 (30/12/2026)
 - **Parcela bajo la planta conjunta:** nuevo botón «🌐 Parcela» en el visor de la planta conjunta (aparece si el expediente tiene datos del Catastro). Se coloca una propuesta automática (⌖ Sugerir) y se ajusta moviendo la parcela con un dedo y girándola con dos, sin escalar; ↺ ↻ giran 0,5°, con opacidad regulable, ocultar y quitar. La colocación se guarda en la planta conjunta. En el visor, la rueda del ratón también hace zoom.
 - **PDF:** hoja nueva «Situación en la parcela» a continuación de la planta conjunta (se activa o desactiva con «PDF: sí/no»): parcela, huella y planta a escala, flecha del norte, barra de escala, referencia catastral, coordenadas UTM del centro y advertencia de que es aproximado.

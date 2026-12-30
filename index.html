@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.9.0',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.9.1',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -502,7 +502,7 @@ let persBusy=Promise.resolve();
 function persist(){persBusy=persBusy.then(async()=>{for(const id of [...DIRTY]){const e=S.exps.find(x=>x.id===id);if(e&&!e.stub)await kvSet('e:'+id,e);DIRTY.delete(id)}await kvSet('state',idxState());autoCopia()}).catch(er=>console.error(er));return persBusy}
 async function fullOf(id){const e=S.exps.find(x=>x.id===id);if(e&&!e.stub)return e;const r=await kvGet('e:'+id);if(r){normE(r);return r}return null}
 async function cargar(id){const i=S.exps.findIndex(x=>x.id===id);if(i<0)return false;if(!S.exps[i].stub)return true;let r=await kvGet('e:'+id);
-  if(!r&&DIR){try{if(await xPerm()){const d=await xDir();const fh=await d.getFileHandle('plan-'+id+'.json');const o=JSON.parse(await(await fh.getFile()).text());r=o.plan}}catch(_){}}
+  if(!r&&DIR){try{if(await xPerm()){const f=await xFiles(id);if(f.out.length){const fh=await f.d.getFileHandle(f.out[0]);const o=JSON.parse(await(await fh.getFile()).text());r=o.plan}}}catch(_){}}
   if(!r){alert('No se encuentran en este dispositivo los datos de este expediente. Pulsa «Sincronizar con la carpeta» en Inicio para traerlos desde Intercambio.');return false}
   normE(r);S.exps[i]=r;return true}
 async function descargar(){await persist();S.exps=S.exps.map(e=>(e.stub||e.id===view.id)?e:stubOf(e))}
@@ -515,12 +515,17 @@ function normE(e){e.logos=e.logos||[];e.fachadas=e.fachadas||[];e.plantas=e.plan
 function norm(){S.fmt=Object.assign({},FMT0,S.fmt||{});S.studio=S.studio||{};S.studio.tec=S.studio.tec||{};S.exps=S.exps||[];S.exps.forEach(e=>{if(!e.stub)normE(e)})}
 
 const XDIR='Intercambio';let XT=null,xBusy=false;
-const xName=e=>'plan-'+e.id+'.json';
+const xSlug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'sin-nombre';
+const xName=e=>'plan-'+xSlug(e.nombre)+'__'+e.id+'.json';
+const xStamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())};
+const xIsId=(n,id)=>n==='plan-'+id+'.json'||(n.startsWith('plan-')&&n.endsWith('__'+id+'.json'));
+async function xFiles(id){const d=await xDir(),out=[];for await(const [n,h] of d.entries()){if(h.kind==='file'&&xIsId(n,id))out.push(n)}return {d,out}}
 const xDir=()=>DIR.getDirectoryHandle(XDIR,{create:true});
 const xOn=()=>!!DIR&&S.fmt.intercambio!==false;
 const xPerm=async()=>{try{return (await DIR.queryPermission({mode:'readwrite'}))==='granted'}catch(_){return false}};
 function xTouch(){if(!['exp','plantas','planta'].includes(view.name))return;const e=S.exps.find(x=>x.id===view.id);if(e)e.mod=Date.now()}
-async function xWriteObra(e){if(!e.mod)e.mod=Date.now();const d=await xDir();const fh=await d.getFileHandle(xName(e),{create:true});const w=await fh.createWritable();await w.write(JSON.stringify({tipo:'plan',version:1,plan:e}));await w.close()}
+async function xWriteObra(e){if(!e.mod)e.mod=Date.now();const d=await xDir(),nm=xName(e);const fh=await d.getFileHandle(nm,{create:true});const w=await fh.createWritable();await w.write(JSON.stringify({tipo:'plan',version:1,plan:e}));await w.close();
+  try{const f=await xFiles(e.id);for(const n of f.out)if(n!==nm)await d.removeEntry(n)}catch(_){}}
 async function xWriteCur(){if(!xOn()||xBusy)return;try{if(!await xPerm())return;const e=S.exps.find(x=>x.id===view.id);if(e&&e.mod&&['exp','plantas','planta'].includes(view.name))await xWriteObra(e)}catch(_){}}
 function xSoon(){clearTimeout(XT);XT=setTimeout(xWriteCur,5000)}
 async function sincronizar(silent){
@@ -542,7 +547,7 @@ async function sincronizar(silent){
     if(nu||ac||!silent){render();toast('🔄 Sincronizado · nuevos: '+nu+' · actualizados desde la carpeta: '+ac+' · enviados a la carpeta: '+su+' · sin cambios: '+ig)}}
   catch(e){if(!silent)alert('Error al sincronizar: '+(e.message||e))}
   xBusy=false}
-async function xBorrar(id){if(!xOn())return;try{if(!await xPerm())return;const d=await xDir();await d.removeEntry('plan-'+id+'.json')}catch(_){}}
+async function xBorrar(id){if(!xOn())return;try{if(!await xPerm())return;const f=await xFiles(id);for(const n of f.out)await f.d.removeEntry(n)}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(XT);xWriteCur();persist()}else sincronizar(true)});
 function abrirGuia(){window.open('guia.pdf?v='+VERSION,'_blank')}
 function go(name,id,hid){
@@ -4455,7 +4460,7 @@ async function addLogos(inp){try{for(const f of inp.files){const r=await reduce(
 function delLogo(i){C().logos.splice(i,1);save();render()}
 function nuevoExp(){const e={id:uid(),nombre:'',logos:[],plantas:[],mod:Date.now()};normE(e);S.exps.push(e);DIRTY.add(e.id);save();go('exp',e.id)}
 function delExp(){if(confirm('¿Borrar este expediente y todos sus datos?\n\nSe borrará también su archivo de la carpeta Intercambio. Si lo tienes en otro dispositivo, bórralo allí también para que no vuelva a aparecer.')){const id=view.id;S.exps=S.exps.filter(o=>o.id!==id);xBorrar(id);kvDel('e:'+id);DIRTY.delete(id);save();go('home')}}
-function exportarExp(){const o=C();dl(new Blob([JSON.stringify({tipo:'plan',version:1,plan:o})],{type:'application/json'}),'plan-'+(o.nombre||'sin-nombre').replace(/[^\w.-]+/g,'_')+'.json')}
+function exportarExp(){const o=C();dl(new Blob([JSON.stringify({tipo:'plan',version:1,plan:o})],{type:'application/json'}),'plan-'+xSlug(o.nombre)+'_'+xStamp()+'.json')}
 async function importarExp(inp){let n=0,u=0;try{for(const f of inp.files){const d=JSON.parse(await f.text());const lista=d.tipo==='plan'?[d.plan]:null;
   if(!lista){alert('«'+f.name+'» no es un archivo de PLANOS. Cada app importa sus propios archivos.');continue}
   for(const ob of lista){let ex=S.exps.find(x=>x.id===ob.id);if(ex&&ex.stub){const fx=await fullOf(ex.id);if(fx){S.exps[S.exps.indexOf(ex)]=fx;ex=fx}}DIRTY.add(ob.id);
@@ -4476,7 +4481,7 @@ async function autoCopia(forzar){if(!DIR)return;const ult=+localStorage.getItem(
   try{if(await DIR.queryPermission({mode:'readwrite'})!=='granted')return;await copiaEnCarpeta('planos-autocopia.json');localStorage.setItem('planos_ultimaCopiaMs',Date.now())}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoCopia()});
 async function exportar(){const full=[];for(const e of S.exps){const f=await fullOf(e.id);if(f)full.push(f)}const obj={...idxState(),exps:full};
-  const n='planos-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  const n='planos-backup-'+xStamp()+'.json';
   if(DIR&&await permisoDir()){try{const r=await copiaEnCarpeta(n,obj);alert('✔ Copia guardada en: '+r);return}catch(e){alert('No se pudo guardar en la carpeta ('+(e.message||e)+'). Se descargará.')}}
   dl(new Blob([JSON.stringify(obj)],{type:'application/json'}),n)}
 async function importar(inp){const f=inp.files[0];if(f){const t=await f.text();if(/^\s*\{\s*"tipo"\s*:\s*"plan"/.test(t)){alert('Este archivo es de un expediente. Impórtalo desde Inicio › Importar expediente.');inp.value='';return}
