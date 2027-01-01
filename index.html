@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.10.10',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.10.11',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -3713,11 +3713,11 @@ function cotasGenPdf(gs,X,Y,bb){
   const txtH=(t,cx,y)=>`BT /F1 ${SZ} Tf ${f1(cx-tw(t)/2)} ${f1(y)} Td (${latin(t)}) Tj ET\n`;
   const txtV=(t,x,cy)=>`BT /F1 ${SZ} Tf 0 1 -1 0 ${f1(x)} ${f1(cy-tw(t)/2)} Tm (${latin(t)}) Tj ET\n`;
   const dimH=(a,b,ext,lineY,up)=>{const xa=X({x:a}),xb=X({x:b}),t=mG(b-a);let s='';
-    if(ext!=null)s+=`q 1 J [0.05 1.3] 0 d 0.3 0.5 0.85 RG 0.2 w ${f1(xa)} ${f1(ext)} m ${f1(xa)} ${f1(lineY+up*2)} l S ${f1(xb)} ${f1(ext)} m ${f1(xb)} ${f1(lineY+up*2)} l S Q\n`;
+    if(ext!=null)s+=`q 1 J [0.05 1.3] 0 d 0.06 0.14 0.40 RG 0.2 w ${f1(xa)} ${f1(ext)} m ${f1(xa)} ${f1(lineY+up*2)} l S ${f1(xb)} ${f1(ext)} m ${f1(xb)} ${f1(lineY+up*2)} l S Q\n`;
     s+=`0 0 0 RG 0.15 w ${f1(xa)} ${f1(lineY)} m ${f1(xb)} ${f1(lineY)} l S ${f1(xa)} ${f1(lineY-3)} m ${f1(xa)} ${f1(lineY+3)} l S ${f1(xb)} ${f1(lineY-3)} m ${f1(xb)} ${f1(lineY+3)} l S\n`;
     if(xb-xa>=tw(t)+3)s+=txtH(t,(xa+xb)/2,up>0?lineY+2:lineY-SZ-1);return s};
   const dimV=(a,b,ext,lineX,sg)=>{const ya=Y({y:a}),yb=Y({y:b}),t=mG(b-a);let s='';
-    if(ext!=null)s+=`q 1 J [0.05 1.3] 0 d 0.3 0.5 0.85 RG 0.2 w ${f1(ext)} ${f1(ya)} m ${f1(lineX+sg*2)} ${f1(ya)} l S ${f1(ext)} ${f1(yb)} m ${f1(lineX+sg*2)} ${f1(yb)} l S Q\n`;
+    if(ext!=null)s+=`q 1 J [0.05 1.3] 0 d 0.06 0.14 0.40 RG 0.2 w ${f1(ext)} ${f1(ya)} m ${f1(lineX+sg*2)} ${f1(ya)} l S ${f1(ext)} ${f1(yb)} m ${f1(lineX+sg*2)} ${f1(yb)} l S Q\n`;
     s+=`0 0 0 RG 0.15 w ${f1(lineX)} ${f1(ya)} m ${f1(lineX)} ${f1(yb)} l S ${f1(lineX-3)} ${f1(ya)} m ${f1(lineX+3)} ${f1(ya)} l S ${f1(lineX-3)} ${f1(yb)} m ${f1(lineX+3)} ${f1(yb)} l S\n`;
     if(Math.abs(ya-yb)>=tw(t)+3)s+=txtV(t,sg>0?lineX+1.5+SZ*.75:lineX-1.5,(ya+yb)/2);return s};
   let o='0.2 0.05 0.12 rg\n';const same=(arr,len)=>arr.length===1&&Math.abs(arr[0].b-arr[0].a-len)<2;
@@ -4344,8 +4344,10 @@ function conjPage(e,p,cj,idx,tot,imgs){
   o+='0.79 0.28 0.5 RG 1 w 40 734 m 555 734 l S\n';
   const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=120+mg/2+(ah-(maxy-miny)*k)/2,X=z=>ox+(z.x-minx)*k,Y=z=>H-(oy+(z.y-miny)*k);
   const pl=pts=>pts.map((z,i)=>`${X(z).toFixed(1)} ${Y(z).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
+  gs.forEach(x=>{const u=colOn?usoOf(x.rm,p):null,fc=u?usoRg(u[2])+' rg':'1 g';if(u&&!usedU.includes(u))usedU.push(u);o+=fc+'\n'+pl(x.Q)+'h f\n'+(isExt(x.rm)?gridPdf(x.Q,X,Y,40,'0.82'):'')});
+  const mkCot=o.length;
   gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(!(x.g.tt[i]>0))continue;o+='0.5 g'+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
-  gs.forEach(x=>{const u=colOn?usoOf(x.rm,p):null,fc=u?usoRg(u[2])+' rg':'1 g';if(u&&!usedU.includes(u))usedU.push(u);if(isExt(x.rm))o+=fc+'\n'+pl(x.Q)+'h f\n'+gridPdf(x.Q,X,Y,40,'0.82')+'0.35 0.25 0.3 RG 0.5 w\n'+pl(x.Q)+'h S\n';else o+=fc+'\n'+pl(x.Q)+'h f\n0.2 0.05 0.12 RG 1.5 w\n'+pl(x.Q)+'h S\n'});
+  gs.forEach(x=>{o+=(isExt(x.rm)?'0.35 0.25 0.3 RG 0.5 w\n':'0.2 0.05 0.12 RG 1.5 w\n')+pl(x.Q)+'h S\n'});
   legR.forEach((row,ri)=>{let lx=40;const ly=142+(legR.length-1-ri)*14;row.forEach(u=>{o+=usoRg(u[2])+' rg 0.5 G 0.5 w '+lx+' '+(ly-1.5)+' 10 10 re B\n0.2 0.05 0.12 rg\n';T(u[4],lx+14,ly+0.5,9,false);lx+=14+u[4].length*4.8+14});});if(legR.length)o+='0.2 0.05 0.12 rg 0 G\n'
   o+='0.2 0.05 0.12 rg\n';
   const LMAP=opLabelMap(p.rooms);
@@ -4411,8 +4413,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
       [-1,1].forEach(sg=>fs.forEach(f=>{const fa=c.arcs[i],hp=arcH(L,fa,f)*k,dd=sg<0?7+(fa<0?hp:0):10+tt[i]*k+(fa>0?hp:0);cds.push({x:ax+(bx-ax)*f+nx*sg*dd,y:ay+(by-ay)*f+ny*sg*dd})}));
       const tx=fmtM(L)+(c.arcs[i]?' (arco '+fmtM(c.alen[i])+')':''),pt=PLC(tx,6.5,cds);T(tx,pt.x,pt.y-2.5,6.5,false,true)}
     o+='0.2 0.05 0.12 rg\n';{const lb=x.lb||{x:cx,y:cy},lf=x.lf||1;T(x.rm.nombre||'Habitación',lb.x,lb.y+3*lf,8*lf,true,true);T(m2s(c.area)+' m²',lb.x,lb.y-6*lf,7*lf,false,true)}});
-  if(shG)o+=cotasGenPdf(gs,X,Y,{minx,miny,maxx,maxy});
-  o+=ints;
+  {const cotS=(shG?cotasGenPdf(gs,X,Y,{minx,miny,maxx,maxy}):'')+ints;o=o.slice(0,mkCot)+cotS+o.slice(mkCot)}
   if(!cj.nOff)o+=notePdf(cj.notes,X,Y);
   o+='0 g\n';const bl=100*k;o+=`0.2 0.05 0.12 RG 1 w 40 100 m ${(40+bl).toFixed(1)} 100 l S\n`;T('1 m',40,104,8,false);T('Espesores: muro (oscuro) · tabique (claro) · '+(shG?(shH?'cotas generales (cara interior) y por habitación':'cotas generales a cara interior, en m'):'cotas interiores')+'',200,104,8,false);
   const wrap=(s,n)=>{const out=[];let l='';String(s).split(' ').forEach(w=>{if((l+' '+w).length>n&&l){out.push(l);l=w}else l=l?l+' '+w:w});if(l)out.push(l);return out};
