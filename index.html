@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.10.9',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.10.10',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -2399,7 +2399,7 @@ function parcaPage(e,p,cj,idx,tot,imgs){
   const pl=ps=>ps.map((z,i)=>`${X(z).toFixed(1)} ${Y(z).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
   (c.par||[]).forEach(q=>{o+='0.18 0.49 0.2 RG 0.9 w [6 3] 0 d\n'+pl(tp(q.p))+'h S [] 0 d\n'});
   (c.edif||[]).forEach(q=>{const z=tp(q.p);if(q.t==='Building')o+='0.82 0.89 0.97 rg 0.08 0.4 0.75 RG 0.8 w\n'+pl(z)+'h B\n';else if(q.t==='BuildingPart')o+='0.08 0.4 0.75 RG 0.4 w [2 2] 0 d\n'+pl(z)+'h S [] 0 d\n';else o+='0.8 0.93 0.95 rg 0.0 0.59 0.65 RG 0.5 w\n'+pl(z)+'h B\n'});
-  gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){if(!(x.g.tt[i]>0))continue;o+=(x.rm.edges[i].tipo==='muro'?'0.25 g':'0.72 g')+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
+  gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){if(!(x.g.tt[i]>0))continue;o+='0.5 g'+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
   gs.forEach(x=>{o+='0.2 0.05 0.12 RG 0.5 w\n'+pl(x.Q)+'h S\n'});
   gs.forEach(x=>{let cx=0,cy=0;x.P.forEach(z=>{cx+=z.x;cy+=z.y});cx/=x.P.length;cy/=x.P.length;o+='0.2 0.05 0.12 rg\n';if(Math.sqrt(Math.abs(polyArea(x.P)))*k>14)T(x.rm.nombre||'Hab.',X({x:cx,y:cy}),Y({x:cx,y:cy})-2,Math.min(7,Math.max(4.5,Math.sqrt(Math.abs(polyArea(x.P)))*k/9)),false,true)});
   o+='0.2 0.05 0.12 rg 0 G\n';
@@ -2413,7 +2413,7 @@ function parcaPage(e,p,cj,idx,tot,imgs){
   let yy=134;[ 'Referencia catastral '+(c.rc||'')+' · '+c.srs+' · datos del Catastro de '+fmtF(c.fecha)+(c.areaCP?' · parcela '+Math.round(c.areaCP)+' m²':'')+(edB.length?' · huella de edificio(s) '+edB.map(q=>Math.round(Math.abs(polyArea(q.p))/1e4)+' m²').join(', '):''),
     'Centro de la planta: E '+fmt(g0.E,1)+' m · N '+fmt(g0.N,1)+' m (UTM, '+c.srs+'). El norte queda a '+fmt(((r*180/Math.PI)%360+360)%360,1)+'° en sentido horario respecto a la parte superior del plano.'].forEach(s=>wrap(s,118).forEach(l=>{T(l,40,yy,8,false);yy-=9}));
   o+='0.55 0.1 0.1 rg\n';wrap('Referenciación APROXIMADA: la parcela y la huella proceden del Catastro, que es información orientativa, y la planta se ha colocado sobre ellas a ojo. No sustituye a un levantamiento topográfico.',118).forEach(l=>{T(l,40,yy-2,8,true);yy-=9});o+='0.2 0.05 0.12 rg\n';
-  o+='0.18 0.49 0.2 RG 0.9 w [6 3] 0 d 40 80 m 62 80 l S [] 0 d\n';T('Parcela catastral',66,77,8,false);o+='0.82 0.89 0.97 rg 0.08 0.4 0.75 RG 0.8 w 170 75 14 9 re B\n0.2 0.05 0.12 rg\n';T('Huella de edificación (Catastro)',190,77,8,false);o+='0.25 g 360 75 14 9 re f\n0.2 0.05 0.12 rg\n';T('Planta levantada (muros)',380,77,8,false);
+  o+='0.18 0.49 0.2 RG 0.9 w [6 3] 0 d 40 80 m 62 80 l S [] 0 d\n';T('Parcela catastral',66,77,8,false);o+='0.82 0.89 0.97 rg 0.08 0.4 0.75 RG 0.8 w 170 75 14 9 re B\n0.2 0.05 0.12 rg\n';T('Huella de edificación (Catastro)',190,77,8,false);o+='0.5 g 360 75 14 9 re f\n0.2 0.05 0.12 rg\n';T('Planta levantada (muros y tabiques)',380,77,8,false);
   if(st.firmante)T(st.firmante,40,63,8,false);
   const ct=[st.nombre,...String(st.lineas||'').split('\n')].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');if(ct)T(ct,40,52,7,false);
   T('PLANOS v'+VERSION+' · Página '+idx+' de '+tot,40,40,7,false);
@@ -2709,7 +2709,7 @@ function san(o,rect){
     default:S.push({p:[P(0,0),P(w,0),P(w,d),P(0,d)],c:1,f:F})}
   return S}
 function sanDraw(ctx,sh,path){ctx.lineWidth=1.2;sh.forEach(s=>{path(s.p,s.c);if(s.f){ctx.fillStyle=s.f;ctx.fill()}ctx.strokeStyle='#1c4a6e';ctx.stroke()})}
-function sanPdf(sh,pl){let o='0.2 0.05 0.12 rg 0.11 0.29 0.43 RG 0.8 w\n';sh.forEach(s=>{o+=(s.f?'0.9 0.94 0.97 rg\n':'')+pl(s.p)+(s.c?(s.f?'h B\n':'h S\n'):'S\n')});return o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'}
+function sanPdf(sh,pl){let o='0.2 0.05 0.12 rg 0 0 0 RG 0.35 w\n';sh.forEach(s=>{o+=(s.f?'1 g\n':'')+pl(s.p)+(s.c?(s.f?'h B\n':'h S\n'):'S\n')});return o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'}
 
 // ===== Encimeras y aparatos de cocina (v3.5.0) =====
 const APD={fr1:{n:'Fregadero 1 seno',w:60,d:50,k:'f'},fr2:{n:'Fregadero 2 senos',w:100,d:50,k:'f'},horn:{n:'Hornilla',w:60,d:50,k:'h'},nev:{n:'Nevera',w:60,d:60,s:'Nev'},hno:{n:'Horno',w:60,d:60,s:'Hno',b:1},lvv:{n:'Lavavajillas',w:60,d:60,s:'LvVj',b:1},lvd:{n:'Lavadora',w:60,d:60,s:'Lav',b:1},sec:{n:'Secadora',w:60,d:60,s:'Sec',b:1},
@@ -2741,8 +2741,8 @@ function encCv(ctx,list,S2,sel){if(!list.length)return;const pp=list.map(e=>{con
   if(sel>=0&&pp[sel]){path(pp[sel]);ctx.lineWidth=2.5;ctx.strokeStyle='#1565c0';ctx.stroke()}ctx.restore()}
 function encPdf(list,X,Y,pl){const f=n=>n.toFixed(1),txt=[];let o='';if(!list.length)return {s:o,txt};
   const paths=list.map(e=>{const g=encGeo(e);return g?g.poly.map(z=>`${f(X(z))} ${f(Y(z))}`).map((t,i)=>t+(i?' l':' m')).join('\n')+'\nh\n':null});
-  o+='0.42 0.29 0.16 RG 1.8 w 0 j\n';paths.forEach(p=>{if(p)o+=p+'S\n'});
-  o+='0.953 0.89 0.765 rg\n';paths.forEach(p=>{if(p)o+=p+'f\n'});
+  o+='1 g\n';paths.forEach(p=>{if(p)o+=p+'f\n'});
+  o+='0 0 0 RG 0.35 w 0 j\n';paths.forEach(p=>{if(p)o+=p+'S\n'});
   if(!pl)list.forEach(e=>{const g=encGeo(e);if(!g)return;for(let i=0;i<g.n;i++){const sg=encSeg(e,i,g);if(sg.len<30)continue;const m={x:X(sg.mid),y:Y(sg.mid)},q2={x:X({x:sg.mid.x+sg.nrm.x,y:sg.mid.y+sg.nrm.y}),y:Y({x:sg.mid.x+sg.nrm.x,y:sg.mid.y+sg.nrm.y})},hp=Math.hypot(q2.x-m.x,q2.y-m.y)||1,u=[(q2.x-m.x)/hp,(q2.y-m.y)/hp],tx=mG(sg.len),hw=tx.length*6*.25;
     txt.push([tx,m.x+u[0]*(5+hw*Math.abs(u[0])),m.y+u[1]*6-2.2,6,false,true])}});
   return {s:o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG 1 w\n',txt}}
@@ -2781,8 +2781,8 @@ function aparCv(ctx,a,S2,k,sel){const g=aparGeo(a);ctx.save();ctx.lineWidth=1.3;
   ctx.setLineDash([]);if(sel){ctx.lineWidth=2.5;ctx.beginPath();g.S[g.mi||0].p.map(S2).forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.stroke()}
   if(g.lab){const m=S2(g.c);ctx.font='bold '+Math.max(8,Math.min(13,Math.min(a.w,a.d)*k*.3))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(g.lab,m.x,m.y);ctx.fillStyle='#1c4a6e';ctx.fillText(g.lab,m.x,m.y)}ctx.restore()}
 function aparPdf(list,X,Y,pl){const f=n=>n.toFixed(1),txt=[];let o='';
-  list.forEach(a=>{const g=aparGeo(a);o+='0.11 0.29 0.43 RG 0.7 w\n';g.S.forEach(s=>{const path=s.p.map((z,i)=>`${f(X(z))} ${f(Y(z))} ${i?'l':'m'}`).join('\n')+'\n';if(s.dash)o+='[2 1.5] 0 d\n';
-      o+=(s.f?'0.9 0.94 0.97 rg\n':'')+path+(s.c?(s.f?'h B\n':'h S\n'):'S\n');if(s.dash)o+='[] 0 d\n'});
+  list.forEach(a=>{const g=aparGeo(a);o+='0 0 0 RG 0.35 w\n';g.S.forEach(s=>{const path=s.p.map((z,i)=>`${f(X(z))} ${f(Y(z))} ${i?'l':'m'}`).join('\n')+'\n';if(s.dash)o+='[2 1.5] 0 d\n';
+      o+=(s.f?'1 g\n':'')+path+(s.c?(s.f?'h B\n':'h S\n'):'S\n');if(s.dash)o+='[] 0 d\n'});
     if(g.lab&&!pl)txt.push([g.lab,X(g.c),Y(g.c)-2.2,5.5,false,true])});
   return {s:o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG 1 w\n',txt}}
 function cntMob(r){const es=r.encs||[],ap=r.apar||[],x=[];if(es.length){let l=0;es.forEach(e=>{l+=encStats(e).len});x.push('Encimera '+mG(l)+' m')}const nm=ap.filter(a=>(APD[a.t]||{}).m).length,na=ap.length-nm;if(na)x.push(na+(na===1?' aparato':' aparatos'));if(nm)x.push(nm+(nm===1?' mueble':' muebles'));return x.join(' · ')}
@@ -3713,11 +3713,11 @@ function cotasGenPdf(gs,X,Y,bb){
   const txtH=(t,cx,y)=>`BT /F1 ${SZ} Tf ${f1(cx-tw(t)/2)} ${f1(y)} Td (${latin(t)}) Tj ET\n`;
   const txtV=(t,x,cy)=>`BT /F1 ${SZ} Tf 0 1 -1 0 ${f1(x)} ${f1(cy-tw(t)/2)} Tm (${latin(t)}) Tj ET\n`;
   const dimH=(a,b,ext,lineY,up)=>{const xa=X({x:a}),xb=X({x:b}),t=mG(b-a);let s='';
-    if(ext!=null)s+=`0.55 G 0.3 w ${f1(xa)} ${f1(ext)} m ${f1(xa)} ${f1(lineY+up*2)} l S ${f1(xb)} ${f1(ext)} m ${f1(xb)} ${f1(lineY+up*2)} l S\n`;
+    if(ext!=null)s+=`q 1 J [0.05 1.3] 0 d 0.3 0.5 0.85 RG 0.2 w ${f1(xa)} ${f1(ext)} m ${f1(xa)} ${f1(lineY+up*2)} l S ${f1(xb)} ${f1(ext)} m ${f1(xb)} ${f1(lineY+up*2)} l S Q\n`;
     s+=`0 0 0 RG 0.15 w ${f1(xa)} ${f1(lineY)} m ${f1(xb)} ${f1(lineY)} l S ${f1(xa)} ${f1(lineY-3)} m ${f1(xa)} ${f1(lineY+3)} l S ${f1(xb)} ${f1(lineY-3)} m ${f1(xb)} ${f1(lineY+3)} l S\n`;
     if(xb-xa>=tw(t)+3)s+=txtH(t,(xa+xb)/2,up>0?lineY+2:lineY-SZ-1);return s};
   const dimV=(a,b,ext,lineX,sg)=>{const ya=Y({y:a}),yb=Y({y:b}),t=mG(b-a);let s='';
-    if(ext!=null)s+=`0.55 G 0.3 w ${f1(ext)} ${f1(ya)} m ${f1(lineX+sg*2)} ${f1(ya)} l S ${f1(ext)} ${f1(yb)} m ${f1(lineX+sg*2)} ${f1(yb)} l S\n`;
+    if(ext!=null)s+=`q 1 J [0.05 1.3] 0 d 0.3 0.5 0.85 RG 0.2 w ${f1(ext)} ${f1(ya)} m ${f1(lineX+sg*2)} ${f1(ya)} l S ${f1(ext)} ${f1(yb)} m ${f1(lineX+sg*2)} ${f1(yb)} l S Q\n`;
     s+=`0 0 0 RG 0.15 w ${f1(lineX)} ${f1(ya)} m ${f1(lineX)} ${f1(yb)} l S ${f1(lineX-3)} ${f1(ya)} m ${f1(lineX+3)} ${f1(ya)} l S ${f1(lineX-3)} ${f1(yb)} m ${f1(lineX+3)} ${f1(yb)} l S\n`;
     if(Math.abs(ya-yb)>=tw(t)+3)s+=txtV(t,sg>0?lineX+1.5+SZ*.75:lineX-1.5,(ya+yb)/2);return s};
   let o='0.2 0.05 0.12 rg\n';const same=(arr,len)=>arr.length===1&&Math.abs(arr[0].b-arr[0].a-len)<2;
@@ -3758,7 +3758,7 @@ function tplPolys(name,M,out){const mp=(x,y)=>({x:M[0]*x+M[2]*y+M[4],y:M[1]*x+M[
     else if(e.t==='INSERT'){const x0=+d[10],y0=+d[20],sx=+(d[41]||1),sy=+(d[42]||1),r=(+(d[50]||0))*Math.PI/180,co=Math.cos(r),si=Math.sin(r),Mi=[sx*co,sx*si,-sy*si,sy*co,x0,y0];
       tplPolys(d[2],[M[0]*Mi[0]+M[2]*Mi[1],M[1]*Mi[0]+M[3]*Mi[1],M[0]*Mi[2]+M[2]*Mi[3],M[1]*Mi[2]+M[3]*Mi[3],M[0]*Mi[4]+M[2]*Mi[5]+M[4],M[1]*Mi[4]+M[3]*Mi[5]+M[5]],out)}}))}
 function sanTplPdf(op,s,pl){const X=sanTplXf(op,s);if(!X)return null;const M=[X.ex.x*X.sx*100,X.ex.y*X.sx*100,-X.ey.x*X.sy*100,-X.ey.y*X.sy*100,X.O.x,X.O.y],P=[];tplPolys(X.name,M,P);
-  return '0.2 0.05 0.12 rg 0.11 0.29 0.43 RG 0.8 w\n'+P.map(q=>pl(q.pts)+(q.cl?'h S\n':'S\n')).join('')+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'}
+  return '1 g\n'+P.map(q=>q.cl?pl(q.pts)+'h f\n':'').join('')+'0 0 0 RG 0.35 w\n'+P.map(q=>pl(q.pts)+(q.cl?'h S\n':'S\n')).join('')+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'}
 const OP_MARCO=4,OP_HOJA=3;
 function opWgap(s){const dx=s.d.x*OP_MARCO,dy=s.d.y*OP_MARCO,g=s.gap;return [{x:g[0].x-dx,y:g[0].y-dy},{x:g[1].x+dx,y:g[1].y+dy},{x:g[2].x+dx,y:g[2].y+dy},{x:g[3].x-dx,y:g[3].y-dy}]}
 function opGeom(op,s){if(s.curved||op.tipo==='armario'||op.sub==='hueco')return null;
@@ -4344,7 +4344,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
   o+='0.79 0.28 0.5 RG 1 w 40 734 m 555 734 l S\n';
   const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=120+mg/2+(ah-(maxy-miny)*k)/2,X=z=>ox+(z.x-minx)*k,Y=z=>H-(oy+(z.y-miny)*k);
   const pl=pts=>pts.map((z,i)=>`${X(z).toFixed(1)} ${Y(z).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
-  gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(!(x.g.tt[i]>0))continue;o+=(x.rm.edges[i].tipo==='muro'?'0.25 g':'0.72 g')+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
+  gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(!(x.g.tt[i]>0))continue;o+='0.5 g'+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
   gs.forEach(x=>{const u=colOn?usoOf(x.rm,p):null,fc=u?usoRg(u[2])+' rg':'1 g';if(u&&!usedU.includes(u))usedU.push(u);if(isExt(x.rm))o+=fc+'\n'+pl(x.Q)+'h f\n'+gridPdf(x.Q,X,Y,40,'0.82')+'0.35 0.25 0.3 RG 0.5 w\n'+pl(x.Q)+'h S\n';else o+=fc+'\n'+pl(x.Q)+'h f\n0.2 0.05 0.12 RG 1.5 w\n'+pl(x.Q)+'h S\n'});
   legR.forEach((row,ri)=>{let lx=40;const ly=142+(legR.length-1-ri)*14;row.forEach(u=>{o+=usoRg(u[2])+' rg 0.5 G 0.5 w '+lx+' '+(ly-1.5)+' 10 10 re B\n0.2 0.05 0.12 rg\n';T(u[4],lx+14,ly+0.5,9,false);lx+=14+u[4].length*4.8+14});});if(legR.length)o+='0.2 0.05 0.12 rg 0 G\n'
   o+='0.2 0.05 0.12 rg\n';
@@ -4546,7 +4546,7 @@ function parcMini(e,cj,bx,by,bw,bh){
   o+='q\n0.6 G 0.4 w '+bx+' '+by+' '+bw+' '+bh+' re S\n';
   (c.par||[]).forEach(q=>{o+='0.18 0.49 0.2 RG 0.7 w [4 2] 0 d\n'+pl(tp(q.p))+'h S [] 0 d\n'});
   (c.edif||[]).forEach(q=>{const z=tp(q.p);if(q.t==='Building')o+='0.82 0.89 0.97 rg 0.08 0.4 0.75 RG 0.6 w\n'+pl(z)+'h B\n'});
-  gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){if(!(x.g.tt[i]>0))continue;o+=(x.rm.edges[i].tipo==='muro'?'0.25 g':'0.72 g')+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
+  gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){if(!(x.g.tt[i]>0))continue;o+='0.5 g'+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
   gs.forEach(x=>{o+='0.2 0.05 0.12 RG 0.3 w\n'+pl(x.Q)+'h S\n'});
   const r=cj.parc.r||0,dx=Math.sin(r),dy=Math.cos(r),nx=bx+bw-14,ny=by+bh-22,L1=7;
   o+=`0.2 0.05 0.12 RG 0.8 w ${(nx-dx*L1).toFixed(1)} ${(ny-dy*L1).toFixed(1)} m ${(nx+dx*L1).toFixed(1)} ${(ny+dy*L1).toFixed(1)} l S\n`;
