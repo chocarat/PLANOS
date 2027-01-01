@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.13.1',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.14.0',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -185,12 +185,12 @@ function mkPlacer(ob){const pl=[];
     pl.push(best.r);return best.q}}
 const doorDef=()=>{const v=parseFloat(String(dv('puerta')).replace(',','.'));return isFinite(v)&&v>0?(v>3?v:v*100):72};
 function polySg(P){let ar=0;const n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];ar+=a.x*b.y-b.x*a.y}return ar>=0?1:-1}
-function opSegs(c,tt,o,eps){const n=c.n,i=o.edge;if(i>=n)return null;const A=c.P[i],B=c.P[(i+1)%n],fa=c.arcs?c.arcs[i]||0:0,L0=dist(A,B),L=fa?(arcInfo(L0,fa)||{len:L0}).len:L0;if(!(L>0)||o.w>L)return null;if(fa)return opSegsArc(c,tt,o,eps,A,B,fa,L);
-  const d={x:(B.x-A.x)/L,y:(B.y-A.y)/L},sg=polySg(c.P),no={x:sg*d.y,y:-sg*d.x},t=tt[i],w=o.w,pos=o.cs==='e'?L-w:(o.cs==='s'?0:Math.max(0,Math.min(L-w,o.pos))),e=eps||0;
+function opSegs(c,tt,o,eps){const n=c.n,i=o.edge;if(i>=n)return null;const A=c.P[i],B=c.P[(i+1)%n],fa=c.arcs?c.arcs[i]||0:0,L0=dist(A,B),L=fa?(arcInfo(L0,fa)||{len:L0}).len:L0;const ce=(o.tipo==='armario'&&!fa)?chainExtC(c,i):null,bx=ce?ce.b:0,ax=ce?ce.a:0;if(!(L>0)||o.w>L+bx+ax)return null;if(fa)return opSegsArc(c,tt,o,eps,A,B,fa,L);
+  const d={x:(B.x-A.x)/L,y:(B.y-A.y)/L},sg=polySg(c.P),no={x:sg*d.y,y:-sg*d.x},t=tt[i],w=o.w,pos=o.cs==='e'?L-w:(o.cs==='s'?0:Math.max(-bx,Math.min(L+ax-w,o.pos))),e=eps||0;
   const pt=(a,b)=>({x:A.x+d.x*a+no.x*b,y:A.y+d.y*a+no.y*b});
   const s1=pt(pos,t),e1=pt(pos+w,t);
-  const g={L,pos,w,t,d,no,A,gap:[pt(pos,-e),pt(pos+w,-e),e1,s1],jambs:[[pt(pos,0),s1],[pt(pos+w,0),e1]],m1:pt(pos,t/2),m2:pt(pos+w,t/2),lines:[],leaf:null,arc:null,tr1:pos,tr2:L-pos-w};
-  if(o.tipo==='armario'){const dp=o.d||60,tl=o.emp?(o.tl>0?o.tl:5):0,f0=pos<.5&&rAng(c,(i-1+n)%n,i),f1=L-pos-w<.5&&rAng(c,i,(i+1)%n),parts=[];
+  const g={L,pos,w,t,d,no,A,gap:[pt(pos,-e),pt(pos+w,-e),e1,s1],jambs:[[pt(pos,0),s1],[pt(pos+w,0),e1]],m1:pt(pos,t/2),m2:pt(pos+w,t/2),lines:[],leaf:null,arc:null,tr1:pos+bx,tr2:L+ax-pos-w};
+  if(o.tipo==='armario'){const dp=o.d||60,tl=o.emp?(o.tl>0?o.tl:5):0,f0=pos<.5-bx&&rAng(c,((ce?ce.s:i)-1+n)%n,ce?ce.s:i),f1=L+ax-pos-w<.5&&rAng(c,ce?ce.e:i,((ce?ce.e:i)+1)%n),parts=[];
     if(tl>0){if(!f0)parts.push([pt(pos-tl,0),pt(pos,0),pt(pos,-dp),pt(pos-tl,-dp)]);if(!f1)parts.push([pt(pos+w,0),pt(pos+w+tl,0),pt(pos+w+tl,-dp),pt(pos+w,-dp)])}
     g.ar={dp,rect:[pt(pos,0),pt(pos+w,0),pt(pos+w,-dp),pt(pos,-dp)],parts};g.m1=pt(pos,-dp/2);g.m2=pt(pos+w,-dp/2)}
   else if(o.tipo==='ventana'){[0,.5,1].forEach(f=>g.lines.push([pt(pos,t*f),pt(pos+w,t*f)]))}
@@ -210,10 +210,18 @@ function opSegs(c,tt,o,eps){const n=c.n,i=o.edge;if(i>=n)return null;const A=c.P
 function rAng(c,e1,e2){const n=c.n,a1=c.P[e1],b1=c.P[(e1+1)%n],a2=c.P[e2],b2=c.P[(e2+1)%n],l1=dist(a1,b1)||1,l2=dist(a2,b2)||1,
     dt=((b1.x-a1.x)*(b2.x-a2.x)+(b1.y-a1.y)*(b2.y-a2.y))/(l1*l2),cr=((b1.x-a1.x)*(b2.y-a2.y)-(b1.y-a1.y)*(b2.x-a2.x))/(l1*l2);return Math.abs(dt)<.03&&cr*polySg(c.P)>0}
 function arSnap(c,o,x){if(o.sn&&o.sn!=='ban'&&o.sn!=='du')return x;const n=c.n,i=o.edge,L=dist(c.P[i],c.P[(i+1)%n]);if(x<=10&&rAng(c,(i-1+n)%n,i))return 0;if(L-o.w-x<=10&&rAng(c,i,(i+1)%n))return Math.round((L-o.w)*10)/10;return x}
+
+function chainExtC(c,i){const n=c.n;if(!c.P||n<3)return {b:0,a:0,s:i,e:i,list:[]};const dir=j=>{const A=c.P[j],B=c.P[(j+1)%n],L=dist(A,B)||1;return {x:(B.x-A.x)/L,y:(B.y-A.y)/L,L}};
+  const u=dir(i),ok=j=>!(c.arcs&&c.arcs[j])&&Math.abs(dir(j).x*u.y-dir(j).y*u.x)<.02&&dir(j).x*u.x+dir(j).y*u.y>0,list=[];let b=0,a=0,s=i,e=i,g=0;
+  for(let j=(i-1+n)%n;j!==i&&ok(j)&&g++<n;j=(j-1+n)%n){b+=dir(j).L;list.push({e:j,sh:-b});s=j}
+  let g2=0;const Li=u.L;for(let j=(i+1)%n;j!==i&&ok(j)&&!list.some(z=>z.e===j)&&g2++<n;j=(j+1)%n){list.push({e:j,sh:Li+a});a+=dir(j).L;e=j}
+  return {b,a,s,e,list}}
+let _armK=null,_armC=null;
+function armCe(edge){try{if(typeof cz==='undefined'||!cz||!cz.room)return null;const R=cz.room,k=R.edges.map(e=>e.ang+','+(e.aj!=null?e.aj:e.cm)+','+e.lenPx).join(';');if(k!==_armK){_armK=k;_armC=compute(R)}return _armC&&_armC.hasScale?chainExtC(_armC,edge):null}catch(_){return null}}
 function opExt(o,x){const w=o.w;if(o.sub==='cdoble')return [x-w/2,x+w*1.5];if(o.sub==='corredera')return (o.sw||0)%2===0?[x-w,x+w]:[x,x+2*w];return [x,x+w]}
-function opOk(ops,edge,d,x,L,skip){const m=5,mm=(d.cid||d.tipo==='armario')?0:m,e=opExt(d,x);if(e[0]<mm-.01||e[1]>L-mm+.01)return false;
-  return ops.every(o=>{if(o===skip||o.edge!==edge)return true;if((o.tipo==='armario')!==(d.tipo==='armario'))return true;const f=opExt(o,o.cs==='e'?L-o.w:(o.cs==='s'?0:o.pos));return e[1]+m<=f[0]||e[0]>=f[1]+m})}
-function freePos(ops,edge,d,want,L,skip){const m=d.tipo==='armario'?0:5,e0=opExt(d,0),lo=m-e0[0],hi=L-m-e0[1];if(hi<lo)return null;const x0=Math.max(lo,Math.min(hi,want));if(opOk(ops,edge,d,x0,L,skip))return x0;
+function opOk(ops,edge,d,x,L,skip){const m=5,mm=(d.cid||d.tipo==='armario')?0:m,e=opExt(d,x),ce=d.tipo==='armario'?armCe(edge):null,cb=ce?ce.b:0,ca=ce?ce.a:0;if(e[0]<mm-cb-.01||e[1]>L+ca-mm+.01)return false;
+  return ops.every(o=>{if(o===skip)return true;let sh=0;if(o.edge!==edge){const z=ce&&ce.list.find(q=>q.e===o.edge);if(!z)return true;sh=z.sh}if((o.tipo==='armario')!==(d.tipo==='armario'))return true;const f=opExt(o,o.cs==='e'?L-o.w:(o.cs==='s'?0:o.pos));return e[1]+m<=f[0]+sh||e[0]>=f[1]+sh+m})}
+function freePos(ops,edge,d,want,L,skip){const m=d.tipo==='armario'?0:5,e0=opExt(d,0),ce=d.tipo==='armario'?armCe(edge):null,lo=m-e0[0]-(ce?ce.b:0),hi=L+(ce?ce.a:0)-m-e0[1];if(hi<lo)return null;const x0=Math.max(lo,Math.min(hi,want));if(opOk(ops,edge,d,x0,L,skip))return x0;
   for(let k=5;k<=L;k+=5){if(opOk(ops,edge,d,x0+k,L,skip))return x0+k;if(opOk(ops,edge,d,x0-k,L,skip))return x0-k}return null}
 const OPRE=['P','PF','PC','PCD','PE','PD','PG','H','V','VE','AR','WC','BD','LV','BA','DU'];
 function opPre(o){return o.tipo==='armario'?(o.sn?SNPRE[o.sn]:'AR'):o.cid?'VE':o.tipo==='ventana'?'V':(o.sub==='corredera'?'PC':o.sub==='cdoble'?'PCD':o.sub==='cext'?'PE':o.sub==='hueco'?'H':o.sub==='doble'?'PD':o.sub==='fijos'?'PF':o.sub==='secc'?'PG':'P')}
@@ -646,17 +654,18 @@ function delFach(i){C().fachadas.splice(i,1);save();render()}
 function moveFach(i,d){const f=C().fachadas,j=i+d;if(j<0||j>=f.length)return;[f[i],f[j]]=[f[j],f[i]];save();render()}
 const m2r=x=>Math.round(x/100)/100,rd2=v=>Math.round(v*100)/100,fm2=v=>v.toFixed(2).replace('.',',');
 function huecoAreas(r,c0){const c=c0||compute(r),a={e:[],h:[]};(r.huecos||[]).forEach(h=>{try{const v=hueCm(h).area*hueFracRoom(c.P,c.n,c.arcs,h);(h.tipo==='e'?a.e:a.h).push({h,v})}catch(_){}});return a}
-function pilGhosts(p,r,c){try{if(!p||!c||!c.hasScale)return [];const cj=(p.conjs||[]).find(x=>x.rooms.some(z=>z.id===r.id));if(!cj)return [];const me=cj.rooms.find(z=>z.id===r.id),n=c.P.length;if(!me||me.P.length!==n)return [];
-  const sig=cj.rooms.map(z=>(z.pilares||[]).length).join(',');if(!sig.replace(/[0,]/g,''))return [];
-  let cxl=0,cyl=0,cxc=0,cyc=0;for(let i=0;i<n;i++){cxl+=c.P[i].x;cyl+=c.P[i].y;cxc+=me.P[i].x;cyc+=me.P[i].y}cxl/=n;cyl/=n;cxc/=n;cyc/=n;
-  let a=0,b=0;for(let i=0;i<n;i++){const x=c.P[i].x-cxl,y=c.P[i].y-cyl,x2=me.P[i].x-cxc,y2=me.P[i].y-cyc;a+=x*x2+y*y2;b+=x*y2-y*x2}
-  const ph=Math.atan2(b,a),co=Math.cos(-ph),si=Math.sin(-ph),inv=q=>{const x=q.x-cxc,y=q.y-cyc;return {x:cxl+x*co-y*si,y:cyl+x*si+y*co}},fw=q=>{const x=q.x-cxl,y=q.y-cyl,c2=Math.cos(ph),s2=Math.sin(ph);return {x:cxc+x*c2-y*s2,y:cyc+x*s2+y*c2}};
-  let err=0;for(let i=0;i<n;i++){const f=fw(c.P[i]);err=Math.max(err,Math.hypot(f.x-me.P[i].x,f.y-me.P[i].y))}if(err>40)return [];
+let _plc=null;
+function pilOthers(p,r,c){if(!p||!c||!c.hasScale)return [];if(!p.rooms.some(x=>x.id!==r.id&&(x.pilares||[]).length))return [];
+  const now=Date.now();if(!_plc||_plc.p!==p||now-_plc.t>2500||_plc.n!==p.rooms.length){_plc={p,t:now,n:p.rooms.length,lay:layoutPlanta(p)}}
+  const lay=_plc.lay,Tm=lay.T[r.id];if(!Tm)return [];const inv=q=>{const x=q.x-Tm.tx,y=q.y-Tm.ty;return {x:Tm.c*x+Tm.s*y,y:-Tm.s*x+Tm.c*y}},out=[];
+  p.rooms.forEach(x=>{if(x.id===r.id||!(x.pilares||[]).length)return;const gx=lay.G[x.id],Tx=lay.T[x.id];if(!gx||!Tx)return;
+    x.pilares.forEach(pl=>{try{const pg=pilPoly(gx.c,pl).map(q=>inv(xf(Tx,q)));out.push({pts:pg,from:x.nombre})}catch(_){}})});return out}
+function pilGhosts(p,r,c){try{const oth=pilOthers(p,r,c);if(!oth.length)return [];
   let O=c.P;try{const oo=offsetPoly(c.P,r.edges.map(espOf),c.arcs);if(oo&&oo.length>2)O=oo}catch(_){}
-  const own=(me.pilares||[]).map(pl=>pilPoly({P:me.P,n},pl)),out=[];
-  cj.rooms.forEach(rm=>{if(rm.id===r.id)return;(rm.pilares||[]).forEach(pl=>{const pg=pilPoly({P:rm.P,n:rm.P.length},pl);if(own.some(o=>pilIn(o,pg)>.5*Math.min(polyArea(o),polyArea(pg))))return;const loc=pg.map(inv);if(pilIn(O,loc)<1)return;out.push({pts:loc,from:rm.nombre})})});return out}catch(_){return []}}
-function pilVec(p,r){let ded=0;try{const cj=(p.conjs||[]).find(x=>x.rooms.some(z=>z.id===r.id));if(!cj)return 0;const me=cj.rooms.find(z=>z.id===r.id),mine=(me.pilares||[]).map(pl=>pilPoly({P:me.P,n:me.P.length},pl));
-  cj.rooms.forEach(rm=>{if(rm.id===r.id)return;(rm.pilares||[]).forEach(pl=>{const pg=pilPoly({P:rm.P,n:rm.P.length},pl),A=polyArea(pg);if(mine.some(m=>pilIn(m,pg)>.5*Math.min(A,polyArea(m))))return;ded+=pilIn(me.P,pg)})})}catch(_){}return ded}
+  const own=(r.pilares||[]).map(pl=>pilPoly(c,pl)),out=[];
+  oth.forEach(g=>{if(own.some(o=>pilIn(o,g.pts)>.5*Math.min(polyArea(o),polyArea(g.pts))))return;if(pilIn(O,g.pts)<1)return;out.push({pts:g.pts,from:g.from})});return out}catch(_){return []}}
+function pilVec(p,r){let ded=0;try{const c=compute(r),oth=pilOthers(p,r,c),mine=(r.pilares||[]).map(pl=>pilPoly(c,pl));
+  oth.forEach(g=>{const A=polyArea(g.pts);if(mine.some(m=>pilIn(m,g.pts)>.5*Math.min(A,polyArea(m))))return;ded+=pilIn(c.P,g.pts)})}catch(_){}return ded}
 function supPlanta(p){const rooms=[],escs=[],ext=[],extE=[];let util=0,esc=0,hf=0,ok=0,xs=0,low=0;
   p.rooms.forEach((r,i)=>{const c=compute(r),tx=exTipo(r),nm=r.nombre||((tx||'Habitación')+' '+(i+1));
     if(!(c.hasScale&&c.known)){(tx?ext:rooms).push({nm,v:null,tx,id:r.id});return}
@@ -851,8 +860,8 @@ function croquizar(rid,linkTo,back){
   <div class="tb fd" id="czG" style="padding-top:0"><button class="sec" data-g="h">Habitación</button><button class="sec" data-g="o">Huecos</button><button class="sec" data-g="e">Elementos</button><select id="czTx" title="Tipo de recinto" style="font-size:15px;padding:7px;border-radius:8px;border:0;background:#fff;color:${VTXT}">${['int',...EXT_TIPOS].map(v=>`<option value="${v}" ${v===cz.tx?'selected':''}>${v==='int'?'Interior':v}</option>`).join('')}</select></div>
   <div class="tb fd" id="czP" style="padding-top:0"><div data-p="h" style="display:contents"><button class="sec" id="czF">⌖ Ajustar</button><button class="sec" id="czQ">⊾ Recuadrar</button><button class="sec" id="czmN">＋ Nodo</button><button class="sec" id="czmQ">－ Nodo</button><button class="sec" id="czmV">⌒ Curva</button><button class="sec" id="czmL">↔ Medida total</button><button class="sec" id="czmM">▮ Muros</button><button class="sec" id="czmE">✎ Espesor</button><button class="sec" id="czmQs">🔢 Secuencia</button><button class="sec" id="czmQh">📐 Posicionar huecos</button><button class="sec" id="czb">Borrar</button></div><div data-p="o" style="display:none"><button class="sec" id="czmP">🚪 Puerta</button><button class="sec" id="czmF">🚪▯ Entrada con fijos</button><button class="sec" id="czmG">▥ Garaje seccional</button><button class="sec" id="czmC">⇄ Corredera</button><button class="sec" id="czmCD">⇄⇄ Corredera doble</button><button class="sec" id="czmX">⇉ Corredera ext.</button><button class="sec" id="czmD">🚪🚪 Doble</button><button class="sec" id="czmU">▯ Hueco</button><button class="sec" id="czmW">▭ Ventana</button><button class="sec" id="czmA">▤ Armario</button><button class="sec" id="czmY">⧉ Copiar hueco</button></div><div data-p="e" style="display:none"><button class="sec" id="czmI">■ Pilar</button><button class="sec" id="czmH">⬚ Escalera / hueco</button><button class="sec" id="czmS">🚿 Sanitarios</button><button class="sec" id="czmEn">▭ Encimera</button><button class="sec" id="czmAp">🍳 Aparatos</button><button class="sec" id="czmMu">🛋 Mobiliario</button><button class="sec" id="czmCa">🌀 Caracol</button><button class="sec" id="czmR">▬ Tabique / antepecho</button><button class="sec" id="czmNv">〰 Desnivel suelo</button><button class="sec" id="czmTc">┅ Cambio techo</button><button class="sec" id="czmT">✏ Notas</button><button class="sec" id="czmK">📍 Detalle</button></div></div>
   <div class="tb fd" id="czSb" style="padding-top:0;display:none"><button class="sec" data-sn="wc">WC</button><button class="sec" data-sn="bide">Bidé</button><button class="sec" data-sn="lav">Lavabo</button><button class="sec" data-sn="ban">Bañera</button><button class="sec" data-sn="du">Plato de ducha</button></div>
-  <div class="tb fd" id="czAb" style="padding-top:0;display:none"><button class="sec" data-ap="fr1">Fregadero 1</button><button class="sec" data-ap="fr2">Fregadero 2</button><button class="sec" data-ap="horn">Hornilla</button><button class="sec" data-ap="hno">Horno</button><button class="sec" data-ap="nev">Nevera</button><button class="sec" data-ap="lvv">Lavavajillas</button><button class="sec" data-ap="lvd">Lavadora</button><button class="sec" data-ap="sec">Secadora</button></div>
-  <div class="tb fd" id="czMb" style="padding-top:0;display:none"><button class="sec" data-ap="camaS">Cama 90</button><button class="sec" data-ap="camaD">Cama doble</button><button class="sec" data-ap="mesi">Mesilla</button><button class="sec" data-ap="apa">Aparador</button><button class="sec" data-ap="sofa">Sofá</button><button class="sec" data-ap="cafe">Mesa centro</button><button class="sec" data-ap="mesaC">Mesa comedor</button><button class="sec" data-ap="mesaR">Mesa redonda</button><button class="sec" data-ap="escr">Mesa trabajo</button></div>
+  <div class="tb fd" id="czAb" style="padding-top:0;display:none"><button class="sec" data-ap="fr1">Fregadero 1</button><button class="sec" data-ap="fr2">Fregadero 2</button><button class="sec" data-ap="horn">Hornilla</button><button class="sec" data-ap="hno">Horno</button><button class="sec" data-ap="nev">Nevera</button><button class="sec" data-ap="lvv">Lavavajillas</button><button class="sec" data-ap="lvd">Lavadora</button><button class="sec" data-ap="sec">Secadora</button><button class="sec" data-ap="pil">Pileta</button></div>
+  <div class="tb fd" id="czMb" style="padding-top:0;display:none"><button class="sec" data-ap="camaS">Cama 90</button><button class="sec" data-ap="camaD">Cama doble</button><button class="sec" data-ap="mesi">Mesilla</button><button class="sec" data-ap="apa">Aparador</button><button class="sec" data-ap="sofa">Sofá</button><button class="sec" data-ap="cafe">Mesa centro</button><button class="sec" data-ap="mesaC">Mesa comedor</button><button class="sec" data-ap="mesaR">Mesa redonda</button><button class="sec" data-ap="escr">Mesa trabajo</button><button class="sec" data-ap="coche">Coche</button></div>
   <div class="tb fd" id="czCb" style="padding-top:0;display:none"><span id="czCt" style="color:#fff;font-size:14px;flex:1;min-width:150px">Toca un lado para curvarlo</span><input id="czCf" class="fd" type="text" inputmode="decimal" enterkeyhint="done" style="width:92px;padding:8px;font-size:16px" placeholder="Flecha"><button class="sec" id="czCs">Semicírculo</button><button class="sec" id="czCi">⇅ Invertir</button><button class="sec" id="czCr">Recto</button></div>
   <div class="tb fd" id="czNb" style="padding-top:0;display:none">${NBAR}</div>
   <div id="czi">Dibuja la habitación con el dedo</div><div id="czw"><canvas id="czc"></canvas><div id="czh">Dibuja con el dedo el contorno de la habitación.<br>Se rectificará solo.</div></div>
@@ -1148,7 +1157,7 @@ function croquizar(rid,linkTo,back){
     q('#czow').placeholder='Largo (m)';q('#czow').value=m2(o.w);q('#czod1').placeholder='Dist. inicio (m)';q('#czod1').value=m2(g.tr1);q('#czod2').placeholder='Dist. fin (m)';q('#czod2').value=m2(g.tr2);
     cz.opOrig={d1:q('#czod1').value,d2:q('#czod2').value};q('#czafo').value=m2(o.d||60);q('#czaem').checked=!!o.emp;q('#czatl').value=String(o.tl>0?o.tl:5).replace('.',',');
     q('#czos').style.display='none';q('#czoc').style.display='none';q('#czar').style.display='flex';{const isn=!!o.sn;q('#czsnr').style.display=isn?'flex':'none';if(isn)q('#czsn').value=o.sn;q('#czaem').parentNode.style.display=isn?'none':'';q('#czatl').style.display=isn?'none':'';q('#czosw').style.display=isn?'':'none'}q('#czo').style.display='block';setTimeout(()=>{q('#czow').focus();q('#czow').select()},50)}
-  function applyAr(i){const R=cz.room,o=R.openings[i],c=compute(R),L=c.alen[o.edge],pre=JSON.stringify(R);
+  function applyAr(i){const R=cz.room,o=R.openings[i],c=compute(R),L0a=c.alen[o.edge],ch=chainExtC(c,o.edge),L=L0a+ch.b+ch.a,pre=JSON.stringify(R);
     const mt=(s,z)=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)&&(z?v>=0:v>0)?(v>=10?v:v*100):null};
     const tw=q('#czow').value.trim(),t1=q('#czod1').value.trim(),t2=q('#czod2').value.trim(),fo=q('#czafo').value.trim(),tlx=q('#czatl').value.trim();
     let w=o.w,pos=o.pos,dp=o.d||60,tl=o.tl>0?o.tl:5;
@@ -1156,10 +1165,10 @@ function croquizar(rid,linkTo,back){
     if(w<20||w>L){toast('El largo debe estar entre 0,20 m y '+m2(L)+' m');return}
     if(fo){const v=mt(fo);if(v===null||v>300){toast('Fondo no válido');return}dp=v}
     if(tlx){const v=parseFloat(tlx.replace(',','.'));if(!isFinite(v)||v<=0||v>50){toast('Tabique no válido (cm)');return}tl=v}
-    if(t1&&t1!==cz.opOrig.d1){const v=mt(t1,1);if(v===null){toast('Distancia no válida');return}pos=v}
-    else if(t2&&t2!==cz.opOrig.d2){const v=mt(t2,1);if(v===null){toast('Distancia no válida');return}pos=L-w-v}
-    pos=Math.max(0,Math.min(L-w,pos));pos=arSnap(c,{edge:o.edge,w,sn:o.sn},pos);
-    if(!opOk(R.openings,o.edge,{w,tipo:'armario'},pos,L,o)){toast('Se solapa con otro armario');return}
+    if(t1&&t1!==cz.opOrig.d1){const v=mt(t1,1);if(v===null){toast('Distancia no válida');return}pos=v-ch.b}
+    else if(t2&&t2!==cz.opOrig.d2){const v=mt(t2,1);if(v===null){toast('Distancia no válida');return}pos=L-w-v-ch.b}
+    pos=Math.max(-ch.b,Math.min(L-ch.b-w,pos));if(!ch.b&&!ch.a)pos=arSnap(c,{edge:o.edge,w,sn:o.sn},pos);
+    if(!opOk(R.openings,o.edge,{w,tipo:'armario'},pos,L0a,o)){toast('Se solapa con otro armario');return}
     o.w=Math.round(w*10)/10;o.pos=Math.round(pos*10)/10;o.d=Math.round(dp*10)/10;if(o.sn&&SANN[q('#czsn').value])o.sn=q('#czsn').value;o.emp=o.sn?false:q('#czaem').checked;o.tl=tl;
     cz.undo.push(pre);if(cz.undo.length>60)cz.undo.shift();updUndo();cz.dirty=true;closeOpSheet()}
   function fillVf(o){const d=S.fmt.vd||{},vn=o.tipo==='ventana',pu=o.tipo==='puerta',cx=pu&&o.sub==='cext';q('#czvf').style.display=(vn||pu)?'flex':'none';q('#czoalf').style.display=vn?'':'none';q('#czonh').style.display=cx?'':'none';q('#czoper').parentNode.style.display=(vn||cx)?'':'none';q('#czoalt').placeholder=pu?(o.sub==='hueco'?'Alto del hueco (m)':'Alto de puerta (m)'):'Alto (m)';
@@ -2409,7 +2418,7 @@ function parcaPage(e,p,cj,idx,tot,imgs){
   (c.par||[]).forEach(q=>{o+='0.18 0.49 0.2 RG 0.9 w [6 3] 0 d\n'+pl(tp(q.p))+'h S [] 0 d\n'});
   (c.edif||[]).forEach(q=>{const z=tp(q.p);if(q.t==='Building')o+='0.82 0.89 0.97 rg 0.08 0.4 0.75 RG 0.8 w\n'+pl(z)+'h B\n';else if(q.t==='BuildingPart')o+='0.08 0.4 0.75 RG 0.4 w [2 2] 0 d\n'+pl(z)+'h S [] 0 d\n';else o+='0.8 0.93 0.95 rg 0.0 0.59 0.65 RG 0.5 w\n'+pl(z)+'h B\n'});
   gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){if(!(x.g.tt[i]>0))continue;o+='0.5 g'+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
-  o+=wallRingsPdf(gs,pl,0.8);gs.forEach(x=>{o+='0.2 0.05 0.12 RG 0.5 w\n'+pl(x.Q)+'h S\n'});
+  o+=wallRingsPdf(gs,pl,0.5);gs.forEach(x=>{o+='0.2 0.05 0.12 RG 0.5 w\n'+pl(x.Q)+'h S\n'});
   gs.forEach(x=>{let cx=0,cy=0;x.P.forEach(z=>{cx+=z.x;cy+=z.y});cx/=x.P.length;cy/=x.P.length;o+='0.2 0.05 0.12 rg\n';if(Math.sqrt(Math.abs(polyArea(x.P)))*k>14)T(x.rm.nombre||'Hab.',X({x:cx,y:cy}),Y({x:cx,y:cy})-2,Math.min(7,Math.max(4.5,Math.sqrt(Math.abs(polyArea(x.P)))*k/9)),false,true)});
   o+='0.2 0.05 0.12 rg 0 G\n';
   const r=cj.parc.r||0,dx=Math.sin(r),dy=Math.cos(r),nx=520,ny=700,L1=24,tipx=nx+dx*L1,tipy=ny+dy*L1,bx=nx-dx*L1,by=ny-dy*L1,px=-dy,py=dx;
@@ -2835,7 +2844,7 @@ function sanDraw(ctx,sh,path){ctx.lineWidth=1.2;sh.forEach(s=>{path(s.p,s.c);if(
 function sanPdf(sh,pl){let o='0.2 0.05 0.12 rg 0 0 0 RG 0.35 w\n';sh.forEach(s=>{o+=(s.f?'1 g\n':'')+pl(s.p)+(s.c?(s.f?'h B\n':'h S\n'):'S\n')});return o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'}
 
 // ===== Encimeras y aparatos de cocina (v3.5.0) =====
-const APD={fr1:{n:'Fregadero 1 seno',w:60,d:50,k:'f'},fr2:{n:'Fregadero 2 senos',w:100,d:50,k:'f'},horn:{n:'Hornilla',w:60,d:50,k:'h'},nev:{n:'Nevera',w:60,d:60,s:'Nev'},hno:{n:'Horno',w:60,d:60,s:'Hno',b:1},lvv:{n:'Lavavajillas',w:60,d:60,s:'LvVj',b:1},lvd:{n:'Lavadora',w:60,d:60,s:'Lav',b:1},sec:{n:'Secadora',w:60,d:60,s:'Sec',b:1},
+const APD={fr1:{n:'Fregadero 1 seno',w:60,d:50,k:'f'},fr2:{n:'Fregadero 2 senos',w:100,d:50,k:'f'},horn:{n:'Hornilla',w:60,d:50,k:'h'},nev:{n:'Nevera',w:60,d:60,s:'Nev'},hno:{n:'Horno',w:60,d:60,s:'Hno',b:1},lvv:{n:'Lavavajillas',w:60,d:60,s:'LvVj',b:1},lvd:{n:'Lavadora',w:60,d:60,s:'Lav',b:1},sec:{n:'Secadora',w:60,d:60,s:'Sec',b:1},pil:{n:'Pileta lavadero',w:60,d:40,k:'f',s:'Pil'},coche:{n:'Coche',w:180,d:450,m:'coche',ns:1,s:'Coche'},
   camaS:{n:'Cama individual',w:90,d:190,m:'cama'},camaD:{n:'Cama doble',w:150,d:190,m:'cama'},mesi:{n:'Mesilla',w:40,d:40,m:'mesi'},apa:{n:'Aparador / mueble',w:120,d:40,m:'apa'},sofa:{n:'Sofá',w:225,d:90,m:'sofa',n0:3},mesaC:{n:'Mesa de comedor',w:140,d:80,m:'mesa',ns:1},mesaR:{n:'Mesa redonda',w:100,d:100,m:'mesaR',ns:1},escr:{n:'Mesa de trabajo',w:140,d:70,m:'escr'},cafe:{n:'Mesa de centro',w:100,d:50,m:'cafe',ns:1}};
 const ENC_W=60,encW=(e,i)=>(+e.w[i]>0)?+e.w[i]:ENC_W;
 function lnInt(p,dp,q,dq){const cr=dp.x*dq.y-dp.y*dq.x;if(Math.abs(cr)<1e-3)return null;const t=((q.x-p.x)*dq.y-(q.y-p.y)*dq.x)/cr;return {x:p.x+dp.x*t,y:p.y+dp.y*t}}
@@ -2896,6 +2905,8 @@ function aparGeo(a){const d0=APD[a.t]||APD.nev,w=a.w,d=a.d,ca=Math.cos(a.a||0),s
       for(let i=0;i<nn;i++){const ph=i/nn*2*Math.PI-Math.PI/2,cs=Math.cos(ph),sn=Math.sin(ph),cx=(R0+CD/2-8)*cs,cy=(R0+CD/2-8)*sn,tg={x:-sn,y:cs},rd={x:cs,y:sn};
         const pt2=(u,v)=>P(cx+tg.x*u+rd.x*v,cy+tg.y*u+rd.y*v);S.push({p:[[-CW/2,-CD/2],[CW/2,-CD/2],[CW/2,CD/2],[-CW/2,CD/2]].map(([u,v])=>pt2(u,v)),c:1,f:'#fff'});S.push({p:[pt2(-CW/2+4,CD/2-5),pt2(CW/2-4,CD/2-5)],c:0})}
       mi=S.length;S.push({p:ell(0,0,R0,R0,40),c:1,f:'#f5efe4'})}
+    else if(d0.m==='coche'){S.push({p:rr(-w/2,-d/2,w/2,d/2,Math.min(30,w/5)),c:1,f:'#f3f3f3'});S.push({p:rr(-w/2+14,-d/2+105,w/2-14,d/2-90,16),c:1});ln(-w/2+14,-d/2+140,w/2-14,-d/2+140);ln(-w/2+14,d/2-125,w/2-14,d/2-125);ln(0,-d/2+6,0,-d/2+30);
+      [[-1,-d/2+60],[1,-d/2+60],[-1,d/2-75],[1,d/2-75]].forEach(([sd,t])=>S.push({p:rc(sd*w/2-5,t-26,sd*w/2+5,t+26),c:1,f:'#ddd'}))}
     else if(d0.m==='escr'){if(a.sl)chair(-22,d/2-10,22,d/2+35,[-18,d/2+30,18,d/2+30]);mi=S.length;S.push({p:rc(-w/2,-d/2,w/2,d/2),c:1,f:'#f5efe4'});ln(-w/2+3,-d/2+5,w/2-3,-d/2+5)}}
   else S.push({p:rr(-w/2,-d/2,w/2,d/2,2),c:1,f:d0.b?null:'#eef2f5',dash:d0.b?1:0});
   return {S,lab:a.txt||d0.s||'',c:{x:a.x,y:a.y},mb:d0.m?1:0,mi}}
@@ -4474,7 +4485,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
   gs.forEach(x=>{const u=colOn?usoOf(x.rm,p):null,fc=u?usoRg(u[2])+' rg':'1 g';if(u&&!usedU.includes(u))usedU.push(u);o+=fc+'\n'+pl(x.Q)+'h f\n'+(isExt(x.rm)?gridPdf(x.Q,X,Y,40,'0.82'):'')});
   const mkCot=o.length;
   gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(!(x.g.tt[i]>0))continue;o+='0.5 g'+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
-  o+=wallRingsPdf(gs,pl,0.8);
+  o+=wallRingsPdf(gs,pl,1.5);
   gs.forEach(x=>{o+=(isExt(x.rm)?'0.35 0.25 0.3 RG 0.5 w\n':'0.2 0.05 0.12 RG 1.5 w\n')+pl(x.Q)+'h S\n'});
   legR.forEach((row,ri)=>{let lx=40;const ly=142+(legR.length-1-ri)*14;row.forEach(u=>{o+=usoRg(u[2])+' rg 0.5 G 0.5 w '+lx+' '+(ly-1.5)+' 10 10 re B\n0.2 0.05 0.12 rg\n';T(u[4],lx+14,ly+0.5,9,false);lx+=14+u[4].length*4.8+14});});if(legR.length)o+='0.2 0.05 0.12 rg 0 G\n'
   o+='0.2 0.05 0.12 rg\n';
@@ -4676,7 +4687,7 @@ function parcMini(e,cj,bx,by,bw,bh){
   (c.par||[]).forEach(q=>{o+='0.18 0.49 0.2 RG 0.7 w [4 2] 0 d\n'+pl(tp(q.p))+'h S [] 0 d\n'});
   (c.edif||[]).forEach(q=>{const z=tp(q.p);if(q.t==='Building')o+='0.82 0.89 0.97 rg 0.08 0.4 0.75 RG 0.6 w\n'+pl(z)+'h B\n'});
   gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){if(!(x.g.tt[i]>0))continue;o+='0.5 g'+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
-  o+=wallRingsPdf(gs,pl,0.5);gs.forEach(x=>{o+='0.2 0.05 0.12 RG 0.3 w\n'+pl(x.Q)+'h S\n'});
+  o+=wallRingsPdf(gs,pl,0.3);gs.forEach(x=>{o+='0.2 0.05 0.12 RG 0.3 w\n'+pl(x.Q)+'h S\n'});
   const r=cj.parc.r||0,dx=Math.sin(r),dy=Math.cos(r),nx=bx+bw-14,ny=by+bh-22,L1=7;
   o+=`0.2 0.05 0.12 RG 0.8 w ${(nx-dx*L1).toFixed(1)} ${(ny-dy*L1).toFixed(1)} m ${(nx+dx*L1).toFixed(1)} ${(ny+dy*L1).toFixed(1)} l S\n`;
   o+='Q\n';return o}
