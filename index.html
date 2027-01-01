@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.10.5',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.10.6',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -1310,10 +1310,12 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
     if(!cz.moved){if(tm.k!=='n')openTrSheet(tm.i);draw();return}
     if(tm.k==='n'){if(dist(tm.a,tm.b)<15){draw();return}
       const b0=trAxis(c,tm.a,tm.b),ty=S.fmt.trT||'t';
-      pushUndo();const t={id:uid(),tipo:ty,a:{x:tm.a.x,y:tm.a.y},b:{x:b0.x,y:b0.y},esp:(ty==='n'||ty==='c')?1:(ty==='b'?5:espDef('tab'))};if(ty==='c')t.alt=S.fmt.trH||240;trPar(c,t,tol);{const a2=trWall(c,t.a,t.b,tol),b2=trWall(c,t.b,a2,tol);t.a={x:a2.x,y:a2.y};t.b={x:b2.x,y:b2.y}}(R.tramos=R.tramos||[]).push(t);cz.dirty=true;draw();openTrSheet(R.tramos.length-1);return}
+      pushUndo();const t={id:uid(),tipo:ty,a:{x:tm.a.x,y:tm.a.y},b:{x:b0.x,y:b0.y},esp:(ty==='n'||ty==='c')?1:(ty==='b'?5:espDef('tab'))};if(ty==='c')t.alt=S.fmt.trH||240;trPar(c,t,tol);{const a2=trWall(c,t.a,t.b,tol),b2=trWall(c,t.b,a2,tol);t.a={x:a2.x,y:a2.y};t.b={x:b2.x,y:b2.y}}trJoin(R,t);(R.tramos=R.tramos||[]).push(t);cz.dirty=true;draw();openTrSheet(R.tramos.length-1);return}
     const t=R.tramos[tm.i];
-    if(tm.k==='m')trBody(c,t,tol);else{const o=tm.k==='a'?t.b:t.a;t[tm.k]=trWall(c,t[tm.k],o,tol)}
+    if(tm.k==='m')trBody(c,t,tol);else{const o=tm.k==='a'?t.b:t.a;t[tm.k]=trWall(c,t[tm.k],o,tol);trJoin(R,t)}
     cz.dirty=true;draw()}
+  function trJoin(R,t){if(t.tipo!=='n'&&t.tipo!=='c')return;['a','b'].forEach(k=>{let best=null,bd=12;(R.tramos||[]).forEach(o=>{if(o===t||o.tipo!==t.tipo)return;['a','b'].forEach(k2=>{const d=dist(t[k],o[k2]);if(d<bd){bd=d;best=o[k2]}})});if(best)t[k]={x:best.x,y:best.y}})}
+  function trLinked(R,t){const set=[t];let ch=true;while(ch){ch=false;(R.tramos||[]).forEach(o=>{if(set.includes(o)||o.tipo!==t.tipo)return;if(set.some(s=>['a','b'].some(k=>['a','b'].some(k2=>dist(s[k],o[k2])<=8)))){set.push(o);ch=true}})}return set}
   function trTipoUI(){const tp=q('#czTrp').value,nc=tp==='n'||tp==='c';q('#czTrh').style.display=tp==='t'?'none':'';q('#czTre').style.display=nc?'none':'';q('#czTrz').style.display=nc?'flex':'none';q('#czTrs').style.display=tp==='n'?'':'none';q('#czTrh').placeholder=tp==='n'?'Desnivel (m) · vacío = 0,00':tp==='c'?'Altura de techo (m)':'Altura (m)';
     q('#czTrm').textContent=tp==='n'?'Desnivel de suelo (línea continua fina). La cota vale para el lado donde sale la etiqueta (⇄ para cambiarlo); el otro lado queda a 0,00. No afecta a la superficie.':tp==='c'?'Cambio de altura de techo (línea discontinua). La altura se mide desde el suelo y vale para el lado de la etiqueta (⇄ para cambiarlo). Con menos de 2,00 m no computa como superficie útil.':'Tabique, antepecho o barandilla dentro de la habitación. No descuenta superficie.'}
   q('#czTrp').onchange=()=>{trTipoUI();q('#czTre').value=String(q('#czTrp').value==='b'?5:espDef('tab')).replace('.',',')};
@@ -1323,7 +1325,7 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
   function applyTr(){const i=cz.trSheet;if(i==null)return;const R=cz.room,t=R.tramos[i],c=compute(R),g0=trGeo(t);
     const Ln=parseM(q('#czTrl').value);if(Ln==null){toast('Longitud no válida');return}
     pushUndo();t.tipo=q('#czTrp').value;const e=parseFloat(String(q('#czTre').value).replace(',','.'));t.esp=e>0?e:(t.tipo==='b'?5:espDef('tab'));
-    const a=parseM(q('#czTrh').value);if(t.tipo==='n'){const raw=q('#czTrh').value.trim();if(raw&&a==null){toast('Desnivel no válido');return}t.nv=a==null?0:(q('#czTrs').value==='+'?a:-a);delete t.alt}else{delete t.nv;if(t.tipo!=='t'&&a!=null)t.alt=a;else delete t.alt}if(t.tipo==='c'&&a!=null)S.fmt.trH=a;if(t.tipo==='n'||t.tipo==='c')t.esp=1;const x=q('#czTrx').value.trim();if(x)t.txt=x;else delete t.txt;
+    const a=parseM(q('#czTrh').value);if(t.tipo==='n'){const raw=q('#czTrh').value.trim();if(raw&&a==null){toast('Desnivel no válido');return}t.nv=a==null?0:(q('#czTrs').value==='+'?a:-a);delete t.alt}else{delete t.nv;if(t.tipo!=='t'&&a!=null)t.alt=a;else delete t.alt}if(t.tipo==='c'&&a!=null)S.fmt.trH=a;if(t.tipo==='n'||t.tipo==='c'){t.esp=1;trLinked(R,t).forEach(o=>{if(o===t)return;if(t.tipo==='n')o.nv=t.nv;else o.alt=t.alt})}const x=q('#czTrx').value.trim();if(x)t.txt=x;else delete t.txt;
     if(Math.abs(Ln-g0.L)>.05){const ta=ptDistPoly(t.a,c.P)<1.5,tb=ptDistPoly(t.b,c.P)<1.5;if(tb&&!ta)t.a={x:t.b.x-g0.d.x*Ln,y:t.b.y-g0.d.y*Ln};else t.b={x:t.a.x+g0.d.x*Ln,y:t.a.y+g0.d.y*Ln}}
     S.fmt.trT=t.tipo;cz.dirty=true;closeTrSheet()}
   q('#czTrf').addEventListener('submit',e=>{e.preventDefault();applyTr()});
