@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.10.3',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.10.4',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -431,13 +431,13 @@ function huePdf(g,h,X,Y,pl){const f=n=>n.toFixed(1),P=g.pts.map(q=>[X(q),Y(q)]),
   return {s:o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG 1 w\n',txt:pl?[]:txt}}
 function hueInside(c,pts){const RQ=outlinePts(c.P,c.arcs);return pts.every(q=>inPoly(q,RQ)||ptDistPoly(q,RQ)<=2)}
 function cntHue(hs){const g={};(hs||[]).forEach(h=>{const k=h.tipo==='e'?'Escalera'+(String(h.pel||'').trim()?' ('+String(h.pel).trim()+' pel.)':''):'Hueco de forjado';g[k]=(g[k]||0)+1});const k=Object.keys(g);return k.length?k.map(x=>x+' x'+g[x]).join(', '):''}
-const TRN={t:'Tabique',a:'Antepecho',b:'Barandilla'};
+const TRN={t:'Tabique',a:'Antepecho',b:'Barandilla',n:'Desnivel',c:'Techo'};
 function trGeo(t){const dx=t.b.x-t.a.x,dy=t.b.y-t.a.y,L=Math.hypot(dx,dy)||1,d={x:dx/L,y:dy/L},n={x:-d.y,y:d.x},h=(t.esp>0?t.esp:espDef('tab'))/2;
   return {L,d,n,h,pts:[{x:t.a.x+n.x*h,y:t.a.y+n.y*h},{x:t.b.x+n.x*h,y:t.b.y+n.y*h},{x:t.b.x-n.x*h,y:t.b.y-n.y*h},{x:t.a.x-n.x*h,y:t.a.y-n.y*h}],m:{x:(t.a.x+t.b.x)/2,y:(t.a.y+t.b.y)/2}}}
-function trLab(t){const x=[];if(t.tipo!=='t')x.push(TRN[t.tipo]+(t.alt>0?' h='+mG(t.alt):''));else if(t.alt>0)x.push('h='+mG(t.alt));if(t.txt)x.push(t.txt);return x.join(' · ')}
+function trLab(t){const x=[];if(t.tipo==='n'){const v=t.nv||0;x.push('Nivel '+(v>0?'+':v<0?'-':'')+(Math.abs(v)/100).toFixed(2).replace('.',','))}else if(t.tipo==='c'){x.push('Techo'+(t.alt>0?' h='+mG(t.alt):''))}else if(t.tipo!=='t')x.push(TRN[t.tipo]+(t.alt>0?' h='+mG(t.alt):''));else if(t.alt>0)x.push('h='+mG(t.alt));if(t.txt)x.push(t.txt);return x.join(' · ')}
 function trPdf(t,X,Y,pl){const g=trGeo(t),P=g.pts.map(q=>[X(q),Y(q)]),f=n=>n.toFixed(1),path=P.map((q,i)=>`${f(q[0])} ${f(q[1])} ${i?'l':'m'}`).join('\n')+'\nh ';
   let o='0.2 0.05 0.12 RG 0.2 0.05 0.12 rg 0.9 w\n';
-  if(t.tipo==='t')o+='0.74 g\n'+path+'B\n';else{if(t.tipo==='b')o+='[3 2] 0 d\n';o+=path+'S\n[] 0 d\n'}
+  if(t.tipo==='t')o+='0.74 g\n'+path+'B\n';else if(t.tipo==='n'||t.tipo==='c'){o+=(t.tipo==='c'?'[4 2.5] 0 d\n':'')+'0.5 w\n'+f(X(t.a))+' '+f(Y(t.a))+' m '+f(X(t.b))+' '+f(Y(t.b))+' l S\n[] 0 d\n'}else{if(t.tipo==='b')o+='[3 2] 0 d\n';o+=path+'S\n[] 0 d\n'}
   const m=[X(g.m),Y(g.m)],e={x:g.m.x+g.n.x*g.h,y:g.m.y+g.n.y*g.h},q2=[X(e),Y(e)],hp=Math.hypot(q2[0]-m[0],q2[1]-m[1])||1,u2=[(q2[0]-m[0])/hp,(q2[1]-m[1])/hp],txt=[],hz=Math.abs(u2[0])>.5;
   const put=(s,size,line)=>{const hw=s.length*size*.25,off=hp+4;let x=m[0]+u2[0]*off,y=m[1]+u2[1]*off;if(hz){x+=Math.sign(u2[0])*hw;y-=line*7}else{y+=u2[1]*(size*.4+line*7)}txt.push([s,x,y-2.5,size,false,true])};
   put(mG(g.L),6.5,0);const lb=trLab(t);if(lb)put(lb,6,1);
@@ -470,10 +470,10 @@ function compute(room){
   for(let i=0;i<n;i++){P.push({x:x-ex*cum/tot,y:y-ey*cum/tot});x+=L[i]*d[i].x;y+=L[i]*d[i].y;cum+=L[i]}
   let area=0;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];area+=a.x*b.y-b.x*a.y}
   area=Math.abs(area)/2;const arcs=E.map(e=>e.arc||0),arcA=arcSegSum(P,arcs);area+=arcA;
-  let hueA=0;(room.huecos||[]).forEach(h=>{try{hueA+=hueCm(h).area}catch(_){}});const areaB=area;let pilA=0;{const cP={P,n};(room.pilares||[]).forEach(pl=>{try{pilA+=pilIn(P,pilPoly(cP,pl))}catch(_){}})}area=Math.max(0,area-hueA-pilA);
+  let hueA=0;(room.huecos||[]).forEach(h=>{try{hueA+=hueCm(h).area}catch(_){}});const areaB=area;let pilA=0;{const cP={P,n};(room.pilares||[]).forEach(pl=>{try{pilA+=pilIn(P,pilPoly(cP,pl))}catch(_){}})}const lowA=lowRegions(P,room.tramos,Math.max(0,area-hueA-pilA));area=Math.max(0,area-hueA-pilA-lowA);
   const lens=P.map((p,i)=>dist(p,P[(i+1)%n])),alen=lens.map((l,i)=>{const ai=arcInfo(l,arcs[i]);return ai?ai.len:l});
   const known=mCount>0&&un.length<=1;
-  return {P,L,lens,est:E.map((e,i)=>ecm[i]==null&&i!==solved),der:ecm.map((v,i)=>v!=null&&E[i].cm==null),solved,err:err0,known,hasScale:mCount>0||room.gs>0,area,areaB,hueA,pilA,perim:alen.reduce((a,b)=>a+b,0),arcs,alen,s,n,mCount};
+  return {P,L,lens,est:E.map((e,i)=>ecm[i]==null&&i!==solved),der:ecm.map((v,i)=>v!=null&&E[i].cm==null),solved,err:err0,known,hasScale:mCount>0||room.gs>0,area,areaB,hueA,pilA,lowA,perim:alen.reduce((a,b)=>a+b,0),arcs,alen,s,n,mCount};
 }
 function fmtM(cm){return (cm/100).toFixed(2).replace('.',',')+' m'}
 function parseVal(txt,unit){const v=parseFloat(String(txt).trim().replace(',','.'));if(!isFinite(v)||v<=0)return null;return unit==='m'?v*100:v}
@@ -630,17 +630,17 @@ function pilGhosts(p,r,c){try{if(!p||!c||!c.hasScale)return [];const cj=(p.conjs
   cj.rooms.forEach(rm=>{if(rm.id===r.id)return;(rm.pilares||[]).forEach(pl=>{const pg=pilPoly({P:rm.P,n:rm.P.length},pl);if(own.some(o=>pilIn(o,pg)>.5*Math.min(polyArea(o),polyArea(pg))))return;const loc=pg.map(inv);if(pilIn(c.P,loc)<1)return;out.push({pts:loc,from:rm.nombre})})});return out}catch(_){return []}}
 function pilVec(p,r){let ded=0;try{const cj=(p.conjs||[]).find(x=>x.rooms.some(z=>z.id===r.id));if(!cj)return 0;const me=cj.rooms.find(z=>z.id===r.id),mine=(me.pilares||[]).map(pl=>pilPoly({P:me.P,n:me.P.length},pl));
   cj.rooms.forEach(rm=>{if(rm.id===r.id)return;(rm.pilares||[]).forEach(pl=>{const pg=pilPoly({P:rm.P,n:rm.P.length},pl),A=polyArea(pg);if(mine.some(m=>pilIn(m,pg)>.5*Math.min(A,polyArea(m))))return;ded+=pilIn(me.P,pg)})})}catch(_){}return ded}
-function supPlanta(p){const rooms=[],escs=[],ext=[],extE=[];let util=0,esc=0,hf=0,ok=0,xs=0;
+function supPlanta(p){const rooms=[],escs=[],ext=[],extE=[];let util=0,esc=0,hf=0,ok=0,xs=0,low=0;
   p.rooms.forEach((r,i)=>{const c=compute(r),tx=exTipo(r),nm=r.nombre||((tx||'Habitación')+' '+(i+1));
     if(!(c.hasScale&&c.known)){(tx?ext:rooms).push({nm,v:null,tx,id:r.id});return}
     const v=m2r(Math.max(0,c.area-pilVec(p,r)));const ha=huecoAreas(r);
     if(tx){xs+=v;ext.push({nm,v,tx,id:r.id});ha.e.forEach(x=>{const w=m2r(x.v),t2=String(x.h.txt||'').trim();xs+=w;extE.push({nm:'Escalera'+(t2?' · '+t2:'')+' ('+nm+')',v:w})});return}
-    util+=v;ok++;rooms.push({nm,v,id:r.id});
+    util+=v;ok++;low+=c.lowA||0;rooms.push({nm,v,id:r.id});
     ha.e.forEach(x=>{const w=m2r(x.v),tx2=String(x.h.txt||'').trim();esc+=w;escs.push({nm:'Escalera'+(tx2?' · '+tx2:'')+' ('+nm+')',v:w})});
     ha.h.forEach(x=>{hf+=m2r(x.v)})});
-  return {rooms,escs,ext,extE,util:rd2(util),esc:rd2(esc),hf:rd2(hf),xs:rd2(xs),ok}}
+  return {rooms,escs,ext,extE,util:rd2(util),esc:rd2(esc),hf:rd2(hf),xs:rd2(xs),low:rd2(m2r(low)),ok}}
 function supLinea(p){const q=supPlanta(p);let s='';if(q.ok)s+='<div class="mut" style="margin-top:8px">Superficie útil '+fm2(q.util)+' m²'+(q.esc>0?' + escaleras '+fm2(q.esc)+' m² = <b>'+fm2(rd2(q.util+q.esc))+' m²</b>':'')+'</div>';
-  if(q.ext.some(x=>x.v!=null))s+='<div class="mut" style="margin-top:'+(q.ok?'2':'8')+'px">Exteriores (aparte): <b>'+fm2(q.xs)+' m²</b> en '+q.ext.length+(q.ext.length===1?' recinto':' recintos')+'</div>';return s}
+  if(q.low>0)s+='<div class="mut" style="margin-top:2px">Superficie con altura menor de 2,00 m (no computada): <b>'+fm2(q.low)+' m²</b></div>';if(q.ext.some(x=>x.v!=null))s+='<div class="mut" style="margin-top:'+(q.ok?'2':'8')+'px">Exteriores (aparte): <b>'+fm2(q.xs)+' m²</b> en '+q.ext.length+(q.ext.length===1?' recinto':' recintos')+'</div>';return s}
 function resumenPl(p){const n=p.rooms.length,q=supPlanta(p),nE=p.rooms.filter(isExt).length,nI=n-nE;if(!n)return 'Sin habitaciones todavía';
   return (nI?nI+(nI===1?' habitación':' habitaciones'):'')+(nE?(nI?' + ':'')+nE+(nE===1?' exterior':' exteriores'):'')+(q.ok?' · '+fm2(q.util)+' m²'+(q.esc>0?' + '+fm2(q.esc)+' m² escaleras = '+fm2(rd2(q.util+q.esc))+' m²':''):'')+(q.ext.some(x=>x.v!=null)?' · ext. '+fm2(q.xs)+' m²':'')}
 function vPlantas(){const e=C();
@@ -822,7 +822,7 @@ function croquizar(rid,linkTo,back){
   const unit=localStorage.getItem('planos_unit')==='cm'?'cm':'m';
   ov.innerHTML=`<div class="tb"><input id="czn" class="fd" type="text" style="flex:1;min-width:90px;padding:8px;font-size:16px" placeholder="Nombre de la habitación" value="${esc(cz.nombre)}"><input id="czh2" class="fd" type="text" inputmode="decimal" enterkeyhint="done" style="width:84px;padding:8px;font-size:16px" placeholder="Alt. techo m" value="${esc(cz.alt)}"><button class="sec" id="czU">↶</button><button class="sec" id="czmZ" title="Borrar elementos al toque" aria-label="Borrar elementos al toque">🗑</button><button class="sec" id="czx">✕</button><button id="czok" style="background:#fff;color:${VTXT}">✔ Hecho</button><button class="sec" id="czfd" title="Plegar o desplegar herramientas">▾</button></div>
   <div class="tb fd" id="czG" style="padding-top:0"><button class="sec" data-g="h">Habitación</button><button class="sec" data-g="o">Huecos</button><button class="sec" data-g="e">Elementos</button><select id="czTx" title="Tipo de recinto" style="font-size:15px;padding:7px;border-radius:8px;border:0;background:#fff;color:${VTXT}">${['int',...EXT_TIPOS].map(v=>`<option value="${v}" ${v===cz.tx?'selected':''}>${v==='int'?'Interior':v}</option>`).join('')}</select></div>
-  <div class="tb fd" id="czP" style="padding-top:0"><div data-p="h" style="display:contents"><button class="sec" id="czF">⌖ Ajustar</button><button class="sec" id="czQ">⊾ Recuadrar</button><button class="sec" id="czmN">＋ Nodo</button><button class="sec" id="czmQ">－ Nodo</button><button class="sec" id="czmV">⌒ Curva</button><button class="sec" id="czmL">↔ Medida total</button><button class="sec" id="czmM">▮ Muros</button><button class="sec" id="czmE">✎ Espesor</button><button class="sec" id="czmQs">🔢 Secuencia</button><button class="sec" id="czmQh">📐 Posicionar huecos</button><button class="sec" id="czb">Borrar</button></div><div data-p="o" style="display:none"><button class="sec" id="czmP">🚪 Puerta</button><button class="sec" id="czmF">🚪▯ Entrada con fijos</button><button class="sec" id="czmG">▥ Garaje seccional</button><button class="sec" id="czmC">⇄ Corredera</button><button class="sec" id="czmCD">⇄⇄ Corredera doble</button><button class="sec" id="czmX">⇉ Corredera ext.</button><button class="sec" id="czmD">🚪🚪 Doble</button><button class="sec" id="czmU">▯ Hueco</button><button class="sec" id="czmW">▭ Ventana</button><button class="sec" id="czmA">▤ Armario</button><button class="sec" id="czmY">⧉ Copiar hueco</button></div><div data-p="e" style="display:none"><button class="sec" id="czmI">■ Pilar</button><button class="sec" id="czmH">⬚ Escalera / hueco</button><button class="sec" id="czmS">🚿 Sanitarios</button><button class="sec" id="czmEn">▭ Encimera</button><button class="sec" id="czmAp">🍳 Aparatos</button><button class="sec" id="czmCa">🌀 Caracol</button><button class="sec" id="czmR">▬ Tabique / antepecho</button><button class="sec" id="czmT">✏ Notas</button><button class="sec" id="czmK">📍 Detalle</button></div></div>
+  <div class="tb fd" id="czP" style="padding-top:0"><div data-p="h" style="display:contents"><button class="sec" id="czF">⌖ Ajustar</button><button class="sec" id="czQ">⊾ Recuadrar</button><button class="sec" id="czmN">＋ Nodo</button><button class="sec" id="czmQ">－ Nodo</button><button class="sec" id="czmV">⌒ Curva</button><button class="sec" id="czmL">↔ Medida total</button><button class="sec" id="czmM">▮ Muros</button><button class="sec" id="czmE">✎ Espesor</button><button class="sec" id="czmQs">🔢 Secuencia</button><button class="sec" id="czmQh">📐 Posicionar huecos</button><button class="sec" id="czb">Borrar</button></div><div data-p="o" style="display:none"><button class="sec" id="czmP">🚪 Puerta</button><button class="sec" id="czmF">🚪▯ Entrada con fijos</button><button class="sec" id="czmG">▥ Garaje seccional</button><button class="sec" id="czmC">⇄ Corredera</button><button class="sec" id="czmCD">⇄⇄ Corredera doble</button><button class="sec" id="czmX">⇉ Corredera ext.</button><button class="sec" id="czmD">🚪🚪 Doble</button><button class="sec" id="czmU">▯ Hueco</button><button class="sec" id="czmW">▭ Ventana</button><button class="sec" id="czmA">▤ Armario</button><button class="sec" id="czmY">⧉ Copiar hueco</button></div><div data-p="e" style="display:none"><button class="sec" id="czmI">■ Pilar</button><button class="sec" id="czmH">⬚ Escalera / hueco</button><button class="sec" id="czmS">🚿 Sanitarios</button><button class="sec" id="czmEn">▭ Encimera</button><button class="sec" id="czmAp">🍳 Aparatos</button><button class="sec" id="czmCa">🌀 Caracol</button><button class="sec" id="czmR">▬ Tabique / antepecho</button><button class="sec" id="czmNv">〰 Desnivel suelo</button><button class="sec" id="czmTc">┅ Cambio techo</button><button class="sec" id="czmT">✏ Notas</button><button class="sec" id="czmK">📍 Detalle</button></div></div>
   <div class="tb fd" id="czSb" style="padding-top:0;display:none"><button class="sec" data-sn="wc">WC</button><button class="sec" data-sn="bide">Bidé</button><button class="sec" data-sn="lav">Lavabo</button><button class="sec" data-sn="ban">Bañera</button><button class="sec" data-sn="du">Plato de ducha</button></div>
   <div class="tb fd" id="czAb" style="padding-top:0;display:none"><button class="sec" data-ap="fr1">Fregadero 1</button><button class="sec" data-ap="fr2">Fregadero 2</button><button class="sec" data-ap="horn">Hornilla</button><button class="sec" data-ap="hno">Horno</button><button class="sec" data-ap="nev">Nevera</button><button class="sec" data-ap="lvv">Lavavajillas</button><button class="sec" data-ap="lvd">Lavadora</button><button class="sec" data-ap="sec">Secadora</button></div>
   <div class="tb fd" id="czCb" style="padding-top:0;display:none"><span id="czCt" style="color:#fff;font-size:14px;flex:1;min-width:150px">Toca un lado para curvarlo</span><input id="czCf" class="fd" type="text" inputmode="decimal" enterkeyhint="done" style="width:92px;padding:8px;font-size:16px" placeholder="Flecha"><button class="sec" id="czCs">Semicírculo</button><button class="sec" id="czCi">⇅ Invertir</button><button class="sec" id="czCr">Recto</button></div>
@@ -846,7 +846,8 @@ function croquizar(rid,linkTo,back){
   <div class="row"><button type="button" class="sec" id="czgr">✎ Dibujar recorrido</button><button type="button" class="sec" id="czgrc">⌒ Recorrido curvo</button><button type="button" class="sec" id="czgr0">Quitar recorrido</button></div><div class="mut" id="czgi"></div><div id="czgfl" style="margin-top:6px"></div></div>
   <div class="row"><input id="czgx" type="text" enterkeyhint="done" placeholder="Texto adicional (opcional)"></div>
   <div class="row"><button type="submit">Aceptar</button><button type="button" class="sec" id="czgq">Sin medidas</button><button type="button" class="red" id="czge">Eliminar</button><button type="button" class="sec" id="czgk">Cancelar</button></div></form></div>
-  <div id="czTr"><h3 id="czTrt">Tramo suelto</h3><div class="mut" id="czTrm" style="margin-bottom:6px">Tabique, antepecho o barandilla dentro de la habitación. No descuenta superficie.</div><form id="czTrf" autocomplete="off"><div class="row"><select id="czTrp"><option value="t">Tabique</option><option value="a">Antepecho</option><option value="b">Barandilla</option></select></div>
+  <div id="czTr"><h3 id="czTrt">Tramo suelto</h3><div class="mut" id="czTrm" style="margin-bottom:6px">Tabique, antepecho o barandilla dentro de la habitación. No descuenta superficie.</div><form id="czTrf" autocomplete="off"><div class="row"><select id="czTrp"><option value="t">Tabique</option><option value="a">Antepecho</option><option value="b">Barandilla</option><option value="n">Desnivel de suelo</option><option value="c">Cambio de altura de techo</option></select></div>
+  <div class="row" id="czTrz" style="display:none"><select id="czTrs"><option value="-">Más bajo (−)</option><option value="+">Más alto (+)</option></select><button type="button" class="sec" id="czTrsw" title="Cambiar el lado al que afecta">⇄ Cambiar lado</button></div>
   <div class="row"><input id="czTrl" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Longitud (m)"><input id="czTre" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Espesor (cm)"></div>
   <div class="row"><input id="czTrh" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Altura (m)"><input id="czTrx" type="text" enterkeyhint="done" placeholder="Texto (opcional)"></div>
   <div class="row"><button type="submit">Aceptar</button><button type="button" class="red" id="czTrd">Eliminar</button><button type="button" class="sec" id="czTrk">Cancelar</button></div></form></div>
@@ -893,7 +894,8 @@ function croquizar(rid,linkTo,back){
     if(cz.mode==='shu'){if(!cz.shu){if(!cz.room||!cz.room.edges.length){cz.mode='n';toast('Dibuja primero la habitación');return}cz.shu={edge:-1,run:false,i:0}}}else if(cz.shu){cz.shu=null;clearTimeout(cz.seqT);if(cz.sqR)cz.sqR.style.display='none';if(cz.sheet)closeSheet()}
     if(cz.sqB){seqBar();if(cz.shu)shuBar()}
     [['nodo','#czmN'],['quitar','#czmQ'],['caracol','#czmCa'],['curva','#czmV'],['puerta','#czmP'],['pfijo','#czmF'],['pgar','#czmG'],['pcorr','#czmC'],['pcdob','#czmCD'],['pcext','#czmX'],['phue','#czmU'],['tramo','#czmR'],['pdoble','#czmD'],['pilar','#czmI'],['hueco','#czmH'],['ventana','#czmW'],['armario','#czmA'],['copia','#czmY'],['larga','#czmL'],['muro','#czmM'],['esp','#czmE'],['nota','#czmT'],['det','#czmK'],['sanit','#czmS'],['enc','#czmEn'],['apar','#czmAp'],['seq','#czmQs'],['shu','#czmQh'],['supr','#czmZ']].forEach(([k,id])=>{const b=q(id);b.style.background=cz.mode===k?'#fff':'';b.style.color=cz.mode===k?VTXT:''});q('#czNb').style.display=cz.mode==='nota'?'flex':'none';q('#czCb').style.display=cz.mode==='curva'?'flex':'none';if(cz.mode!=='curva'){cz.cvE=-1;cz.cvH=-1}else curvaBar();q('#czSb').style.display=cz.mode==='sanit'?'flex':'none';q('#czAb').style.display=cz.mode==='apar'?'flex':'none';if(GM[cz.mode])showG(GM[cz.mode]);draw()}
-  q('#czmZ').onclick=()=>{setMode('supr');if(cz.mode==='supr')toast('Modo borrar: toca un elemento para quitarlo (↶ lo recupera). Vuelve a pulsar 🗑 para salir')};q('#czmN').onclick=()=>setMode('nodo');q('#czmQ').onclick=()=>setMode('quitar');q('#czmCa').onclick=()=>{if(cz.mode!=='caracol'&&(!cz.room||!compute(cz.room).hasScale)){toast('Primero mide algún lado para tener escala');return}setMode('caracol');if(cz.mode==='caracol')toast('Toca dentro de la habitación donde va el centro de la escalera de caracol')};q('#czmV').onclick=()=>{if(cz.mode!=='curva'&&(!cz.room||!cz.room.edges.length)){toast('Dibuja primero la habitación');return}setMode('curva');if(cz.mode==='curva')toast('Toca un lado y arrastra el punto azul para curvarlo')};q('#czmP').onclick=()=>setMode('puerta');q('#czmF').onclick=()=>setMode('pfijo');q('#czmG').onclick=()=>setMode('pgar');q('#czmC').onclick=()=>setMode('pcorr');q('#czmX').onclick=()=>setMode('pcext');q('#czmU').onclick=()=>setMode('phue');q('#czmR').onclick=()=>{if(cz.mode!=='tramo'&&(!cz.room||!compute(cz.room).hasScale)){toast('Primero mide algún lado para tener escala');return}setMode('tramo')};q('#czmD').onclick=()=>setMode('pdoble');q('#czmCD').onclick=()=>setMode('pcdob');q('#czmI').onclick=()=>setMode('pilar');q('#czmH').onclick=()=>setMode('hueco');q('#czmW').onclick=()=>setMode('ventana');q('#czmA').onclick=()=>setMode('armario');q('#czmY').onclick=()=>setMode('copia');q('#czmL').onclick=()=>setMode('larga');q('#czmM').onclick=()=>setMode('muro');q('#czmE').onclick=()=>setMode('esp');
+  q('#czmZ').onclick=()=>{setMode('supr');if(cz.mode==='supr')toast('Modo borrar: toca un elemento para quitarlo (↶ lo recupera). Vuelve a pulsar 🗑 para salir')};q('#czmN').onclick=()=>setMode('nodo');q('#czmQ').onclick=()=>setMode('quitar');q('#czmCa').onclick=()=>{if(cz.mode!=='caracol'&&(!cz.room||!compute(cz.room).hasScale)){toast('Primero mide algún lado para tener escala');return}setMode('caracol');if(cz.mode==='caracol')toast('Toca dentro de la habitación donde va el centro de la escalera de caracol')};q('#czmV').onclick=()=>{if(cz.mode!=='curva'&&(!cz.room||!cz.room.edges.length)){toast('Dibuja primero la habitación');return}setMode('curva');if(cz.mode==='curva')toast('Toca un lado y arrastra el punto azul para curvarlo')};q('#czmP').onclick=()=>setMode('puerta');q('#czmF').onclick=()=>setMode('pfijo');q('#czmG').onclick=()=>setMode('pgar');q('#czmC').onclick=()=>setMode('pcorr');q('#czmX').onclick=()=>setMode('pcext');q('#czmU').onclick=()=>setMode('phue');q('#czmNv').onclick=()=>{S.fmt.trT='n';cz._tv=1;if(cz.mode!=='tramo')q('#czmR').onclick();cz._tv=0;if(cz.mode==='tramo')toast('Traza con el dedo el límite del desnivel (de pared a pared) · se abre la ficha para dar el nivel')};q('#czmTc').onclick=()=>{S.fmt.trT='c';cz._tv=1;if(cz.mode!=='tramo')q('#czmR').onclick();cz._tv=0;if(cz.mode==='tramo')toast('Traza con el dedo el límite del cambio de techo · en la ficha das la altura medida desde el suelo')};
+  q('#czmR').onclick=()=>{if(!cz._tv&&(S.fmt.trT==='n'||S.fmt.trT==='c'))S.fmt.trT='t';cz._tv=0;if(cz.mode!=='tramo'&&(!cz.room||!compute(cz.room).hasScale)){toast('Primero mide algún lado para tener escala');return}setMode('tramo')};q('#czmD').onclick=()=>setMode('pdoble');q('#czmCD').onclick=()=>setMode('pcdob');q('#czmI').onclick=()=>setMode('pilar');q('#czmH').onclick=()=>setMode('hueco');q('#czmW').onclick=()=>setMode('ventana');q('#czmA').onclick=()=>setMode('armario');q('#czmY').onclick=()=>setMode('copia');q('#czmL').onclick=()=>setMode('larga');q('#czmM').onclick=()=>setMode('muro');q('#czmE').onclick=()=>setMode('esp');
   const updS=()=>ov.querySelectorAll('[data-sn]').forEach(b=>{b.style.background=b.dataset.sn===cz.sSub?'#fff':''});
   ov.querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>{cz.sSub=b.dataset.sn;updS()});
   q('#czmS').onclick=()=>{setMode('sanit');updS()};
@@ -914,7 +916,7 @@ function croquizar(rid,linkTo,back){
   function info(c){const el=q('#czi');let t='',cl='';
     if(cz.mode!=='n'){t=MH[cz.mode];if(cz.mode==='copia'&&CPSRC)t='Modo COPIAR HUECO · modelo: '+opLab(CPSRC,lmap())+' '+m2(CPSRC.w)+' m · toca un lado para colocar una copia · toca otro hueco para cambiar de modelo';if(cz.mode==='larga'&&cz.longA>=0)t='Medida TOTAL: toca el lado opuesto (paralelo al '+(cz.longA+1)+') o, para medir un lado completo, el último tramo alineado con él'}
     else if(!c.hasScale)t='Toca un lado para medir · arrastra un vértice para corregir · pellizca para zoom';
-    else{t='Superficie '+(c.area/1e4).toFixed(2).replace('.',',')+' m²'+(c.hueA>0?' (descontados '+(c.hueA/1e4).toFixed(2).replace('.',',')+' m² de huecos)':'')+' · Perímetro '+fmtM(c.perim);
+    else{t='Superficie '+(c.area/1e4).toFixed(2).replace('.',',')+' m²'+descTxt(c)+' · Perímetro '+fmtM(c.perim);
       if(c.known){t+=' · Cierre: '+c.err.toFixed(1).replace('.',',')+' cm';if(c.solved>=0)t+=' (lado '+(c.solved+1)+' calculado)';cl=c.err>TOL()?'warn':'ok';if(c.err>TOL())t+=' ⚠ revisa medidas'}
       else t+=' · faltan '+c.est.filter(Boolean).length+' lados'}
     if(cz.mode==='rec')t='Dibuja con el dedo el recorrido de la escalera, del arranque al final · toca sin arrastrar para cancelar';
@@ -985,8 +987,8 @@ function croquizar(rid,linkTo,back){
         if(cz.pSel===pi||(cz.piI===pi&&cz.piArm)){ctx.lineWidth=3;ctx.strokeStyle='#1565c0';shape();ctx.stroke()}});
       if(c.hasScale)pilGhosts(cz.planta,cz.room,c).forEach(g2=>{ctx.beginPath();g2.pts.forEach((q,i)=>{const s2=S2(q);i?ctx.lineTo(s2.x,s2.y):ctx.moveTo(s2.x,s2.y)});ctx.closePath();ctx.fillStyle='rgba(90,90,90,.55)';ctx.fill();ctx.save();ctx.setLineDash([4,3]);ctx.lineWidth=1.2;ctx.strokeStyle='#222';ctx.stroke();ctx.restore()});
       if(c.hasScale)(cz.room.dets||[]).forEach((d,di)=>{const s=S2(d);ctx.beginPath();ctx.arc(s.x,s.y,13,0,7);ctx.fillStyle=d.f?VERDE:'#888';ctx.fill();ctx.lineWidth=di===dSel?4:2;ctx.strokeStyle=di===dSel?'#1565c0':'#fff';ctx.stroke();ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(String(d.n),s.x,s.y+.5)});
-      (cz.room.tramos||[]).forEach((t,ti)=>{const g=trGeo(t),Z=g.pts.map(S2),sel=cz.mode==='tramo'&&cz.trSel===ti,kk=cz.tr.k*cz.view.z;ctx.save();ctx.beginPath();Z.forEach((q2,i)=>i?ctx.lineTo(q2.x,q2.y):ctx.moveTo(q2.x,q2.y));ctx.closePath();
-        if(t.tipo==='t'){ctx.fillStyle='#bdbdbd';ctx.fill()}ctx.lineWidth=sel?3:1.6;ctx.strokeStyle=sel?'#1565c0':'#5a0a33';if(t.tipo==='b')ctx.setLineDash([5,3]);ctx.stroke();ctx.restore();
+      (cz.room.tramos||[]).forEach((t,ti)=>{const g=trGeo(t),Z=(t.tipo==='n'||t.tipo==='c')?[S2(t.a),S2(t.b)]:g.pts.map(S2),sel=cz.mode==='tramo'&&cz.trSel===ti,kk=cz.tr.k*cz.view.z;ctx.save();ctx.beginPath();Z.forEach((q2,i)=>i?ctx.lineTo(q2.x,q2.y):ctx.moveTo(q2.x,q2.y));ctx.closePath();
+        if(t.tipo==='t'){ctx.fillStyle='#bdbdbd';ctx.fill()}ctx.lineWidth=sel?3:(t.tipo==='n'?.8:1.6);ctx.strokeStyle=sel?'#1565c0':'#5a0a33';if(t.tipo==='b'||t.tipo==='c')ctx.setLineDash([6,4]);ctx.stroke();ctx.restore();
         const m=S2(g.m),hpx=g.h*kk+7,lb=trLab(t),hz=Math.abs(g.n.x)>.5;ctx.save();ctx.font='11px system-ui';ctx.textAlign=hz?(g.n.x>0?'left':'right'):'center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.fillStyle='#444';const tx=mG(g.L),px=m.x+g.n.x*hpx,py=hz?m.y:m.y+g.n.y*(hpx+4);ctx.strokeText(tx,px,py);ctx.fillText(tx,px,py);
         if(lb){ctx.font='10px system-ui';const ly=hz?py+13:py+g.n.y*13;ctx.strokeText(lb,px,ly);ctx.fillText(lb,px,ly)}ctx.restore();
         if(cz.mode==='tramo'){[t.a,t.b].forEach(e2=>{const s2=S2(e2);ctx.beginPath();ctx.arc(s2.x,s2.y,6,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#e65100';ctx.stroke()})}});
@@ -1307,24 +1309,25 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
     if(!cz.moved){if(tm.k!=='n')openTrSheet(tm.i);draw();return}
     if(tm.k==='n'){if(dist(tm.a,tm.b)<15){draw();return}
       const b0=trAxis(c,tm.a,tm.b),ty=S.fmt.trT||'t';
-      pushUndo();const t={id:uid(),tipo:ty,a:{x:tm.a.x,y:tm.a.y},b:{x:b0.x,y:b0.y},esp:ty==='b'?5:espDef('tab')};trPar(c,t,tol);{const a2=trWall(c,t.a,t.b,tol),b2=trWall(c,t.b,a2,tol);t.a={x:a2.x,y:a2.y};t.b={x:b2.x,y:b2.y}}(R.tramos=R.tramos||[]).push(t);cz.dirty=true;draw();openTrSheet(R.tramos.length-1);return}
+      pushUndo();const t={id:uid(),tipo:ty,a:{x:tm.a.x,y:tm.a.y},b:{x:b0.x,y:b0.y},esp:(ty==='n'||ty==='c')?1:(ty==='b'?5:espDef('tab'))};if(ty==='c')t.alt=S.fmt.trH||240;trPar(c,t,tol);{const a2=trWall(c,t.a,t.b,tol),b2=trWall(c,t.b,a2,tol);t.a={x:a2.x,y:a2.y};t.b={x:b2.x,y:b2.y}}(R.tramos=R.tramos||[]).push(t);cz.dirty=true;draw();openTrSheet(R.tramos.length-1);return}
     const t=R.tramos[tm.i];
     if(tm.k==='m')trBody(c,t,tol);else{const o=tm.k==='a'?t.b:t.a;t[tm.k]=trWall(c,t[tm.k],o,tol)}
     cz.dirty=true;draw()}
-  function trTipoUI(){const tp=q('#czTrp').value;q('#czTrh').style.display=tp==='t'?'none':''}
+  function trTipoUI(){const tp=q('#czTrp').value,nc=tp==='n'||tp==='c';q('#czTrh').style.display=tp==='t'?'none':'';q('#czTre').style.display=nc?'none':'';q('#czTrz').style.display=nc?'flex':'none';q('#czTrs').style.display=tp==='n'?'':'none';q('#czTrh').placeholder=tp==='n'?'Desnivel (m) · vacío = 0,00':tp==='c'?'Altura de techo (m)':'Altura (m)';
+    q('#czTrm').textContent=tp==='n'?'Desnivel de suelo (línea continua fina). La cota vale para el lado donde sale la etiqueta (⇄ para cambiarlo); el otro lado queda a 0,00. No afecta a la superficie.':tp==='c'?'Cambio de altura de techo (línea discontinua). La altura se mide desde el suelo y vale para el lado de la etiqueta (⇄ para cambiarlo). Con menos de 2,00 m no computa como superficie útil.':'Tabique, antepecho o barandilla dentro de la habitación. No descuenta superficie.'}
   q('#czTrp').onchange=()=>{trTipoUI();q('#czTre').value=String(q('#czTrp').value==='b'?5:espDef('tab')).replace('.',',')};
-  function openTrSheet(i){const t=cz.room.tramos[i],g=trGeo(t);cz.trSheet=i;cz.trSel=i;q('#czTrp').value=t.tipo;q('#czTrl').value=mG(g.L);q('#czTre').value=String(Math.round(g.h*20)/10).replace('.',',');q('#czTrh').value=t.alt>0?mG(t.alt):'';q('#czTrx').value=t.txt||'';trTipoUI();
+  function openTrSheet(i){const t=cz.room.tramos[i],g=trGeo(t);cz.trSheet=i;cz.trSel=i;q('#czTrp').value=t.tipo;q('#czTrl').value=mG(g.L);q('#czTre').value=String(Math.round(g.h*20)/10).replace('.',',');q('#czTrh').value=t.tipo==='n'?(t.nv?mG(Math.abs(t.nv)):''):(t.alt>0?mG(t.alt):'');q('#czTrs').value=(t.nv>0)?'+':'-';q('#czTrx').value=t.txt||'';trTipoUI();
     q('#czTr').style.display='block';setTimeout(()=>{q('#czTrl').focus();q('#czTrl').select()},50);draw()}
   function closeTrSheet(){cz.trSheet=null;q('#czTr').style.display='none';q('#czTrl').blur();q('#czTre').blur();draw()}
   function applyTr(){const i=cz.trSheet;if(i==null)return;const R=cz.room,t=R.tramos[i],c=compute(R),g0=trGeo(t);
     const Ln=parseM(q('#czTrl').value);if(Ln==null){toast('Longitud no válida');return}
     pushUndo();t.tipo=q('#czTrp').value;const e=parseFloat(String(q('#czTre').value).replace(',','.'));t.esp=e>0?e:(t.tipo==='b'?5:espDef('tab'));
-    const a=parseM(q('#czTrh').value);if(t.tipo!=='t'&&a!=null)t.alt=a;else delete t.alt;const x=q('#czTrx').value.trim();if(x)t.txt=x;else delete t.txt;
+    const a=parseM(q('#czTrh').value);if(t.tipo==='n'){const raw=q('#czTrh').value.trim();if(raw&&a==null){toast('Desnivel no válido');return}t.nv=a==null?0:(q('#czTrs').value==='+'?a:-a);delete t.alt}else{delete t.nv;if(t.tipo!=='t'&&a!=null)t.alt=a;else delete t.alt}if(t.tipo==='c'&&a!=null)S.fmt.trH=a;if(t.tipo==='n'||t.tipo==='c')t.esp=1;const x=q('#czTrx').value.trim();if(x)t.txt=x;else delete t.txt;
     if(Math.abs(Ln-g0.L)>.05){const ta=ptDistPoly(t.a,c.P)<1.5,tb=ptDistPoly(t.b,c.P)<1.5;if(tb&&!ta)t.a={x:t.b.x-g0.d.x*Ln,y:t.b.y-g0.d.y*Ln};else t.b={x:t.a.x+g0.d.x*Ln,y:t.a.y+g0.d.y*Ln}}
     S.fmt.trT=t.tipo;cz.dirty=true;closeTrSheet()}
   q('#czTrf').addEventListener('submit',e=>{e.preventDefault();applyTr()});
   q('#czTrd').onclick=()=>{const i=cz.trSheet;if(i==null)return;pushUndo();cz.room.tramos.splice(i,1);cz.trSel=-1;cz.dirty=true;closeTrSheet()};
-  q('#czTrk').onclick=closeTrSheet;
+  q('#czTrk').onclick=closeTrSheet;q('#czTrsw').onclick=()=>{const i=cz.trSheet;if(i==null)return;pushUndo();const t=cz.room.tramos[i],a=t.a;t.a=t.b;t.b=a;cz.dirty=true;toast('Lado cambiado');draw()};
 
   function encWall(c,e,tol){for(let i=0;i<e.pts.length-1;i++){const A0=e.pts[i],B0=e.pts[i+1],L=dist(A0,B0);if(L<1)continue;const d={x:(B0.x-A0.x)/L,y:(B0.y-A0.y)/L},h=encW(e,i)/2;
       for(let k=0;k<c.n;k++){const A=c.P[k],B=c.P[(k+1)%c.n],len=dist(A,B)||1,ex=(B.x-A.x)/len,ey=(B.y-A.y)/len;if(Math.abs(d.x*ey-d.y*ex)>.06)continue;
@@ -3407,10 +3410,26 @@ function clipPoly(subj,clip){const sg=(()=>{let a=0;for(let i=0;i<clip.length;i+
     const inp=out;out=[];for(let j=0;j<inp.length;j++){const cu=inp[j],pv=inp[(j+inp.length-1)%inp.length];if(inn(cu)){if(!inn(pv))out.push(inter(pv,cu));out.push(cu)}else if(inn(pv))out.push(inter(pv,cu))}}
   return out}
 function pilIn(P,poly){const o=clipPoly(P,poly);return o.length>2?polyArea(o):0}
+function bndPos(P,q){let best=null;const n=P.length;for(let i=0;i<n;i++){const A=P[i],B=P[(i+1)%n],dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy||1;let u=((q.x-A.x)*dx+(q.y-A.y)*dy)/L2;u=Math.max(0,Math.min(1,u));const px=A.x+dx*u,py=A.y+dy*u,d=Math.hypot(q.x-px,q.y-py);if(!best||d<best.d)best={i,t:u,d,x:px,y:py}}return best}
+function bndVerts(n,a,b){const o=[];if(a.i===b.i&&b.t>=a.t)return o;let k=a.i;o.push((a.i+1)%n);for(let s=1;s<=n;s++){const e=(a.i+s)%n;if(e===b.i)break;o.push((e+1)%n)}return o}
+function lowRegions(P,tramos,roomA){const cs=(tramos||[]).filter(t=>t.tipo==='c'&&t.alt>0&&t.alt<200);if(!cs.length||P.length<3)return 0;
+  const n=P.length,near=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)<=8,used=new Array(cs.length).fill(false);let tot=0;
+  for(let s=0;s<cs.length;s++){if(used[s])continue;const grp=[s];used[s]=true;let ch=true;while(ch){ch=false;for(let k=0;k<cs.length;k++){if(used[k])continue;if(grp.some(g=>[cs[g].a,cs[g].b].some(p=>[cs[k].a,cs[k].b].some(q=>near(p,q))))){used[k]=true;grp.push(k);ch=true}}}
+    const segs=grp.map(g=>cs[g]),free=[];segs.forEach((t,ii)=>['a','b'].forEach(e=>{if(!segs.some((t2,jj)=>jj!==ii&&(near(t[e],t2.a)||near(t[e],t2.b))))free.push({ii,e})}));
+    let pts,closed=false,cur,left=segs.map((_,i)=>i);
+    if(free.length){const f0=free[0];cur=segs[f0.ii][f0.e==='a'?'b':'a'];pts=[segs[f0.ii][f0.e],cur];left=left.filter(i=>i!==f0.ii)}else{closed=true;pts=[segs[0].a,segs[0].b];cur=segs[0].b;left=left.filter(i=>i!==0)}
+    let guard=0;while(left.length&&guard++<50){const j=left.find(i=>near(segs[i].a,cur)||near(segs[i].b,cur));if(j===undefined)break;const o=near(segs[j].a,cur)?segs[j].b:segs[j].a;pts.push(o);cur=o;left=left.filter(i=>i!==j)}
+    const t0=segs[0],dx=t0.b.x-t0.a.x,dy=t0.b.y-t0.a.y,L=Math.hypot(dx,dy)||1,tp={x:(t0.a.x+t0.b.x)/2-dy/L*3,y:(t0.a.y+t0.b.y)/2+dx/L*3};
+    if(closed){const la=polyArea(pts);tot+=inPoly(tp,pts)?la:Math.max(0,roomA-la);continue}
+    const E0=pts[0],E1=pts[pts.length-1],b0=bndPos(P,E0),b1=bndPos(P,E1);if(!b0||!b1||b0.d>15||b1.d>15)continue;
+    const vf=bndVerts(n,b1,b0).map(k=>P[k]),vb=bndVerts(n,b0,b1).map(k=>P[k]).reverse(),cA=pts.concat(vf),cB=pts.concat(vb);
+    const ok=inPoly(tp,cA)?cA:(inPoly(tp,cB)?cB:null);if(ok)tot+=Math.min(polyArea(ok),roomA)}
+  return Math.min(tot,roomA)}
+function descTxt(c){const a=[];if(c.hueA>0)a.push((c.hueA/1e4).toFixed(2).replace('.',',')+' m² de huecos');if(c.pilA>0)a.push((c.pilA/1e4).toFixed(2).replace('.',',')+' m² de pilares');if(c.lowA>0)a.push((c.lowA/1e4).toFixed(2).replace('.',',')+' m² con altura menor de 2,00 m');return a.length?' (descontados '+a.join(', ')+')':''}
 function polyArea(P){let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p.x*q.y-q.x*p.y}return Math.abs(a)/2}
 function conjG(rm){const P=rm.P,n=P.length,lens=P.map((q,i)=>dist(q,P[(i+1)%n])),arcs=rm.edges.map(e=>e.arc||0),aB=polyArea(P)+arcSegSum(P,arcs),alen=lens.map((l,i)=>{const ai=arcInfo(l,arcs[i]);return ai?ai.len:l});
   return {r:{nombre:rm.nombre,edges:rm.edges,openings:rm.openings||[],pilares:rm.pilares||[],huecos:rm.huecos||[],tramos:rm.tramos||[],encs:rm.encs||[],apar:rm.apar||[],link:null},
-    c:{P,n,hasScale:true,known:true,est:P.map(()=>false),lens,arcs,alen,area:Math.max(0,aB-(rm.huecos||[]).reduce((a,h)=>a+hueGeo(null,h).area,0)-(rm.pilares||[]).reduce((a,pl)=>{try{return a+pilIn(P,pilPoly({P,n},pl))}catch(_){return a}},0)),areaB:aB,hueA:(rm.huecos||[]).reduce((a,h)=>a+hueGeo(null,h).area,0),perim:alen.reduce((a,b)=>a+b,0),err:0},tt:rm.edges.map(espOf)}}
+    c:{P,n,hasScale:true,known:true,est:P.map(()=>false),lens,arcs,alen,area:Math.max(0,aB-(rm.huecos||[]).reduce((a,h)=>a+hueGeo(null,h).area,0)-(rm.pilares||[]).reduce((a,pl)=>{try{return a+pilIn(P,pilPoly({P,n},pl))}catch(_){return a}},0)-lowRegions(P,rm.tramos,aB)),areaB:aB,hueA:(rm.huecos||[]).reduce((a,h)=>a+hueGeo(null,h).area,0),perim:alen.reduce((a,b)=>a+b,0),err:0},tt:rm.edges.map(espOf)}}
 function huecosPlanta(p){const a=[],b=[],hh=[];p.rooms.forEach(r=>{(r.openings||[]).forEach(o=>{if(r.link&&r.link.m==='door'&&r.link.ob===o.id)return;a.push(o)});(r.pilares||[]).forEach(x=>b.push(x));(r.huecos||[]).forEach(x=>hh.push(x))});
   return [cntOps(a,opLabelMap(p.rooms)),cntPil(b),cntHue(hh)].filter(Boolean).join(' · ')}
 function ptDistPoly(q,P){let d=1e9;for(let i=0;i<P.length;i++)d=Math.min(d,ptSegDist(q,P[i],P[(i+1)%P.length]));return d}
@@ -3459,7 +3478,7 @@ function fundirCalc(p,tol){
     return ids.map(id=>{const w=W[id],r=w.r,phi=Math.atan2(w.T.s,w.T.c),g0=lay.G[id];
       return {id,nombre:nm(id),uso:r.uso,P:w.P,edges:r.edges.map((e,i)=>({tipo:w.tp[i],esp:w.tt[i],arc:e.arc||0})),
         openings:(r.openings||[]).map(o=>Object.assign(JSON.parse(JSON.stringify(o)),(r.link&&r.link.m==='door'&&r.link.ob===o.id)?{dup:true}:{})),
-        pilares:(r.pilares||[]).map(pl=>{const q=solvePil(g0.c,pl),c=xf(w.T,{x:q.cx,y:q.cy});return {id:pl.id,x:c.x,y:c.y,w:pl.w,h:pl.h,rd:pl.rd,rot:(pl.rot||0)+phi,cons:[]}}),huecos:(r.huecos||[]).map(h=>{const q=hueGeo(g0.c,h);return {id:h.id,tipo:h.tipo,pel:h.pel,dir:h.dir,sen:h.sen,txt:h.txt,pts:q.pts.map(z=>xf(w.T,z)),arcs:q.arcs,rcArc:h.rcArc,car:h.car?Object.assign({},h.car,{a0:(+h.car.a0||0)+phi*180/Math.PI}):undefined,arr:q.arr?q.arr.map(z=>xf(w.T,z)):null,rec:q.st?q.st.path.map(z=>xf(w.T,z)):null,anc:h.anc,mes:h.mes}}),tramos:(r.tramos||[]).map(t=>({id:t.id,tipo:t.tipo,esp:t.esp,alt:t.alt,txt:t.txt,a:xf(w.T,t.a),b:xf(w.T,t.b)})),encs:(r.encs||[]).map(e=>({id:e.id,w:e.w,pts:e.pts.map(z=>xf(w.T,z))})),apar:(r.apar||[]).map(a=>{const z=xf(w.T,{x:a.x,y:a.y});return {id:a.id,t:a.t,w:a.w,d:a.d,txt:a.txt,x:z.x,y:z.y,a:(a.a||0)+phi}})}})};
+        pilares:(r.pilares||[]).map(pl=>{const q=solvePil(g0.c,pl),c=xf(w.T,{x:q.cx,y:q.cy});return {id:pl.id,x:c.x,y:c.y,w:pl.w,h:pl.h,rd:pl.rd,rot:(pl.rot||0)+phi,cons:[]}}),huecos:(r.huecos||[]).map(h=>{const q=hueGeo(g0.c,h);return {id:h.id,tipo:h.tipo,pel:h.pel,dir:h.dir,sen:h.sen,txt:h.txt,pts:q.pts.map(z=>xf(w.T,z)),arcs:q.arcs,rcArc:h.rcArc,car:h.car?Object.assign({},h.car,{a0:(+h.car.a0||0)+phi*180/Math.PI}):undefined,arr:q.arr?q.arr.map(z=>xf(w.T,z)):null,rec:q.st?q.st.path.map(z=>xf(w.T,z)):null,anc:h.anc,mes:h.mes}}),tramos:(r.tramos||[]).map(t=>({id:t.id,tipo:t.tipo,esp:t.esp,alt:t.alt,nv:t.nv,txt:t.txt,a:xf(w.T,t.a),b:xf(w.T,t.b)})),encs:(r.encs||[]).map(e=>({id:e.id,w:e.w,pts:e.pts.map(z=>xf(w.T,z))})),apar:(r.apar||[]).map(a=>{const z=xf(w.T,{x:a.x,y:a.y});return {id:a.id,t:a.t,w:a.w,d:a.d,txt:a.txt,x:z.x,y:z.y,a:(a.a||0)+phi}})}})};
   let notesOut=[];
   const hasNotes=ids.some(id=>{const r=lay.G[id].r;return !r.nOff&&(r.notes||[]).length});
   const build2=sel=>{const rooms=build(sel),W=mkW();notesOut=[];
@@ -3725,7 +3744,7 @@ async function dxfConj(id,geo){
   try{
   CJDS=conjDupSet(cj);
   const U=.01,asc=v=>String(v==null?'':v).normalize('NFC').replace(/Ø/g,'D').replace(/[^\x20-\xff]/g,'');
-  const LAY=[['MUROS',2],['INTERIOR',3],['EXTERIOR',9],['SECCIÓN',2],['CARPINTERÍA',4],['CARPINTERÍA_ref',7],['SANITARIOS',6],['MOBILIARIO',30],['PILARES',2],['ANTEPECHOS',8],['BARANDILLAS',8],['ESCALERAS',8],['HUECOS_FORJADO',5],['Textos',4],['Textos_sup',7]];
+  const LAY=[['MUROS',2],['INTERIOR',3],['EXTERIOR',9],['SECCIÓN',2],['CARPINTERÍA',4],['CARPINTERÍA_ref',7],['SANITARIOS',6],['MOBILIARIO',30],['PILARES',2],['ANTEPECHOS',8],['BARANDILLAS',8],['NIVELES',8],['TECHOS',8],['ESCALERAS',8],['HUECOS_FORJADO',5],['Textos',4],['Textos_sup',7]];
   if(geo)LAY.push(['CATASTRO_PARCELA',3],['CATASTRO_EDIFICIO',5],['CATASTRO_PARTES',8]);
   let out=[];const MAIN=out,w=(c,v)=>out.push(c+'\n'+v),f=n=>(Math.round(n*U*1e4)/1e4).toFixed(4);
   const poly=(lay,pts,cl,col)=>{if(!pts||pts.length<2)return;w(0,'POLYLINE');w(8,lay);if(col)w(62,col);w(66,1);w(70,cl?1:0);pts.forEach(q=>{w(0,'VERTEX');w(8,lay);w(10,f(q.x));w(20,f(-q.y));w(30,0)});w(0,'SEQEND');w(8,lay)};
@@ -3796,7 +3815,7 @@ async function dxfConj(id,geo){
       else if(s.leaf){line('CARPINTERÍA',s.leaf[0],s.leaf[1]);if(s.arc)polyArc('CARPINTERÍA',s.arc,s.leaf?s.leaf[0]:null)}
       if(!op.cid){const q={x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+10),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+10)};text('CARPINTERÍA_ref',q,6,opLab(op,LMAP)+' '+(op.w/100).toFixed(2).replace('.',','),0)}});
     (rm.pilares||[]).forEach(pp=>{const q=solvePil(c,pp);if(pp.rd)circle('PILARES',{x:q.cx,y:q.cy},pp.w/2);else PIL.push(q.corners)});
-    (rm.tramos||[]).forEach(t=>{const gt=trGeo(t);if(t.tipo==='t')WP.push(gt.pts);else poly(t.tipo==='a'?'ANTEPECHOS':'BARANDILLAS',gt.pts,true);const lb=trLab(t);if(lb)text('Textos',gt.m,6,lb,0)});
+    (rm.tramos||[]).forEach(t=>{const gt=trGeo(t);if(t.tipo==='t')WP.push(gt.pts);else if(t.tipo==='n'||t.tipo==='c')poly(t.tipo==='n'?'NIVELES':'TECHOS',[t.a,t.b],false);else poly(t.tipo==='a'?'ANTEPECHOS':'BARANDILLAS',gt.pts,true);const lb=trLab(t);if(lb)text('Textos',gt.m,6,lb,0)});
     (rm.encs||[]).forEach(e=>{const g=encGeo(e);if(g)poly('MOBILIARIO',g.poly,true)});
     (rm.apar||[]).forEach(a=>{const g=aparGeo(a);g.S.forEach(sh=>poly('MOBILIARIO',sh.p,!!sh.c));if(g.lab)text('Textos',g.c,5,g.lab,0)});
     (rm.huecos||[]).forEach(h=>{const gh=hueGeo(c,h),ly=h.tipo==='e'?'ESCALERAS':'HUECOS_FORJADO';if(h.car&&gh.st)circle(ly,gh.cen,h.car.R);else polyB(ly,bvs(gh.pts,gh.arcs),true);if(h.tipo!=='e')gh.pts.forEach(q=>line(ly,gh.cen,q));const ar=hueArrow(gh.arr);if(ar){line(ly,ar.l[0],ar.l[1]);poly(ly,ar.head,true)}
@@ -3863,7 +3882,7 @@ function abrirVisor(cfg){
           else if(s.leaf){ctx.lineWidth=2;pl(s.leaf);ctx.stroke();ctx.strokeStyle='#8a5a70';ctx.lineWidth=1;pl(s.arc);ctx.stroke()}}
         if(!skip&&!o.cid){const lp=Xp({x:s.A.x+s.d.x*(s.pos+s.w/2)+s.no.x*(s.t+9/V.k),y:s.A.y+s.d.y*(s.pos+s.w/2)+s.no.y*(s.t+9/V.k)});
           ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const lb=opLab(o,LM);ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(lb,lp.x,lp.y);ctx.fillStyle='#5a0a33';ctx.fillText(lb,lp.x,lp.y)}});
-      (g.r.tramos||[]).forEach(t=>{const z=trGeo(t);pl(z.pts,1);if(t.tipo==='t'){ctx.fillStyle='#bdbdbd';ctx.fill()}ctx.lineWidth=1.2;ctx.strokeStyle='#5a0a33';ctx.setLineDash(t.tipo==='b'?[4,3]:[]);ctx.stroke();ctx.setLineDash([])});
+      (g.r.tramos||[]).forEach(t=>{const z=trGeo(t);pl((t.tipo==='n'||t.tipo==='c')?[t.a,t.b]:z.pts,1);if(t.tipo==='t'){ctx.fillStyle='#bdbdbd';ctx.fill()}ctx.lineWidth=t.tipo==='n'?.6:1.2;ctx.strokeStyle='#5a0a33';ctx.setLineDash(t.tipo==='b'||t.tipo==='c'?[4,3]:[]);ctx.stroke();ctx.setLineDash([])});
       encCv(ctx,g.r.encs||[],Xp,-1);(g.r.apar||[]).forEach(a=>aparCv(ctx,a,Xp,V.k,false));
       (g.r.huecos||[]).forEach(h=>{const z=hueGeo(g.c,h),isE=h.tipo==='e';pl(z.Q||z.pts,1);ctx.fillStyle=isE?'rgba(214,170,90,.35)':'rgba(110,140,190,.30)';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=isE?'#8a5a1e':'#355c8a';ctx.stroke();
         if(z.st)stairCv(ctx,z.st,Xp);const ar=hueArrow(z.arr);if(ar){pl(ar.l,0);ctx.lineWidth=1.5;ctx.strokeStyle='#8a5a1e';ctx.stroke()}
@@ -4100,7 +4119,7 @@ function roomPage(e,p,r,idx,tot,imgs,ph){
   const fits=(n,rt)=>{const d=dimsO(rt);return d[0]*cmpt/n<=aw&&d[1]*cmpt/n<=ah},fitsC=(n,rt)=>{const d=dimsC(rt);return d[0]*cmpt/n<=aw&&d[1]*cmpt/n<=ah};let N=500,ROT=0;
   const fx=+S.fmt.escala;if(fx&&(fitsC(fx,0)||fitsC(fx,1))){N=fx;ROT=fitsC(fx,0)?0:1}else for(const n of [50,75,100,125,150,200,250,300,400,500]){if(fits(n,0)){N=n;ROT=0;break}if(fits(n,1)){N=n;ROT=1;break}}
   T(l3+'    Escala 1:'+N+' (A4)'+(ROT?' · plano girado 90°':''),40,756,10,false);
-  T('Superficie: '+(c.area/1e4).toFixed(2).replace('.',',')+' m²'+(c.hueA>0?' (descontados '+(c.hueA/1e4).toFixed(2).replace('.',',')+' m² de huecos)':'')+'   Perímetro: '+fmtM(c.perim)+(c.known?'   Error de cierre: '+c.err.toFixed(1).replace('.',',')+' cm':''),40,742,10,false);
+  T('Superficie: '+(c.area/1e4).toFixed(2).replace('.',',')+' m²'+descTxt(c)+'   Perímetro: '+fmtM(c.perim)+(c.known?'   Error de cierre: '+c.err.toFixed(1).replace('.',',')+' cm':''),40,742,10,false);
   o+='0.79 0.28 0.5 RG 1 w 40 734 m 555 734 l S\n';
   const k=cmpt/N,dO=dimsO(ROT),ox=(W-dO[0]*k)/2,oy=(H-zTop)+22+(ah-dO[1]*k)/2;
   const X=ROT?(q=>ox+(maxy-q.y)*k):(q=>ox+(q.x-minx)*k),Y=ROT?(q=>H-(oy+(q.x-minx)*k)):(q=>H-(oy+(q.y-miny)*k));
@@ -4362,6 +4381,7 @@ function supChunks(plantas){const pls=plantas.filter(p=>p.rooms&&p.rooms.length)
     items.push({k:'s',t:'Superficie útil de la planta'+(q.esc>0?' (sin escaleras)':''),v:fm2(q.util)+' m²',g:14});
     if(q.esc>0){items.push({k:'s',t:'Escaleras',v:fm2(q.esc)+' m²',g:13});items.push({k:'S',t:'Total planta (útil + escaleras)',v:fm2(rd2(q.util+q.esc))+' m²',g:18})}
     if(q.hf>0)items.push({k:'n',t:'Huecos de forjado descontados (no computan): '+fm2(q.hf)+' m²',g:12});
+    if(q.low>0)items.push({k:'n',t:'Superficie con altura libre menor de 2,00 m, no computada (ya descontada de la útil): '+fm2(q.low)+' m²',g:12});
     if(q.ext.length){items.push({k:'x',t:'Exteriores (terrazas, porches, balcones): aparte, no se suman al total',g:16});
       supOrden(p,q.ext).forEach(x=>items.push({k:'r',t:x.nm,v:x.v==null?'sin medir':fm2(x.v)+' m²',g:12,c:supCol(p,x.id)}));q.extE.forEach(x=>items.push({k:'r',t:x.nm,v:fm2(x.v)+' m²',g:12}));
       items.push({k:'s',t:'Superficie exterior de la planta',v:fm2(q.xs)+' m²',g:14})}});
@@ -4433,6 +4453,7 @@ function portadaResumen(e,x0,y0,w){
   rows.forEach(r=>{const q=r.q,nm=r.n.length>34?r.n.slice(0,33)+'.':r.n;T(nm,x0,y,8,false);
     T(q.ok?fm(q.util):'sin medir',cx[0],y,8,false,true);T(q.esc>0?fm(q.esc):'-',cx[1],y,8,false,true);T(q.xs>0?fm(q.xs):'-',cx[2],y,8,false,true);T(q.ok?fm(rd2(q.util+q.esc)):'-',cx[3],y,8,false,true);y-=rh});
   if(rows.length>1&&nOk){o+='0.5 G 0.4 w '+x0+' '+(y+rh-3)+' m '+(x0+w)+' '+(y+rh-3)+' l S\n0 G\n';T('TOTAL',x0,y,8,true);T(fm(rd2(tU)),cx[0],y,8,true,true);T(tE>0?fm(rd2(tE)):'-',cx[1],y,8,true,true);T(tX>0?fm(rd2(tX)):'-',cx[2],y,8,true,true);T(fm(rd2(tU+tE)),cx[3],y,8,true,true);y-=rh}
+  {let tl=0;(e.plantas||[]).forEach(p=>{if(p.rooms.length)tl+=supPlanta(p).low||0});if(tl>0){T('Superficie con altura libre menor de 2,00 m, no computada (ya descontada): '+fm(rd2(tl)),x0,y-1,7,false);y-=10}}
   T('Superficies provisionales del levantamiento. Documento de trabajo, no es material final.',x0,y-1,7,false);y-=10;
   return {o,h:y0-y+4}}
 function portadaPage(e,idx,tot,imgs,list){
