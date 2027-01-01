@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.12.0',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.12.2',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -2707,16 +2707,16 @@ function pasarCj(id){
   ov.querySelector('#pcok').onclick=()=>{const sel=new Set();ov.querySelectorAll('[data-i]').forEach(b=>{if(b.checked)sel.add(+b.dataset.i)});if(!sel.size){ov.remove();return}
     const snap={};p.rooms.forEach(r=>{snap[r.id]={esp:r.edges.map(e=>e.esp),tipo:r.edges.map(e=>e.tipo)}});
     const touched=new Set();out.forEach(d=>{if(!sel.has(d.ix))return;const r=p.rooms.find(x=>x.id===d.id);r.edges[d.i][d.k]=d.b;touched.add(r.id)});
-    touched.forEach(rid=>{const r=p.rooms.find(x=>x.id===rid);try{gdEspSync(p,{edges:snap[rid].esp.map(v=>({esp:v}))},r)}catch(e){console.error(e)}});
+    touched.forEach(rid=>{const r=p.rooms.find(x=>x.id===rid);if(r.gd)r.gd.def=true});
     let n=0;p.rooms.forEach(r=>{const s=snap[r.id];r.edges.forEach((e,i)=>{['esp','tipo'].forEach(k=>{if(e[k]!==s[k][i]){(r.hist=r.hist||[]).push({f:hoy(),i,k,a:s[k][i],b:e[k],o:cj.nombre});n++}})})});
-    save();if(psRL){psRL=false;guiaRelink(p)}ov.remove();render();toast('⬅ '+n+' cambio(s) pasados a las habitaciones')}}
+    save();ov.remove();render();toast('⬅ '+n+' cambio(s) pasados a las habitaciones')}}
 function verHist(id){const p=PL(),r=p.rooms.find(x=>x.id===id);if(!r||!(r.hist||[]).length)return;
   const ch={};r.hist.forEach(h=>{const key=h.i+'|'+h.k;(ch[key]=ch[key]||[]).push(h)});const keys=Object.keys(ch);
   const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:#0007;z-index:80;overflow:auto;padding:14px';document.body.appendChild(ov);
   ov.innerHTML='<div class="card"><h3>↶ Cambios de la conjunta · '+esc(r.nombre||'Habitación')+'</h3><p class="mut">Valor en bruto (el que tenía la habitación) y valor actual de cada lado cambiado.</p>'+
     keys.map((key,j)=>{const a=ch[key],f=a[0],l=a[a.length-1],cur=r.edges[f.i]?r.edges[f.i][f.k]:null;return '<div class="card" style="margin:6px 0"><b>Lado '+(f.i+1)+' · '+hlab(f.k)+'</b><div class="mut">En bruto: '+hfv(f.k,f.a)+' · actual: '+hfv(f.k,cur)+'<br>'+esc(l.o||'')+' · '+esc(fmtF(l.f))+'</div><button class="sec" data-r="'+j+'">↶ Volver a bruto</button></div>'}).join('')+
     '<button id="vhall">↶ Volver todo a bruto</button><button class="sec" id="vhx">Cerrar</button></div>';
-  const rev=ks=>{const old={edges:r.edges.map(e=>({esp:e.esp}))};ks.forEach(key=>{const f=ch[key][0];if(r.edges[f.i])r.edges[f.i][f.k]=f.a});r.hist=r.hist.filter(h=>!ks.includes(h.i+'|'+h.k));try{gdEspSync(p,old,r)}catch(e){console.error(e)}save();if(psRL){psRL=false;guiaRelink(p)}ov.remove();render();toast('↶ Valores en bruto recuperados')};
+  const rev=ks=>{ks.forEach(key=>{const f=ch[key][0];if(r.edges[f.i])r.edges[f.i][f.k]=f.a});r.hist=r.hist.filter(h=>!ks.includes(h.i+'|'+h.k));if(r.gd)r.gd.def=true;save();ov.remove();render();toast('↶ Valores en bruto recuperados')};
   ov.querySelector('#vhx').onclick=()=>ov.remove();ov.querySelector('#vhall').onclick=()=>{if(confirm('¿Volver todos los lados de «'+(r.nombre||'esta habitación')+'» a sus valores en bruto?'))rev(keys)};
   ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>rev([keys[+b.dataset.r]]))}
 
@@ -3671,15 +3671,15 @@ function fundirCalc(p,tol){
         if(Math.abs(dev)<=.05){if(a.tt[ea]!==b.tt[eb]||a.tp[ea]!==b.tp[eb])corr.push({k:'e',x,y,ea,eb,txt:lbl+' · pared compartida: espesor unificado a '+t+' cm'})}
         else if(Math.abs(dev)<=tolE){const mvNm=nm(ids[mvA?x:y]);corr.push(mvA?{k:'p',x:y,y:x,ea:eb,eb:ea,txt:lbl+' · pared compartida: desajuste de '+cm(dev)+(tolE>tol?' · se desplaza «'+mvNm+'» (menos medido)':'')}:{k:'p',x,y,ea,eb,txt:lbl+' · pared compartida: desajuste de '+cm(dev)+(tolE>tol?' · se desplaza «'+mvNm+'» (menos medido)':'')})}
         else if(Math.abs(dev)<=tol*4)warn.push(lbl+' · pared compartida con desajuste de '+cm(dev)+' (supera la tolerancia, no se corrige)')}
-      else{const gap=lo>fa.L?lo-fa.L:(hi<0?-hi:0);if(gap>80)return;const tolA=Math.max(tol,10);
-        if(Math.abs(off)>.05&&Math.abs(off)<=tolA){if(a.tp[ea]===b.tp[eb])corr.push({k:'a',x,y,ea,eb,txt:lbl+' · muros en línea, desfase de '+cm(off)+': se engrosa el más interior para igualar la cara exterior (las medidas interiores no cambian)'});
-          else warn.push(lbl+' · muros en línea de distinto tipo, desfase de '+cm(off)+' (no se corrige)')}
-        else if(Math.abs(off)>tolA&&Math.abs(off)<=tolA*4)warn.push(lbl+' · muros casi en línea, desfase de '+cm(off)+' (supera la tolerancia, no se corrige)')}}))}
+      else{const gap=lo>fa.L?lo-fa.L:(hi<0?-hi:0);if(gap>80)return;const tolA=Math.max(tol,10),offO=off+b.tt[eb]-a.tt[ea];
+        if(Math.abs(offO)>.05&&Math.abs(offO)<=tolA){if(a.tp[ea]===b.tp[eb])corr.push({k:'a',x,y,ea,eb,txt:lbl+' · muros en línea, desfase de '+cm(offO)+': se engrosa el más interior para igualar la cara exterior (las medidas interiores no cambian)'});
+          else warn.push(lbl+' · muros en línea de distinto tipo, desfase de '+cm(offO)+' (no se corrige)')}
+        else if(Math.abs(offO)>tolA&&Math.abs(offO)<=tolA*4)warn.push(lbl+' · muros casi en línea, desfase de '+cm(offO)+' (supera la tolerancia, no se corrige)')}}))}
   const sub=(W,id)=>{const out=new Set([id]);let ch=true;while(ch){ch=false;ids.forEach(j=>{const lk=W[j].r.link;if(!out.has(j)&&lk&&out.has(lk.to)){out.add(j);ch=true}})}return out};
   const aplicar=(W,c)=>{const a=W[ids[c.x]],b=W[ids[c.y]],fa=fr(a,c.ea),n=b.P.length,ix=[c.eb,(c.eb+1)%n];
     const off=i=>(b.P[i].x-fa.A.x)*fa.no.x+(b.P[i].y-fa.A.y)*fa.no.y,s=(off(ix[0])+off(ix[1]))/2;let dl=0;
     if(c.k==='p'||c.k==='e'){const t=Math.max(a.tt[c.ea],b.tt[c.eb]);a.tt[c.ea]=b.tt[c.eb]=t;if(a.tp[c.ea]==='muro'||b.tp[c.eb]==='muro')a.tp[c.ea]=b.tp[c.eb]='muro';if(c.k==='p')dl=t-s}
-    else if(c.k==='a'){const oa=a.tt[c.ea],ob=s+b.tt[c.eb];if(ob>oa)a.tt[c.ea]=Math.round(ob*10)/10;else b.tt[c.eb]=Math.round(oa*10)/10;return}
+    else if(c.k==='a'){const oa=a.tt[c.ea],ob=s+b.tt[c.eb];if(ob>oa)a.tt[c.ea]=Math.round(ob*10)/10;else b.tt[c.eb]=Math.round((oa-s)*10)/10;return}
     else dl=-s;
     if(!dl)return;const mv=sub(W,ids[c.y]);
     if(mv.has(ids[c.x]))ix.forEach(i=>{b.P[i]={x:b.P[i].x+fa.no.x*dl,y:b.P[i].y+fa.no.y*dl}});
