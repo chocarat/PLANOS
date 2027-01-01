@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.11.0',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.11.1',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -483,12 +483,14 @@ function compute(room){
     for(let i=0;i<n;i++)if(i!==k){sx+=L[i]*d[i].x;sy+=L[i]*d[i].y}
     L[k]=Math.max(1,-(sx*d[k].x+sy*d[k].y));solved=k}
   let ex=0,ey=0;for(let i=0;i<n;i++){ex+=L[i]*d[i].x;ey+=L[i]*d[i].y}
-  const err0=Math.hypot(ex,ey);
-  if(room.sq!==false&&err0>1e-9){const dvk=(room.gd&&room.gd.dv)||{};const w=L.map((l,i)=>(meas[i]||i===solved)?(room.noS?.001:((dvk[i]!=null&&Math.abs(dvk[i]-E[i].cm)<.05)?12:1)):40);let a=0,b=0,c2=0;
+  const err0=Math.hypot(ex,ey),ex0=ex,ey0=ey;
+  if(room.sq!==false&&err0>1e-9){const dvk=(room.gd&&room.gd.dv)||{};const w=L.map((l,i)=>(meas[i]||i===solved)?(room.noS?.001:((dvk[i]!=null&&Math.abs(dvk[i]-E[i].cm)<.05)?((room.gd.pin&&room.gd.pin[i])?1:12):1)):40);let a=0,b=0,c2=0;
     for(let i=0;i<n;i++){a+=w[i]*d[i].x*d[i].x;b+=w[i]*d[i].x*d[i].y;c2+=w[i]*d[i].y*d[i].y}
     const det=a*c2-b*b;
     if(Math.abs(det)>1e-9){const lx=(-c2*ex+b*ey)/det,ly=(b*ex-a*ey)/det,L2=L.map((l,i)=>l+w[i]*(d[i].x*lx+d[i].y*ly));
       if(L2.every(v=>v>=1)){for(let i=0;i<n;i++)L[i]=L2[i];ex=0;ey=0;for(let i=0;i<n;i++){ex+=L[i]*d[i].x;ey+=L[i]*d[i].y}}}}
+  let errM=err0;{const ds=[];for(let i=0;i<n;i++)if(ecm[i]!=null&&E[i].cm!=null&&room.gd&&room.gd.dv&&room.gd.dv[i]===E[i].cm)ds.push(d[i]);
+    if(ds.length>=2&&ds.some(u=>Math.abs(u.x*ds[0].y-u.y*ds[0].x)>.2))errM=0;else if(ds.length>=1){const u=ds[0];errM=Math.abs(ex0*u.y-ey0*u.x)}}
   const tot=L.reduce((a,b)=>a+b,0);
   const P=[];let x=0,y=0,cum=0;
   for(let i=0;i<n;i++){P.push({x:x-ex*cum/tot,y:y-ey*cum/tot});x+=L[i]*d[i].x;y+=L[i]*d[i].y;cum+=L[i]}
@@ -497,7 +499,7 @@ function compute(room){
   let hueA=0;(room.huecos||[]).forEach(h=>{try{hueA+=hueCm(h).area*hueFracRoom(P,n,arcs,h)}catch(_){}});const areaB=area;let pilA=0;{const cP={P,n};(room.pilares||[]).forEach(pl=>{try{pilA+=pilIn(P,pilPoly(cP,pl))}catch(_){}})}const lowA=lowRegions(P,room.tramos,Math.max(0,area-hueA-pilA));area=Math.max(0,area-hueA-pilA-lowA);
   const lens=P.map((p,i)=>dist(p,P[(i+1)%n])),alen=lens.map((l,i)=>{const ai=arcInfo(l,arcs[i]);return ai?ai.len:l});
   const known=mCount>0&&un.length<=1;
-  return {P,L,lens,est:E.map((e,i)=>ecm[i]==null&&i!==solved),der:ecm.map((v,i)=>v!=null&&E[i].cm==null),solved,err:err0,known,hasScale:mCount>0||room.gs>0,area,areaB,hueA,pilA,lowA,perim:alen.reduce((a,b)=>a+b,0),arcs,alen,s,n,mCount};
+  return {P,L,lens,est:E.map((e,i)=>ecm[i]==null&&i!==solved),der:ecm.map((v,i)=>v!=null&&E[i].cm==null),solved,err:err0,errM,known,hasScale:mCount>0||room.gs>0,area,areaB,hueA,pilA,lowA,perim:alen.reduce((a,b)=>a+b,0),arcs,alen,s,n,mCount};
 }
 function fmtM(cm){return (cm/100).toFixed(2).replace('.',',')+' m'}
 function parseVal(txt,unit){const v=parseFloat(String(txt).trim().replace(',','.'));if(!isFinite(v)||v<=0)return null;return unit==='m'?v*100:v}
@@ -820,8 +822,8 @@ function vPlanta(){const e=C(),p=PL();
   <div class="card"><h3>Planta boceto</h3><div class="mut">Calca muros y tabiques sobre un boceto (jpg o dibujado a mano) y genera los recintos ya enlazados. Después los vas midiendo uno a uno.${p.guia&&p.guia.T.length?'<br>'+p.guia.T.length+' tabiques · '+p.rooms.filter(r=>r.gd).length+' recinto(s) del boceto · '+p.rooms.filter(r=>r.gd&&r.gd.def).length+' medido(s)':''}</div><button class="big" style="margin-top:6px" onclick="guiaAbrir()">🗺 ${p.guia&&p.guia.T.length?'Abrir':'Crear'} planta boceto</button>${p.guia&&(p.guia.ex||[]).length?`<button class="sec" style="margin-top:6px" onclick="guiaRestaurar()">↺ Recuperar ${p.guia.ex.length} recinto(s) excluido(s)</button>`:''}</div>
   <div class="card"><h3>Habitaciones</h3><button class="big" onclick="croquizar()">✏ + Habitación (croquizar)</button>${p.rooms.length?`<button class="big" style="margin-top:6px" onclick="nuevaContigua()">＋ Habitación contigua</button><button class="sec big" style="margin-top:6px" onclick="verPlanta()">🗺 Ver planta completa</button>${p.rooms.length>1?`<button class="sec big" style="margin-top:6px" onclick="ordenUI(PL())">🧭 Orden sugerido · ancla</button>`:''}`:''}
   ${supLinea(p)}
-  ${p.rooms.map((r,i)=>{const c=compute(r);const t=c.hasScale?(c.known?(c.area/1e4).toFixed(2).replace('.',',')+' m² · cierre '+c.err.toFixed(1).replace('.',',')+' cm':'medidas incompletas'):'sin medir';
-    return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}${r.anc?' · <b>⚓ ANCLA</b>':''}${exTipo(r)?' · exterior ('+esc(exTipo(r).toLowerCase())+')':''}${cntAll(r,opLabelMap(p.rooms))?' · '+cntAll(r,opLabelMap(p.rooms)):''}</div>
+  ${p.rooms.map((r,i)=>{const c=compute(r);const t=c.hasScale?(c.known?(c.area/1e4).toFixed(2).replace('.',',')+' m² · cierre '+c.err.toFixed(1).replace('.',',')+' cm'+(c.errM!=null&&c.errM<c.err-.5?' (solo lo medido: '+c.errM.toFixed(1).replace('.',',')+' cm)':''):'medidas incompletas'):'sin medir';
+    return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}${r.anc?' · <b>⚓ ANCLA</b>'+(dvSides(r).length?' ⚠ lados derivados del boceto: '+dvSides(r).map(i=>i+1).join(', '):''):''}${exTipo(r)?' · exterior ('+esc(exTipo(r).toLowerCase())+')':''}${cntAll(r,opLabelMap(p.rooms))?' · '+cntAll(r,opLabelMap(p.rooms)):''}</div>
     <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="rafaga('${r.id}')" title="Fotos">📷</button>${(r.fotos||[]).length?`<button class="sec" onclick="galeria('${r.id}')">🖼 ${r.fotos.length}</button>`:''}<button class="sec" onclick="abrirEnlace('${r.id}')">🔗</button><button class="sec" onclick="anclaRec('${r.id}')" title="Ancla: este recinto manda">${r.anc?'⚓✔':'⚓'}</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button><button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
   ${fichasCard(p)}
   <div class="card"><h3>Planta conjunta</h3>${huecosPlanta(p)?`<div class="mut">Huecos de la planta (los compartidos cuentan una vez): ${huecosPlanta(p)}</div>`:''}<button class="big" style="margin-top:6px" onclick="fundirUI(PL())">🧩 Fundir planta</button>${(p.conjs||[]).map(cj=>`<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(cj.nombre)}</b><div class="mut">${fmtF(cj.fecha)} · ${cj.rooms.length} hab. · ${cj.pdf===false?'no va':'va'} en el PDF</div><button onclick="verConj('${cj.id}')">Abrir</button><button class="sec" onclick="rehacerConj('${cj.id}')">Rehacer</button><button class="sec" onclick="coordConj('${cj.id}')">🧭 Coordinar</button>${cj.bak?`<button class="sec" onclick="restaurarConj('${cj.id}')">↶ Deshacer coordinación</button>`:''}<button class="sec" onclick="dxfConj('${cj.id}')">📐 DXF</button>${(cj.parc&&parcOK(C()))?`<button class="sec" onclick="dxfConj('${cj.id}',true)">📐 DXF geo</button>`:''}<button class="sec" onclick="pdfConj('${cj.id}')">PDF ${cj.pdf===false?'✗':'✓'}</button><button class="sec" onclick="colorConj('${cj.id}')">🎨 ${cj.color?'Color: sí':'Color: no'}</button><button class="sec" onclick="cotasConj('${cj.id}')">📏 ${cj.cotas==='hab'?'Cotas: hab.':(cj.cotas==='ambas'?'Cotas: ambas':'Cotas: generales')}</button><button class="sec" onclick="renConj('${cj.id}')">✎</button><button class="red" onclick="delConj('${cj.id}')">✕</button></div>`).join('')}</div>
@@ -2055,6 +2057,13 @@ function gdGenerar(quiet){quiet=quiet===true;const p=gd.p,g=gd.g;gdChanged();con
       if(det){e.cm=Math.round(L*10)/10;dvm[i]=e.cm}else{if(dvm[i]!=null)e.cm=null;delete dvm[i]}})});
   const byT={};B.forEach((x,fi)=>{if(!x.b)return;Object.keys(x.b.runOf).forEach(tid=>{(byT[tid]=byT[tid]||[]).push({fi,run:x.b.runOf[tid]})})});
   const adj=[];Object.keys(byT).forEach(tid=>{const a=byT[tid];if(a.length===2&&a[0].fi!==a[1].fi){const t=g.T.find(q=>q.id===tid);adj.push({a:a[0],b:a[1],t,door:(t.d||[])[0]||null})}});
+  B.forEach(x=>{if(x.room&&x.room.gd)x.room.gd.pin={}});
+  adj.forEach(e=>{const A0=B[e.a.fi],B0=B[e.b.fi];if(!A0.b||!B0.b||!A0.room||!B0.room)return;const ia=e.a.run,ib=e.b.run,sa=A0.b.seq[ia],sb=B0.b.seq[ib];if(!sa||!sb||sa.step||sb.step)return;
+    if(sa.t.slice().sort().join()!==sb.t.slice().sort().join())return;
+    [[A0,ia,B0,ib],[B0,ib,A0,ia]].forEach(([X1,i1,X2,i2])=>{const r1=X1.room,r2=X2.room,e1=r1.edges[i1],e2=r2.edges[i2];if(!e1||!e2||!r1.gd||!r2.gd)return;
+      const d1=r1.gd.dv=r1.gd.dv||{},d2=r2.gd.dv||{};if(e1.cm!=null&&d1[i1]!==e1.cm)return;if(e2.cm==null||d2[i2]===e2.cm)return;
+      const V2=X1.b.V[(i1+1)%X1.b.m],Lsk=Math.hypot(V2.x-X1.b.V[i1].x,V2.y-X1.b.V[i1].y)*k;if(Math.abs(e2.cm-(e1.cm!=null?e1.cm:Lsk))>3)return;
+      e1.cm=e2.cm;d1[i1]=e2.cm;r1.gd.pin[i1]=true})});
   adj.forEach(e=>{if(!e.door)return;const a=B[e.a.fi],b=B[e.b.fi];if(!a.room||!b.room)return;const oa=a.room.openings.find(o=>o.gdid===e.door.id),ob=b.room.openings.find(o=>o.gdid===e.door.id);if(!oa||!ob||oa.ed||ob.ed)return;
     if(a.keep&&b.keep)return;let Pm,Sc;if(a.keep)[Pm,Sc]=[[a,oa],[b,ob]];else if(b.keep)[Pm,Sc]=[[b,ob],[a,oa]];else [Pm,Sc]=Math.abs(a.f.A)<=Math.abs(b.f.A)?[[a,oa],[b,ob]]:[[b,ob],[a,oa]];
     if(!Pm[0].keep)Pm[1].sw=0;if(!Sc[0].keep)Sc[1].sw=puertaMirror(Pm[1],true)});
@@ -3623,8 +3632,9 @@ function fundirCalc(p,tol){
       const ov=Math.min(fa.L,hi)-Math.max(0,lo),mid={x:(fb.A.x+fb.B.x)/2,y:(fb.A.y+fb.B.y)/2},off=(mid.x-fa.A.x)*fa.no.x+(mid.y-fa.A.y)*fa.no.y;
       const lbl=nm(ids[x])+' – '+nm(ids[y])+' (lados '+(ea+1)+' y '+(eb+1)+')';
       if(dot<0){if(ov<10)return;const t=Math.max(a.tt[ea],b.tt[eb]),dev=off-t;
+        const wa=roomW(a.r),wb=roomW(b.r),lo=Math.min(wa,wb),hi=Math.max(wa,wb),tolE=(lo<=.8&&hi>=lo*1.5)?Math.max(tol,30):tol,mvA=wa<wb;
         if(Math.abs(dev)<=.05){if(a.tt[ea]!==b.tt[eb]||a.tp[ea]!==b.tp[eb])corr.push({k:'e',x,y,ea,eb,txt:lbl+' · pared compartida: espesor unificado a '+t+' cm'})}
-        else if(Math.abs(dev)<=tol)corr.push({k:'p',x,y,ea,eb,txt:lbl+' · pared compartida: desajuste de '+cm(dev)});
+        else if(Math.abs(dev)<=tolE){const mvNm=nm(ids[mvA?x:y]);corr.push(mvA?{k:'p',x:y,y:x,ea:eb,eb:ea,txt:lbl+' · pared compartida: desajuste de '+cm(dev)+(tolE>tol?' · se desplaza «'+mvNm+'» (menos medido)':'')}:{k:'p',x,y,ea,eb,txt:lbl+' · pared compartida: desajuste de '+cm(dev)+(tolE>tol?' · se desplaza «'+mvNm+'» (menos medido)':'')})}
         else if(Math.abs(dev)<=tol*4)warn.push(lbl+' · pared compartida con desajuste de '+cm(dev)+' (supera la tolerancia, no se corrige)')}
       else{const gap=lo>fa.L?lo-fa.L:(hi<0?-hi:0);if(gap>80)return;const tolA=Math.max(tol,10);
         if(Math.abs(off)>.05&&Math.abs(off)<=tolA){if(a.tp[ea]===b.tp[eb])corr.push({k:'a',x,y,ea,eb,txt:lbl+' · muros en línea, desfase de '+cm(off)+': se engrosa el más interior para igualar la cara exterior (las medidas interiores no cambian)'});
