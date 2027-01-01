@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.12.2',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.13.0',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -114,7 +114,7 @@ function gridCv(ctx,pts,step,col,lw,ox,oy){if(!(step>3)||pts.length<3)return;con
   for(let x=ox+Math.ceil((a-ox)/step)*step;x<=c;x+=step){ctx.moveTo(x,b);ctx.lineTo(x,d)}for(let y=oy+Math.ceil((b-oy)/step)*step;y<=d;y+=step){ctx.moveTo(a,y);ctx.lineTo(c,y)}ctx.stroke();ctx.restore()}
 function chainIdx(from,to,n){const r=[];for(let i=(from+1)%n;i!==to;i=(i+1)%n)r.push(i);return r}
 function effCm(room){
-  const E=room.edges,n=E.length,cm=E.map(e=>e.cm);
+  const E=room.edges,n=E.length,cm=E.map(e=>e.aj!=null?e.aj:e.cm);
   (room.longs||[]).forEach(lg=>{
     if(lg.a>=n||lg.b>=n)return;
     if(lg.col){const ch=lg.c1||[];let fx=0,fr=0;ch.forEach(i=>{if(i>=n)return;if(cm[i]!=null)fx+=cm[i];else fr+=E[i].lenPx});
@@ -506,7 +506,7 @@ function parseVal(txt,unit){const v=parseFloat(String(txt).trim().replace(',','.
 
 let DIR=null;
 const hasDir=typeof window.showDirectoryPicker==='function';
-const FMT0={subcarpeta:true,intercambio:true,tol:5,escala:'auto',espMuro:30,espTab:10,puerta:'0,72',pAlt:'2,03',pilar:'0,30',tolF:5,tolAnc:1};
+const FMT0={subcarpeta:true,intercambio:true,tol:5,escala:'auto',espMuro:30,espTab:10,puerta:'0,72',pAlt:'2,03',pilar:'0,30',tolF:5,tolAnc:1,rawPdf:true};
 const TOL=()=>+S.fmt.tol||5;
 const L={via:['CL','AV','PZ','PS','CM','CR','UR','TR','RD','Otra'],elem:['Vivienda','Local','Oficina','Edificio','Nave','Terreno / solar','Otro']};
 const $=s=>document.querySelector(s);
@@ -824,7 +824,7 @@ function vPlanta(){const e=C(),p=PL();
   ${supLinea(p)}
   ${p.rooms.map((r,i)=>{const c=compute(r);const t=c.hasScale?(c.known?(c.area/1e4).toFixed(2).replace('.',',')+' m² · cierre '+c.err.toFixed(1).replace('.',',')+' cm'+(c.errM!=null&&c.errM<c.err-.5?' (solo lo medido: '+c.errM.toFixed(1).replace('.',',')+' cm)':''):'medidas incompletas'):'sin medir';
     return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}${r.anc?' · <b>⚓ ANCLA</b>'+(dvSides(r).length?' ⚠ lados derivados del boceto: '+dvSides(r).map(i=>i+1).join(', '):''):''}${exTipo(r)?' · exterior ('+esc(exTipo(r).toLowerCase())+')':''}${cntAll(r,opLabelMap(p.rooms))?' · '+cntAll(r,opLabelMap(p.rooms)):''}</div>
-    <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="rafaga('${r.id}')" title="Fotos">📷</button>${(r.fotos||[]).length?`<button class="sec" onclick="galeria('${r.id}')">🖼 ${r.fotos.length}</button>`:''}<button class="sec" onclick="abrirEnlace('${r.id}')">🔗</button><button class="sec" onclick="anclaRec('${r.id}')" title="Ancla: este recinto manda">${r.anc?'⚓✔':'⚓'}</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button>${(r.hist||[]).length?`<button class="sec" onclick="verHist('${r.id}')">↶ Cambios de la conjunta (${r.hist.length})</button>`:''}<button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
+    <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="rafaga('${r.id}')" title="Fotos">📷</button>${(r.fotos||[]).length?`<button class="sec" onclick="galeria('${r.id}')">🖼 ${r.fotos.length}</button>`:''}<button class="sec" onclick="abrirEnlace('${r.id}')">🔗</button><button class="sec" onclick="anclaRec('${r.id}')" title="Ancla: este recinto manda">${r.anc?'⚓✔':'⚓'}</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button>${((r.hist||[]).length||(r.bak||[]).length||r.pos)?`<button class="sec" onclick="verHist('${r.id}')">↶ Cambios de la conjunta (${(r.hist||[]).length+(r.bak||[]).length+(r.pos?1:0)})</button>`:''}<button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
   ${fichasCard(p)}
   <div class="card"><h3>Planta conjunta</h3>${huecosPlanta(p)?`<div class="mut">Huecos de la planta (los compartidos cuentan una vez): ${huecosPlanta(p)}</div>`:''}<button class="big" style="margin-top:6px" onclick="fundirUI(PL())">🧩 Fundir planta</button>${(p.conjs||[]).map(cj=>`<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(cj.nombre)}</b><div class="mut">${fmtF(cj.fecha)} · ${cj.rooms.length} hab. · ${cj.pdf===false?'no va':'va'} en el PDF</div><button onclick="verConj('${cj.id}')">Abrir</button><button class="sec" onclick="rehacerConj('${cj.id}')">Rehacer</button><button class="sec" onclick="pasarCj('${cj.id}')">⬅ Pasar a habitaciones</button><button class="sec" onclick="coordConj('${cj.id}')">🧭 Coordinar</button>${cj.bak?`<button class="sec" onclick="restaurarConj('${cj.id}')">↶ Deshacer coordinación</button>`:''}<button class="sec" onclick="dxfConj('${cj.id}')">📐 DXF</button>${(cj.parc&&parcOK(C()))?`<button class="sec" onclick="dxfConj('${cj.id}',true)">📐 DXF geo</button>`:''}<button class="sec" onclick="pdfConj('${cj.id}')">PDF ${cj.pdf===false?'✗':'✓'}</button><button class="sec" onclick="colorConj('${cj.id}')">🎨 ${cj.color?'Color: sí':'Color: no'}</button><button class="sec" onclick="cotasConj('${cj.id}')">📏 ${cj.cotas==='hab'?'Cotas: hab.':(cj.cotas==='ambas'?'Cotas: ambas':'Cotas: generales')}</button><button class="sec" onclick="renConj('${cj.id}')">✎</button><button class="red" onclick="delConj('${cj.id}')">✕</button></div>`).join('')}</div>
   <div class="card"><h3>Observaciones</h3><textarea id="obsl" data-t="k" data-k="obs">${esc(p.obs)}</textarea><button class="sec" onclick="dictar('obsl')">🎤 Dictar</button></div>
@@ -2694,30 +2694,53 @@ function cjDiffs(p,cj){const out=[],skip=[];cj.rooms.forEach(rm=>{const r=p.room
     if(e.esp!=null&&re.esp!=null&&Math.abs(e.esp-re.esp)>.05)out.push({id:r.id,i,k:'esp',a:re.esp,b:e.esp});
     if(e.tipo&&re.tipo&&e.tipo!==re.tipo)out.push({id:r.id,i,k:'tipo',a:re.tipo,b:e.tipo})})});return {out,skip}}
 const hfv=(k,v)=>k==='esp'?String(Math.round(v*10)/10).replace('.',',')+' cm':(v==='muro'?'muro':'tabique'),hlab=k=>k==='esp'?'espesor':'tipo';
+function cjShape(p,cj){const out=[],lay=layoutPlanta(p);cj.rooms.forEach(rm=>{const r=p.rooms.find(x=>x.id===rm.id);if(!r||r.edges.length!==rm.edges.length||rm.P.length!==r.edges.length)return;
+  const c=compute(r);if(!c.hasScale)return;const n=r.edges.length,Q=rm.P,L=[],ph=[];
+  for(let i=0;i<n;i++){const a=Q[i],b=Q[(i+1)%n];L.push(Math.hypot(b.x-a.x,b.y-a.y));ph.push(Math.atan2(b.y-a.y,b.x-a.x))}
+  let sx=0,sy=0;for(let i=0;i<n;i++){const d=ph[i]-r.edges[i].ang;sx+=L[i]*Math.cos(d);sy+=L[i]*Math.sin(d)}const th=Math.atan2(sy,sx),nrm=v=>{while(v>Math.PI)v-=2*Math.PI;while(v<-Math.PI)v+=2*Math.PI;return v};
+  const ang=ph.map(v=>nrm(v-th)),ch=[];
+  for(let i=0;i<n;i++){const cur=c.lens[i],dL=L[i]-cur,dA=nrm(ang[i]-r.edges[i].ang);if(Math.abs(dL)>.2||Math.abs(dA)>.002)ch.push({i,cur,nw:L[i],raw:r.edges[i].cm,dL,dA:dA*180/Math.PI})}
+  const pos={c:Math.cos(th),s:Math.sin(th),tx:Q[0].x,ty:Q[0].y},T0=lay.T[r.id],g0=lay.G[r.id];let posD=0,rotD=0;
+  if(T0&&g0){const q=xf(T0,g0.c.P[0]);posD=Math.hypot(q.x-Q[0].x,q.y-Q[0].y);rotD=nrm(th-Math.atan2(T0.s,T0.c))*180/Math.PI}
+  out.push({id:r.id,ang,L,pos,ch,posD,rotD})});return out}
 function pasarCj(id){
-  const p=PL(),cj=(p.conjs||[]).find(x=>x.id===id);if(!cj)return;const {out,skip}=cjDiffs(p,cj);
-  if(!out.length){alert('Los espesores y tipos de la conjunta coinciden con los de las habitaciones.'+(skip.length?'\n(No comparadas por haber cambiado sus lados: '+skip.join(', ')+')':''));return}
+  const p=PL(),cj=(p.conjs||[]).find(x=>x.id===id);if(!cj)return;const {out,skip}=cjDiffs(p,cj),sh=cjShape(p,cj).filter(s=>s.ch.length||s.posD>.3||Math.abs(s.rotD)>.05);
+  if(!out.length&&!sh.length){alert('La planta conjunta y las habitaciones coinciden en forma, posición, espesores y tipos.'+(skip.length?'\n(No comparadas por haber cambiado sus lados: '+skip.join(', ')+')':''));return}
   const nm=r=>r.nombre||'Habitación '+(p.rooms.indexOf(r)+1),by={};out.forEach((d,ix)=>{d.ix=ix;(by[d.id]=by[d.id]||[]).push(d)});
+  const ids=[...new Set(out.map(d=>d.id).concat(sh.map(s=>s.id)))],shBy={};sh.forEach(s=>shBy[s.id]=s);
+  const f1=v=>(Math.round(v*10)/10).toString().replace('.',','),sg=v=>(v>=0?'+':'−')+f1(Math.abs(v));
   const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:#0007;z-index:80;overflow:auto;padding:14px';document.body.appendChild(ov);
-  ov.innerHTML='<div class="card"><h3>⬅ Pasar la conjunta a las habitaciones</h3><p class="mut">Solo se copian espesores y tipo (muro/tabique) de cada lado. Tus medidas no se tocan. Los valores anteriores («en bruto») quedan guardados en cada habitación, en «↶ Cambios de la conjunta», y se pueden recuperar.</p>'+
-    Object.keys(by).map(rid=>{const r=p.rooms.find(x=>x.id===rid);return '<h3>'+(r.anc?'⚓ ':'')+esc(nm(r))+'</h3>'+by[rid].map(d=>'<label class="chk"><input type="checkbox" data-i="'+d.ix+'" checked><span>Lado '+(d.i+1)+' · '+hlab(d.k)+': '+hfv(d.k,d.a)+' → <b>'+hfv(d.k,d.b)+'</b></span></label>').join('')}).join('')+
+  ov.innerHTML='<div class="card"><h3>⬅ Pasar la conjunta a las habitaciones</h3><p class="mut">Se pasan forma y medidas ajustadas, posición en la planta, espesores y tipo de cada lado. Las medidas que tomaste (en bruto) no se borran: quedan guardadas y se muestran junto a las ajustadas. Todo se puede restaurar desde «↶ Cambios de la conjunta».</p>'+
+    ids.map(rid=>{const r=p.rooms.find(x=>x.id===rid),s=shBy[rid];let h='<h3>'+(r.anc?'⚓ ':'')+esc(nm(r))+'</h3>';
+      if(s&&s.ch.length)h+='<label class="chk"><input type="checkbox" data-s="'+rid+'" checked><span><b>Forma y medidas ajustadas</b> ('+s.ch.length+' lado(s))'+s.ch.map(d=>'<br>Lado '+(d.i+1)+': '+(d.raw!=null?'medido '+f1(d.raw)+' · ':'')+'ahora '+f1(d.cur)+' → <b>'+f1(d.nw)+'</b> ('+sg(d.dL)+' cm'+(Math.abs(d.dA)>.05?', ángulo '+sg(d.dA)+'°':'')+')'+((d.raw!=null&&Math.abs(d.nw-d.raw)>5)?' ⚠ revisar en obra':'')).join('')+'</span></label>';
+      if(s&&(s.posD>.3||Math.abs(s.rotD)>.05))h+='<label class="chk"><input type="checkbox" data-p="'+rid+'" checked><span><b>Posición en la planta</b>: se desplaza '+f1(s.posD)+' cm'+(Math.abs(s.rotD)>.05?' y gira '+sg(s.rotD)+'°':'')+'</span></label>';
+      return h+(by[rid]||[]).map(d=>'<label class="chk"><input type="checkbox" data-i="'+d.ix+'" checked><span>Lado '+(d.i+1)+' · '+hlab(d.k)+': '+hfv(d.k,d.a)+' → <b>'+hfv(d.k,d.b)+'</b></span></label>').join('')}).join('')+
     (skip.length?'<p class="mut">⚠ Sin comparar (han cambiado sus lados): '+esc(skip.join(', '))+'</p>':'')+
     '<button id="pcok">Pasar a las habitaciones</button><button class="sec" id="pcx">Cancelar</button></div>';
   ov.querySelector('#pcx').onclick=()=>ov.remove();
-  ov.querySelector('#pcok').onclick=()=>{const sel=new Set();ov.querySelectorAll('[data-i]').forEach(b=>{if(b.checked)sel.add(+b.dataset.i)});if(!sel.size){ov.remove();return}
-    const snap={};p.rooms.forEach(r=>{snap[r.id]={esp:r.edges.map(e=>e.esp),tipo:r.edges.map(e=>e.tipo)}});
-    const touched=new Set();out.forEach(d=>{if(!sel.has(d.ix))return;const r=p.rooms.find(x=>x.id===d.id);r.edges[d.i][d.k]=d.b;touched.add(r.id)});
-    touched.forEach(rid=>{const r=p.rooms.find(x=>x.id===rid);if(r.gd)r.gd.def=true});
+  ov.querySelector('#pcok').onclick=()=>{const sel=new Set(),shS=new Set(),poS=new Set();ov.querySelectorAll('[data-i]').forEach(b=>{if(b.checked)sel.add(+b.dataset.i)});ov.querySelectorAll('[data-s]').forEach(b=>{if(b.checked)shS.add(b.dataset.s)});ov.querySelectorAll('[data-p]').forEach(b=>{if(b.checked)poS.add(b.dataset.p)});
+    if(!sel.size&&!shS.size&&!poS.size){ov.remove();return}
+    const snap={};p.rooms.forEach(r=>{snap[r.id]={esp:r.edges.map(e=>e.esp),tipo:r.edges.map(e=>e.tipo)}});let nS=0,nP=0;
+    out.forEach(d=>{if(!sel.has(d.ix))return;const r=p.rooms.find(x=>x.id===d.id);r.edges[d.i][d.k]=d.b;if(r.gd)r.gd.def=true});
+    sh.forEach(s=>{const r=p.rooms.find(x=>x.id===s.id);if(!shS.has(s.id)&&!poS.has(s.id))return;
+      (r.bak=r.bak||[]).push({f:hoy(),o:cj.nombre,edges:r.edges.map(e=>({ang:e.ang,aj:e.aj,lenPx:e.lenPx})),pos:r.pos?Object.assign({},r.pos):null,sh:shS.has(s.id),po:poS.has(s.id)||shS.has(s.id)});if(r.bak.length>6)r.bak.shift();
+      if(shS.has(s.id)){r.edges.forEach((e,i)=>{e.ang=s.ang[i];e.aj=Math.round(s.L[i]*100)/100});nS++}
+      if(poS.has(s.id)||shS.has(s.id)){r.pos=s.pos;if(poS.has(s.id))nP++}
+      if(r.gd)r.gd.def=true});
     let n=0;p.rooms.forEach(r=>{const s=snap[r.id];r.edges.forEach((e,i)=>{['esp','tipo'].forEach(k=>{if(e[k]!==s[k][i]){(r.hist=r.hist||[]).push({f:hoy(),i,k,a:s[k][i],b:e[k],o:cj.nombre});n++}})})});
-    save();ov.remove();render();toast('⬅ '+n+' cambio(s) pasados a las habitaciones')}}
-function verHist(id){const p=PL(),r=p.rooms.find(x=>x.id===id);if(!r||!(r.hist||[]).length)return;
+    save();ov.remove();render();toast('⬅ Pasado: '+nS+' forma(s), '+nP+' posición(es), '+n+' espesor(es)/tipo(s)')}}
+function restaurarForma(id){const p=PL(),r=p.rooms.find(x=>x.id===id);if(!r||!(r.bak||[]).length)return;const b=r.bak.pop();
+  if(b.sh&&b.edges.length===r.edges.length)r.edges.forEach((e,i)=>{e.ang=b.edges[i].ang;if(b.edges[i].aj==null)delete e.aj;else e.aj=b.edges[i].aj;e.lenPx=b.edges[i].lenPx});
+  if(b.po){if(b.pos)r.pos=b.pos;else delete r.pos}save();render();toast('↶ Forma/posición anterior restaurada')}
+function soltarPos(id){const p=PL(),r=p.rooms.find(x=>x.id===id);if(!r||!r.pos)return;delete r.pos;save();render();toast('Posición soltada: vuelve a la colocación del boceto')}
+function verHist(id){const p=PL(),r=p.rooms.find(x=>x.id===id);if(!r||!((r.hist||[]).length||(r.bak||[]).length||r.pos))return;r.hist=r.hist||[];
   const ch={};r.hist.forEach(h=>{const key=h.i+'|'+h.k;(ch[key]=ch[key]||[]).push(h)});const keys=Object.keys(ch);
   const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:#0007;z-index:80;overflow:auto;padding:14px';document.body.appendChild(ov);
   ov.innerHTML='<div class="card"><h3>↶ Cambios de la conjunta · '+esc(r.nombre||'Habitación')+'</h3><p class="mut">Valor en bruto (el que tenía la habitación) y valor actual de cada lado cambiado.</p>'+
     keys.map((key,j)=>{const a=ch[key],f=a[0],l=a[a.length-1],cur=r.edges[f.i]?r.edges[f.i][f.k]:null;return '<div class="card" style="margin:6px 0"><b>Lado '+(f.i+1)+' · '+hlab(f.k)+'</b><div class="mut">En bruto: '+hfv(f.k,f.a)+' · actual: '+hfv(f.k,cur)+'<br>'+esc(l.o||'')+' · '+esc(fmtF(l.f))+'</div><button class="sec" data-r="'+j+'">↶ Volver a bruto</button></div>'}).join('')+
-    '<button id="vhall">↶ Volver todo a bruto</button><button class="sec" id="vhx">Cerrar</button></div>';
+    ((r.bak||[]).length?'<div class="card" style="margin:6px 0"><b>Forma y medidas ajustadas</b><div class="mut">'+r.bak.length+' versión(es) anterior(es) guardada(s). Última: '+esc(fmtF(r.bak[r.bak.length-1].f))+' · '+esc(r.bak[r.bak.length-1].o||'')+'</div><button class="sec" id="vhfo">↶ Restaurar la anterior</button></div>':'')+(r.pos?'<div class="card" style="margin:6px 0"><b>Posición en la planta fijada</b><div class="mut">Procede de la conjunta. Al soltarla, la habitación vuelve a la colocación del boceto.</div><button class="sec" id="vhps">Soltar posición</button></div>':'')+(keys.length?'<button id="vhall">↶ Volver todo a bruto</button>':'')+'<button class="sec" id="vhx">Cerrar</button></div>';
   const rev=ks=>{ks.forEach(key=>{const f=ch[key][0];if(r.edges[f.i])r.edges[f.i][f.k]=f.a});r.hist=r.hist.filter(h=>!ks.includes(h.i+'|'+h.k));if(r.gd)r.gd.def=true;save();ov.remove();render();toast('↶ Valores en bruto recuperados')};
-  ov.querySelector('#vhx').onclick=()=>ov.remove();ov.querySelector('#vhall').onclick=()=>{if(confirm('¿Volver todos los lados de «'+(r.nombre||'esta habitación')+'» a sus valores en bruto?'))rev(keys)};
+  ov.querySelector('#vhx').onclick=()=>ov.remove();const bf=ov.querySelector('#vhfo');if(bf)bf.onclick=()=>{ov.remove();restaurarForma(id)};const bp=ov.querySelector('#vhps');if(bp)bp.onclick=()=>{ov.remove();soltarPos(id)};const ba=ov.querySelector('#vhall');if(ba)ba.onclick=()=>{if(confirm('¿Volver todos los lados de «'+(r.nombre||'esta habitación')+'» a sus valores en bruto?'))rev(keys)};
   ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>rev([keys[+b.dataset.r]]))}
 
 // ===== Ancla y orden de cierre (v3.11.0) =====
@@ -2779,7 +2802,7 @@ function layoutPlanta(p){
   const G={};p.rooms.forEach(r=>{const g=roomGeo(r);if(g)G[r.id]=g});
   const ids=p.rooms.map(r=>r.id).filter(id=>G[id]),T={},linked=[];
   if(!ids.length)return {G,T,ids,loose:[]};
-  const AT=gdAnchorT(p,G);ids.forEach(id=>{if(AT[id])T[id]=AT[id]});
+  const AT=gdAnchorT(p,G);ids.forEach(id=>{if(AT[id])T[id]=AT[id]});ids.forEach(id=>{const ps=G[id].r.pos;if(ps&&ps.c!=null)T[id]={c:ps.c,s:ps.s,tx:ps.tx,ty:ps.ty}});
   if(!Object.keys(T).length)T[ids[0]]={c:1,s:0,tx:0,ty:0};
   let ch=true;
   while(ch){ch=false;ids.forEach(id=>{if(T[id])return;const lk=G[id].r.link;
@@ -3669,6 +3692,7 @@ function fundirCalc(p,tol){
       if(dot<0){if(ov<10)return;const t=Math.max(a.tt[ea],b.tt[eb]),dev=off-t;
         const wa=roomW(a.r),wb=roomW(b.r),lo=Math.min(wa,wb),hi=Math.max(wa,wb),tolE=(lo<=.8&&hi>=lo*1.5)?Math.max(tol,30):tol,mvA=wa<wb;
         if(Math.abs(dev)<=.05){if(a.tt[ea]!==b.tt[eb]||a.tp[ea]!==b.tp[eb])corr.push({k:'e',x,y,ea,eb,txt:lbl+' · pared compartida: espesor unificado a '+t+' cm'})}
+        else if(dev>.05&&a.tt[ea]+b.tt[eb]>=off-.05&&dev<=Math.max(tol,10)&&!(tolE>tol))corr.push({k:'u',x,y,ea,eb,txt:lbl+' · paredes solapadas '+cm(a.tt[ea]+b.tt[eb]-off)+': se unen en una sola de '+cm(off)+' de espesor'});
         else if(Math.abs(dev)<=tolE){const mvNm=nm(ids[mvA?x:y]);corr.push(mvA?{k:'p',x:y,y:x,ea:eb,eb:ea,txt:lbl+' · pared compartida: desajuste de '+cm(dev)+(tolE>tol?' · se desplaza «'+mvNm+'» (menos medido)':'')}:{k:'p',x,y,ea,eb,txt:lbl+' · pared compartida: desajuste de '+cm(dev)+(tolE>tol?' · se desplaza «'+mvNm+'» (menos medido)':'')})}
         else if(Math.abs(dev)<=tol*4)warn.push(lbl+' · pared compartida con desajuste de '+cm(dev)+' (supera la tolerancia, no se corrige)')}
       else{const gap=lo>fa.L?lo-fa.L:(hi<0?-hi:0);if(gap>80)return;const tolA=Math.max(tol,10),offO=off+b.tt[eb]-a.tt[ea];
@@ -3679,6 +3703,7 @@ function fundirCalc(p,tol){
   const aplicar=(W,c)=>{const a=W[ids[c.x]],b=W[ids[c.y]],fa=fr(a,c.ea),n=b.P.length,ix=[c.eb,(c.eb+1)%n];
     const off=i=>(b.P[i].x-fa.A.x)*fa.no.x+(b.P[i].y-fa.A.y)*fa.no.y,s=(off(ix[0])+off(ix[1]))/2;let dl=0;
     if(c.k==='p'||c.k==='e'){const t=Math.max(a.tt[c.ea],b.tt[c.eb]);a.tt[c.ea]=b.tt[c.eb]=t;if(a.tp[c.ea]==='muro'||b.tp[c.eb]==='muro')a.tp[c.ea]=b.tp[c.eb]='muro';if(c.k==='p')dl=t-s}
+    else if(c.k==='u'){const t2=Math.round(s*10)/10;a.tt[c.ea]=b.tt[c.eb]=t2;if(a.tp[c.ea]==='muro'||b.tp[c.eb]==='muro')a.tp[c.ea]=b.tp[c.eb]='muro';return}
     else if(c.k==='a'){const oa=a.tt[c.ea],ob=s+b.tt[c.eb];if(ob>oa)a.tt[c.ea]=Math.round(ob*10)/10;else b.tt[c.eb]=Math.round((oa-s)*10)/10;return}
     else dl=-s;
     if(!dl)return;const mv=sub(W,ids[c.y]);
@@ -4374,7 +4399,8 @@ function roomPage(e,p,r,idx,tot,imgs,ph){
     if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny}
     const fs=[fr,.5,.3,.7,.2,.8,.12,.88].filter((v,q,ar)=>ar.indexOf(v)===q),cds=[];
     [1,-1].forEach(sg=>fs.forEach(f=>{const fa=c.arcs[i],hp=arcH(c.lens[i],fa,f)*k,dd=sg>0?16+tt[i]*k+(fa>0?hp:0):10+(fa<0?hp:0);cds.push({x:ax+(bx-ax)*f+nx*sg*dd,y:ay+(by-ay)*f+ny*sg*dd})}));
-    const tx=(c.est[i]?'~':'')+fmtM(c.lens[i])+(c.arcs[i]?' (arco '+fmtM(c.alen[i])+')':''),pt=PLC(tx,9,cds);T(tx,pt.x,pt.y-3,9,false,true)}
+    const tx=(c.est[i]?'~':'')+fmtM(c.lens[i])+(c.arcs[i]?' (arco '+fmtM(c.alen[i])+')':''),pt=PLC(tx,9,cds);T(tx,pt.x,pt.y-3,9,false,true);
+      const ex2=r.edges[i];if(S.fmt.rawPdf!==false&&ex2.aj!=null&&ex2.cm!=null&&!(r.gd&&r.gd.dv&&r.gd.dv[i]===ex2.cm)&&Math.abs(ex2.aj-ex2.cm)>=.5){const t2='med. '+fmtM(ex2.cm),p2=PLC(t2,6,cds);o+='0.6 g\n';T(t2,p2.x,p2.y-2,6,false,true);o+='0.2 0.05 0.12 rg\n'}}
   (r.longs||[]).forEach(lg=>{const g=longGeom(c,lg);if(!g)return;const a={x:X(g.p1),y:Y(g.p1)},b={x:X(g.p2),y:Y(g.p2)};
     o+=`0.6 G 0.6 w [3 2] 0 d ${a.x.toFixed(1)} ${a.y.toFixed(1)} m ${b.x.toFixed(1)} ${b.y.toFixed(1)} l S [] 0 d\n0.45 g\n`;T(fmtM(lg.cm),(a.x+b.x)/2+6,(a.y+b.y)/2,8,false);o+='0 g\n'});
   if(c.hasScale)(r.dets||[]).forEach(d=>{const cx=X(d),cy=Y(d);o+='0.79 0.28 0.5 rg 0.2 0.05 0.12 RG 0.6 w\n'+circ(cx,cy,6.2)+'B\n1 g\n';T(String(d.n),cx,cy-2.5,7,true,true);o+='0.2 0.05 0.12 rg\n'});
@@ -4763,6 +4789,7 @@ function vAjustes(){const s=S.studio,t=s.tec,f=S.fmt;
   <div class="card"><h3>Técnico</h3>${ft('nombre','Técnico')}${ft('titulacion','Titulación','Arquitecto')}${ft('colegio','Colegio oficial')}${ft('colegiado','Nº de colegiado')}${ft('tel','Teléfono')}${ft('email','Email')}</div>
   <div class="card"><h3>Carpeta de guardado</h3>${hasDir?`<p class="mut">${DIR?'Carpeta actual: <b>'+esc(DIR.name)+'</b>. Los PDF se guardan aquí automáticamente.':'Sin carpeta elegida: los PDF se descargan.'}</p>
   <button onclick="elegirCarpeta()">📁 ${DIR?'Cambiar carpeta':'Elegir o crear carpeta'}</button>${DIR?'<button class="sec" onclick="quitarCarpeta()">Quitar</button>':''}
+  <label class="chk" style="border:0"><input type="checkbox" data-t="f" data-k="rawPdf" ${f.rawPdf!==false?'checked':''}>En las fichas, mostrar en gris la medida tomada cuando difiere de la ajustada</label>
   <label class="chk" style="border:0"><input type="checkbox" data-t="f" data-k="subcarpeta" ${f.subcarpeta?'checked':''}>Crear una subcarpeta por expediente (recomendado)</label>
   <label class="chk" style="border:0"><input type="checkbox" data-t="f" data-k="intercambio" ${f.intercambio!==false?'checked':''}>Intercambio de expedientes con la carpeta (subcarpeta «Intercambio») para compartirlos con otros dispositivos</label>`:'<p class="mut">Este navegador no permite elegir una carpeta. Los PDF se descargan.</p>'}</div>
   <div class="card"><h3>Copia de seguridad</h3><p class="mut">${DIR?'Con carpeta elegida, la copia se guarda en ella. «planos-autocopia.json» se actualiza sola al generar cada PDF y cada 10 min de uso; guarda los ajustes y la lista de expedientes (los datos de cada expediente están en su archivo de la subcarpeta Intercambio). Última: '+esc(localStorage.getItem('planos_ultimaCopia')||'ninguna'):'Elige una carpeta de guardado para activar la copia automática.'}</p><button onclick="exportar()">Exportar JSON</button><label style="display:inline-block;background:#e3e8ef;color:${VTXT};padding:11px 14px;border-radius:8px">Importar<input type="file" accept=".json" hidden onchange="importar(this)"></label></div>
