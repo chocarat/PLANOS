@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.10.4',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.10.5',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -625,9 +625,10 @@ function pilGhosts(p,r,c){try{if(!p||!c||!c.hasScale)return [];const cj=(p.conjs
   let cxl=0,cyl=0,cxc=0,cyc=0;for(let i=0;i<n;i++){cxl+=c.P[i].x;cyl+=c.P[i].y;cxc+=me.P[i].x;cyc+=me.P[i].y}cxl/=n;cyl/=n;cxc/=n;cyc/=n;
   let a=0,b=0;for(let i=0;i<n;i++){const x=c.P[i].x-cxl,y=c.P[i].y-cyl,x2=me.P[i].x-cxc,y2=me.P[i].y-cyc;a+=x*x2+y*y2;b+=x*y2-y*x2}
   const ph=Math.atan2(b,a),co=Math.cos(-ph),si=Math.sin(-ph),inv=q=>{const x=q.x-cxc,y=q.y-cyc;return {x:cxl+x*co-y*si,y:cyl+x*si+y*co}},fw=q=>{const x=q.x-cxl,y=q.y-cyl,c2=Math.cos(ph),s2=Math.sin(ph);return {x:cxc+x*c2-y*s2,y:cyc+x*s2+y*c2}};
-  let err=0;for(let i=0;i<n;i++){const f=fw(c.P[i]);err=Math.max(err,Math.hypot(f.x-me.P[i].x,f.y-me.P[i].y))}if(err>20)return [];
+  let err=0;for(let i=0;i<n;i++){const f=fw(c.P[i]);err=Math.max(err,Math.hypot(f.x-me.P[i].x,f.y-me.P[i].y))}if(err>40)return [];
+  let O=c.P;try{const oo=offsetPoly(c.P,r.edges.map(espOf),c.arcs);if(oo&&oo.length>2)O=oo}catch(_){}
   const own=(me.pilares||[]).map(pl=>pilPoly({P:me.P,n},pl)),out=[];
-  cj.rooms.forEach(rm=>{if(rm.id===r.id)return;(rm.pilares||[]).forEach(pl=>{const pg=pilPoly({P:rm.P,n:rm.P.length},pl);if(own.some(o=>pilIn(o,pg)>.5*Math.min(polyArea(o),polyArea(pg))))return;const loc=pg.map(inv);if(pilIn(c.P,loc)<1)return;out.push({pts:loc,from:rm.nombre})})});return out}catch(_){return []}}
+  cj.rooms.forEach(rm=>{if(rm.id===r.id)return;(rm.pilares||[]).forEach(pl=>{const pg=pilPoly({P:rm.P,n:rm.P.length},pl);if(own.some(o=>pilIn(o,pg)>.5*Math.min(polyArea(o),polyArea(pg))))return;const loc=pg.map(inv);if(pilIn(O,loc)<1)return;out.push({pts:loc,from:rm.nombre})})});return out}catch(_){return []}}
 function pilVec(p,r){let ded=0;try{const cj=(p.conjs||[]).find(x=>x.rooms.some(z=>z.id===r.id));if(!cj)return 0;const me=cj.rooms.find(z=>z.id===r.id),mine=(me.pilares||[]).map(pl=>pilPoly({P:me.P,n:me.P.length},pl));
   cj.rooms.forEach(rm=>{if(rm.id===r.id)return;(rm.pilares||[]).forEach(pl=>{const pg=pilPoly({P:rm.P,n:rm.P.length},pl),A=polyArea(pg);if(mine.some(m=>pilIn(m,pg)>.5*Math.min(A,polyArea(m))))return;ded+=pilIn(me.P,pg)})})}catch(_){}return ded}
 function supPlanta(p){const rooms=[],escs=[],ext=[],extE=[];let util=0,esc=0,hf=0,ok=0,xs=0,low=0;
