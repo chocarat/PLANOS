@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.11.1',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.11.2',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -2680,7 +2680,9 @@ function gdAnchorT(p,G){const T={};if(!p.guia||!(p.guia.N||[]).length||!(p.guia.
       const P=G[r.id].c.P,V=b.V.map(v=>({x:v.x*k,y:v.y*k}));if(P.length!==V.length)return;
       const n=P.length,mp={x:0,y:0},mv={x:0,y:0};P.forEach((q,i)=>{mp.x+=q.x/n;mp.y+=q.y/n;mv.x+=V[i].x/n;mv.y+=V[i].y/n});
       let cr=0,dt=0;P.forEach((q,i)=>{const a={x:q.x-mp.x,y:q.y-mp.y},c2={x:V[i].x-mv.x,y:V[i].y-mv.y};cr+=a.x*c2.y-a.y*c2.x;dt+=a.x*c2.x+a.y*c2.y});
-      const th=Math.atan2(cr,dt),c=Math.cos(th),s=Math.sin(th),t={c,s,tx:mv.x-(c*mp.x-s*mp.y),ty:mv.y-(s*mp.x+c*mp.y)};
+      let th=Math.atan2(cr,dt);{let sx=0,sy=0;for(let i=0;i<n;i++){const a=P[i],b2=P[(i+1)%n],v=V[i],w=V[(i+1)%n],L0=Math.hypot(b2.x-a.x,b2.y-a.y);if(L0<30)continue;const dd=Math.atan2(w.y-v.y,w.x-v.x)-Math.atan2(b2.y-a.y,b2.x-a.x);sx+=L0*Math.cos(dd);sy+=L0*Math.sin(dd)}
+        if(sx||sy){const th2=Math.atan2(sy,sx);if(Math.abs(Math.atan2(Math.sin(th2-th),Math.cos(th2-th)))<.1)th=th2}}
+      const c=Math.cos(th),s=Math.sin(th),t={c,s,tx:mv.x-(c*mp.x-s*mp.y),ty:mv.y-(s*mp.x+c*mp.y)};
       let mx=0;P.forEach((q,i)=>{mx=Math.max(mx,Math.hypot(c*q.x-s*q.y+t.tx-V[i].x,s*q.x+c*q.y+t.ty-V[i].y))});
       if(mx<=30)T[r.id]=t})}catch(e){console.error(e)}finally{gd=sv}
   return T}
