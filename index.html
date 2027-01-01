@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.10.7',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.10.8',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -381,8 +381,21 @@ function stairLayout(P,V,h){try{
         let tm=w*1.6;for(let k2=0;k2<outer.length-1;k2++){const r=segInter(best.I,far,outer[k2],outer[k2+1]);if(r&&r.t>1e-3&&r.u>=-1e-6&&r.u<=1+1e-6)tm=Math.min(tm,r.t*w*3)}
         addC(best.I,{x:best.I.x+u.x*tm,y:best.I.y+u.y*tm},steps)}}
     if(n>0)hu=tot/n}
+  let cutO=null,steps2=steps,edges2=edges,path2=V,head2=null;
+  if(h.vis==='c'&&h.sen!=='b'&&tot>0){try{
+    const fc=Math.max(.15,Math.min(.95,((+h.cutp>0?+h.cutp:55))/100)),q0=at(tot*fc),dd=d[q0.i],nn0=nl(dd),ca=Math.cos(.44),sa=Math.sin(.44),dc={x:nn0.x*ca-nn0.y*sa,y:nn0.x*sa+nn0.y*ca};
+    let nf={x:-dc.y,y:dc.x};if(nf.x*dd.x+nf.y*dd.y<0)nf={x:dc.y,y:-dc.x};
+    const sd=p=>(p.x-q0.p.x)*nf.x+(p.y-q0.p.y)*nf.y,big=w*6+3000,
+      split=(A,B,bef,aft)=>{const sA=sd(A),sB=sd(B);if(sA<=1e-6&&sB<=1e-6)bef.push([A,B]);else if(sA>=-1e-6&&sB>=-1e-6)aft.push([A,B]);else{const t=sA/(sA-sB),X={x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t};if(sA<0){bef.push([A,X]);aft.push([X,B])}else{aft.push([A,X]);bef.push([X,B])}}};
+    const lineS=clipSegPoly({x:q0.p.x-dc.x*big,y:q0.p.y-dc.y*big},{x:q0.p.x+dc.x*big,y:q0.p.y+dc.y*big},P).map(sg=>[{x:sg[0].x-dc.x*12,y:sg[0].y-dc.y*12},{x:sg[1].x+dc.x*12,y:sg[1].y+dc.y*12}]);
+    steps2=steps.filter(sg=>sd({x:(sg[0].x+sg[1].x)/2,y:(sg[0].y+sg[1].y)/2})<=0);
+    const eb=[],ea=[];edges.forEach(sg=>split(sg[0],sg[1],eb,ea));edges2=eb;
+    const ob=[],oa=[];for(let i=0;i<P.length;i++)split(P[i],P[(i+1)%P.length],ob,oa);
+    path2=V.slice(0,q0.i+1);path2.push({x:q0.p.x,y:q0.p.y});
+    const p1=path2.length>2?path2[path2.length-2]:path2[0],hd2=hueArrow([p1,q0.p]);head2=hd2?hd2.head:null;
+    cutO={line:lineS,dedge:ea,dout:oa}}catch(_){cutO=null;steps2=steps;edges2=edges;path2=V;head2=null}}
   const hd=hueArrow([V[m-1],V[m]]);
-  return {steps,edges,path:V,head:hd?hd.head:null,nt,hu,w,n,tot,fl:fli}
+  return {steps:steps2,edges:edges2,path:path2,head:cutO?head2:(hd?hd.head:null),nt,hu,w,n,tot,fl:fli,cut:cutO}
 }catch(_){return null}}
 function stairCv(ctx,st,T,sc){const k=sc||1;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   const seg=(arr,col,lw)=>{ctx.strokeStyle=col;ctx.lineWidth=lw*k;ctx.beginPath();arr.forEach(sg=>{const a=T(sg[0]),b=T(sg[1]);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)});ctx.stroke()};
@@ -390,11 +403,15 @@ function stairCv(ctx,st,T,sc){const k=sc||1;ctx.save();ctx.lineCap='round';ctx.l
   ctx.strokeStyle='#8a5a1e';ctx.lineWidth=2*k;ctx.beginPath();st.path.forEach((q,i)=>{const z=T(q);i?ctx.lineTo(z.x,z.y):ctx.moveTo(z.x,z.y)});ctx.stroke();
   if(st.head){ctx.beginPath();st.head.forEach((q,i)=>{const z=T(q);i?ctx.lineTo(z.x,z.y):ctx.moveTo(z.x,z.y)});ctx.closePath();ctx.fillStyle='#8a5a1e';ctx.fill()}
   const z0=T(st.path[0]);ctx.beginPath();ctx.arc(z0.x,z0.y,3*k,0,7);ctx.fillStyle='#8a5a1e';ctx.fill();
+  if(st.cut){const dr=(arr,col,lw,dash)=>{ctx.save();ctx.setLineDash(dash||[]);ctx.strokeStyle=col;ctx.lineWidth=lw*k;ctx.beginPath();arr.forEach(sg=>{const a=T(sg[0]),b=T(sg[1]);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)});ctx.stroke();ctx.restore()};
+    dr(st.cut.dout,'#fff',4);dr(st.cut.dout,'#8a5a1e',1.4,[6,4]);dr(st.cut.dedge,'rgba(138,90,30,.5)',1,[4,3]);dr(st.cut.line,'#5a0a33',1.6)}
   if(st.post&&st.post.r>0){const c0=T(st.post.c),c1=T({x:st.post.c.x+st.post.r,y:st.post.c.y}),rr=Math.hypot(c1.x-c0.x,c1.y-c0.y);ctx.beginPath();ctx.arc(c0.x,c0.y,rr,0,7);ctx.fillStyle='#3d3d3d';ctx.fill();ctx.lineWidth=1*k;ctx.strokeStyle='#000';ctx.stroke()}ctx.restore()}
 function stairPdf(st,X,Y){const f=n=>n.toFixed(1),sg=(arr,col,w)=>{let o=col+' RG '+w+' w\n';arr.forEach(s=>{o+=`${f(X(s[0]))} ${f(Y(s[0]))} m ${f(X(s[1]))} ${f(Y(s[1]))} l S\n`});return o};
   let o=sg(st.edges,'0.78 0.66 0.48',0.4)+sg(st.steps,'0.45 0.3 0.1',0.5);
   o+='0.55 0.35 0.1 RG 0.55 0.35 0.1 rg 1 w\n'+st.path.map((q,i)=>`${f(X(q))} ${f(Y(q))} ${i?'l':'m'}`).join('\n')+'\nS\n';
   if(st.head)o+=st.head.map((q,i)=>`${f(X(q))} ${f(Y(q))} ${i?'l':'m'}`).join('\n')+'\nh f\n';
+  if(st.cut){const sg2=(arr,col,w,dash)=>{let s=(dash?'['+dash+'] 0 d\n':'')+col+' RG '+w+' w\n';arr.forEach(q=>{s+=`${f(X(q[0]))} ${f(Y(q[0]))} m ${f(X(q[1]))} ${f(Y(q[1]))} l S\n`});return s+(dash?'[] 0 d\n':'')};
+    o+=sg2(st.cut.dout,'1 1 1',2.4)+sg2(st.cut.dout,'0.55 0.35 0.1',0.6,'3 2')+sg2(st.cut.dedge,'0.78 0.66 0.48',0.4,'2 2')+sg2(st.cut.line,'0.35 0.04 0.2',0.8)}
   if(st.post&&st.post.r>0){const cx=X(st.post.c),cy=Y(st.post.c),r=Math.abs(X({x:st.post.c.x+st.post.r,y:st.post.c.y})-cx),z=.5523*r;o+='0.24 g 0 G 0.5 w\n'+`${f(cx+r)} ${f(cy)} m ${f(cx+r)} ${f(cy+z)} ${f(cx+z)} ${f(cy+r)} ${f(cx)} ${f(cy+r)} c ${f(cx-z)} ${f(cy+r)} ${f(cx-r)} ${f(cy+z)} ${f(cx-r)} ${f(cy)} c ${f(cx-r)} ${f(cy-z)} ${f(cx-z)} ${f(cy-r)} ${f(cx)} ${f(cy-r)} c ${f(cx+z)} ${f(cy-r)} ${f(cx+r)} ${f(cy-z)} ${f(cx+r)} ${f(cy)} c h B\n`}
   return o}
 function hueGeo(c,h){
@@ -429,6 +446,13 @@ function huePdf(g,h,X,Y,pl){const f=n=>n.toFixed(1),P=g.pts.map(q=>[X(q),Y(q)]),
     txt.push([(g.est&&g.est[i]?'~':'')+(g.lens[i]/100).toFixed(2).replace('.',','),mx-nx*6,my-ny*6-2.5,6.5,false,true])});
   txt.push([hueLab(h)+(g.st&&g.st.nt>1?' · '+g.st.nt+' tramos':''),cx,cy+2,7,true,true],[(g.area/1e4).toFixed(2).replace('.',',')+' m2',cx,cy-6,6.5,false,true]);
   return {s:o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG 1 w\n',txt:pl?[]:txt}}
+function hueTouch(c,pts){const RQ=outlinePts(c.P,c.arcs);let cx=0,cy=0;pts.forEach(q=>{cx+=q.x;cy+=q.y});const ce={x:cx/pts.length,y:cy/pts.length};return inPoly(ce,RQ)||pts.some(q=>inPoly(q,RQ)||ptDistPoly(q,RQ)<=2)}
+function hueFrac(P,arcs,Q){const RQ=outlinePts(P,arcs);if(Q.every(q=>inPoly(q,RQ)||ptDistPoly(q,RQ)<=2))return 1;let a0=1e18,b0=1e18,a1=-1e18,b1=-1e18;Q.forEach(q=>{a0=Math.min(a0,q.x);b0=Math.min(b0,q.y);a1=Math.max(a1,q.x);b1=Math.max(b1,q.y)});
+  const st=Math.max(2,Math.sqrt((a1-a0)*(b1-b0)/8000));let nq=0,nb=0;for(let x=a0+st/2;x<a1;x+=st)for(let y=b0+st/2;y<b1;y+=st){const z={x,y};if(inPoly(z,Q)){nq++;if(inPoly(z,RQ))nb++}}return nq?nb/nq:1}
+const HFC=new Map();
+function hueFracRoom(P,n,arcs,h){if(h.car||h.pts)return 1;const k=[h.id,h.x,h.y,JSON.stringify(h.cons||[]),(h.edges||[]).map(e=>e.cm+'|'+e.ang).join(),P.map(z=>z.x.toFixed(1)+','+z.y.toFixed(1)).join(';')].join('#');if(HFC.has(k))return HFC.get(k);
+  let f=1;try{const g=hueGeo({P,n,arcs},Object.assign({},h,{rec:undefined}));f=hueFrac(P,arcs,g.Q||g.pts)}catch(_){}if(HFC.size>300)HFC.clear();HFC.set(k,f);return f}
+function hueAreaIn(P,arcs,h){const g=hueGeo(null,h);return g.area*hueFrac(P,arcs,g.Q||g.pts)}
 function hueInside(c,pts){const RQ=outlinePts(c.P,c.arcs);return pts.every(q=>inPoly(q,RQ)||ptDistPoly(q,RQ)<=2)}
 function cntHue(hs){const g={};(hs||[]).forEach(h=>{const k=h.tipo==='e'?'Escalera'+(String(h.pel||'').trim()?' ('+String(h.pel).trim()+' pel.)':''):'Hueco de forjado';g[k]=(g[k]||0)+1});const k=Object.keys(g);return k.length?k.map(x=>x+' x'+g[x]).join(', '):''}
 const TRN={t:'Tabique',a:'Antepecho',b:'Barandilla',n:'Desnivel',c:'Techo'};
@@ -470,7 +494,7 @@ function compute(room){
   for(let i=0;i<n;i++){P.push({x:x-ex*cum/tot,y:y-ey*cum/tot});x+=L[i]*d[i].x;y+=L[i]*d[i].y;cum+=L[i]}
   let area=0;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];area+=a.x*b.y-b.x*a.y}
   area=Math.abs(area)/2;const arcs=E.map(e=>e.arc||0),arcA=arcSegSum(P,arcs);area+=arcA;
-  let hueA=0;(room.huecos||[]).forEach(h=>{try{hueA+=hueCm(h).area}catch(_){}});const areaB=area;let pilA=0;{const cP={P,n};(room.pilares||[]).forEach(pl=>{try{pilA+=pilIn(P,pilPoly(cP,pl))}catch(_){}})}const lowA=lowRegions(P,room.tramos,Math.max(0,area-hueA-pilA));area=Math.max(0,area-hueA-pilA-lowA);
+  let hueA=0;(room.huecos||[]).forEach(h=>{try{hueA+=hueCm(h).area*hueFracRoom(P,n,arcs,h)}catch(_){}});const areaB=area;let pilA=0;{const cP={P,n};(room.pilares||[]).forEach(pl=>{try{pilA+=pilIn(P,pilPoly(cP,pl))}catch(_){}})}const lowA=lowRegions(P,room.tramos,Math.max(0,area-hueA-pilA));area=Math.max(0,area-hueA-pilA-lowA);
   const lens=P.map((p,i)=>dist(p,P[(i+1)%n])),alen=lens.map((l,i)=>{const ai=arcInfo(l,arcs[i]);return ai?ai.len:l});
   const known=mCount>0&&un.length<=1;
   return {P,L,lens,est:E.map((e,i)=>ecm[i]==null&&i!==solved),der:ecm.map((v,i)=>v!=null&&E[i].cm==null),solved,err:err0,known,hasScale:mCount>0||room.gs>0,area,areaB,hueA,pilA,lowA,perim:alen.reduce((a,b)=>a+b,0),arcs,alen,s,n,mCount};
@@ -619,7 +643,7 @@ async function addFach(inp){try{for(const f of [...inp.files]){const r=await red
 function delFach(i){C().fachadas.splice(i,1);save();render()}
 function moveFach(i,d){const f=C().fachadas,j=i+d;if(j<0||j>=f.length)return;[f[i],f[j]]=[f[j],f[i]];save();render()}
 const m2r=x=>Math.round(x/100)/100,rd2=v=>Math.round(v*100)/100,fm2=v=>v.toFixed(2).replace('.',',');
-function huecoAreas(r){const a={e:[],h:[]};(r.huecos||[]).forEach(h=>{try{const v=hueCm(h).area;(h.tipo==='e'?a.e:a.h).push({h,v})}catch(_){}});return a}
+function huecoAreas(r,c0){const c=c0||compute(r),a={e:[],h:[]};(r.huecos||[]).forEach(h=>{try{const v=hueCm(h).area*hueFracRoom(c.P,c.n,c.arcs,h);(h.tipo==='e'?a.e:a.h).push({h,v})}catch(_){}});return a}
 function pilGhosts(p,r,c){try{if(!p||!c||!c.hasScale)return [];const cj=(p.conjs||[]).find(x=>x.rooms.some(z=>z.id===r.id));if(!cj)return [];const me=cj.rooms.find(z=>z.id===r.id),n=c.P.length;if(!me||me.P.length!==n)return [];
   const sig=cj.rooms.map(z=>(z.pilares||[]).length).join(',');if(!sig.replace(/[0,]/g,''))return [];
   let cxl=0,cyl=0,cxc=0,cyc=0;for(let i=0;i<n;i++){cxl+=c.P[i].x;cyl+=c.P[i].y;cxc+=me.P[i].x;cyc+=me.P[i].y}cxl/=n;cyl/=n;cxc/=n;cyc/=n;
@@ -634,7 +658,7 @@ function pilVec(p,r){let ded=0;try{const cj=(p.conjs||[]).find(x=>x.rooms.some(z
 function supPlanta(p){const rooms=[],escs=[],ext=[],extE=[];let util=0,esc=0,hf=0,ok=0,xs=0,low=0;
   p.rooms.forEach((r,i)=>{const c=compute(r),tx=exTipo(r),nm=r.nombre||((tx||'Habitación')+' '+(i+1));
     if(!(c.hasScale&&c.known)){(tx?ext:rooms).push({nm,v:null,tx,id:r.id});return}
-    const v=m2r(Math.max(0,c.area-pilVec(p,r)));const ha=huecoAreas(r);
+    const v=m2r(Math.max(0,c.area-pilVec(p,r)));const ha=huecoAreas(r,c);
     if(tx){xs+=v;ext.push({nm,v,tx,id:r.id});ha.e.forEach(x=>{const w=m2r(x.v),t2=String(x.h.txt||'').trim();xs+=w;extE.push({nm:'Escalera'+(t2?' · '+t2:'')+' ('+nm+')',v:w})});return}
     util+=v;ok++;low+=c.lowA||0;rooms.push({nm,v,id:r.id});
     ha.e.forEach(x=>{const w=m2r(x.v),tx2=String(x.h.txt||'').trim();esc+=w;escs.push({nm:'Escalera'+(tx2?' · '+tx2:'')+' ('+nm+')',v:w})});
@@ -814,7 +838,7 @@ function moveHab(i,d){const a=PL().rooms,j=i+d;if(j<0||j>=a.length)return;[a[i],
 let cz=null;
 let CPSRC=null;
 const OPM=['puerta','pfijo','pgar','pcorr','pcdob','pcext','phue','pdoble','ventana','armario','sanit','copia'];
-const MH={enc:'Modo ENCIMERA: dibuja con el dedo el recorrido, como un gusano (se endereza y se pega a las paredes cercanas; ancho 60 cm) · toca un tramo para cambiar su ancho o longitud · arrastra un nodo para estirarla · mantén pulsada y arrastra para moverla entera (se pega a las paredes)',apar:'Modo APARATOS: elige el aparato arriba y toca la encimera o una pared para colocarlo (se ajusta solo) · toca un aparato para editarlo o girarlo · arrástralo para moverlo',pcdob:'Modo CORREDERA DOBLE (PCD): toca un lado para colocarla; dos hojas que se embuten en el muro, una a cada lado del hueco · toca para editar el ancho total, alto y distancias · mantén y arrastra para moverla',copia:'Modo COPIAR HUECO: toca un hueco ya colocado para elegirlo como modelo y después toca los lados donde quieras copias iguales (mismas medidas, alturas, antepecho y apertura). Toca otro hueco para cambiar de modelo.',seq:'SECUENCIA: toca los lados en el orden en que vas a medirlos (aparecen globos numerados) y pulsa ▶ Medir. Cada medida del láser pasa sola al siguiente lado. Toca un globo para saltar a ese lado.',hueco:'Modo ESCALERA / HUECO: dibuja con el dedo el polígono dentro de la habitación · toca el hueco y luego uno de sus lados para medirlo, o una pared para dar la distancia (0 = pegado) · toca de nuevo el hueco para editarlo · mantén y arrastra para moverlo: se pega a las paredes cercanas',nodo:'Modo ＋NODO: toca un lado para añadir un vértice · arrastra un vértice para moverlo',quitar:'Modo －NODO: toca un vértice para quitarlo',pilar:'Modo PILAR: toca dentro de la habitación para colocarlo · toca un pilar y luego una pared para medir · toca de nuevo el pilar para editarlo · mantén y arrastra para moverlo',tramo:'Modo TABIQUE / ANTEPECHO: arrastra con el dedo para dibujar un tramo (se ajusta a 0°, 45°, 90° y a las paredes) · toca un tramo para editarlo y medirlo · arrástralo para moverlo · arrastra un extremo para alargarlo o acortarlo',phue:'Modo HUECO (H): toca un lado para abrir un hueco sin carpintería (paso libre en el muro) · toca el hueco para editar ancho, alto y distancias · mantén y arrastra para moverlo',pcext:'Modo CORREDERA EXTERIOR (PE): toca un lado para colocarla; las hojas deslizan sobre el cerramiento, sin embutirse · toca para editar hojas, persiana, ancho y alto · mantén y arrastra para moverla',pcorr:'Modo CORREDERA (PC): toca un lado para colocarla, se embute en el muro · toca para cambiar de lado · mantén y arrastra para moverla · mantén y suelta para editarla',pdoble:'Modo PUERTA DOBLE (PD): toca un lado para colocarla · toca para girarla · mantén y arrastra para moverla · mantén y suelta para editarla',pfijo:'Modo ENTRADA CON FIJOS (PF): toca un lado para colocarla (hoja + fijo a la izquierda) · toca para girarla · mantén y suelta para editarla y poner los fijos a uno o dos lados',pgar:'Modo PUERTA DE GARAJE SECCIONAL (PG): toca un lado para colocarla · mantén y arrastra para moverla · mantén y suelta para editarla',puerta:'Modo PUERTA: toca un lado para colocarla · toca la puerta para girarla · mantén y arrastra para moverla · mantén y suelta para editarla',armario:'Modo ARMARIO: toca un lado para colocarlo (fondo 60) · toca el armario para editarlo · mantén y arrastra para moverlo · se ajusta a ras de paredes en ángulo recto',ventana:'Modo VENTANA: toca un lado para colocarla · toca la ventana para editarla · mantén y arrastra para moverla',larga:'Medida TOTAL: toca dos lados paralelos opuestos',muro:'Modo MUROS: toca un lado para alternar muro / tabique',sanit:'Modo SANITARIOS: elige el aparato arriba y toca un lado para colocarlo · toca el aparato para editarlo · mantén y arrastra para moverlo · bañera y ducha se ajustan a la esquina',esp:'Modo ESPESOR: toca un lado para cambiar su espesor (cm)',det:'Modo DETALLE: toca un punto de la habitación para marcarlo con un número y hacer su foto · toca un marcador para añadir una nota o repetir la foto · arrastra un marcador para moverlo',nota:'Modo NOTAS: dibuja con el lápiz (o con el dedo si no usas lápiz) · pellizca para zoom · es una capa aparte, no cambia la geometría'};
+const MH={enc:'Modo ENCIMERA: dibuja con el dedo el recorrido, como un gusano (se endereza y se pega a las paredes cercanas; ancho 60 cm) · toca un tramo para cambiar su ancho o longitud · arrastra un nodo para estirarla · mantén pulsada y arrastra para moverla entera (se pega a las paredes)',apar:'Modo APARATOS: elige el aparato arriba y toca la encimera o una pared para colocarlo (se ajusta solo) · toca un aparato para editarlo o girarlo · arrástralo para moverlo',pcdob:'Modo CORREDERA DOBLE (PCD): toca un lado para colocarla; dos hojas que se embuten en el muro, una a cada lado del hueco · toca para editar el ancho total, alto y distancias · mantén y arrastra para moverla',copia:'Modo COPIAR HUECO: toca un hueco ya colocado para elegirlo como modelo y después toca los lados donde quieras copias iguales (mismas medidas, alturas, antepecho y apertura). Toca otro hueco para cambiar de modelo.',seq:'SECUENCIA: toca los lados en el orden en que vas a medirlos (aparecen globos numerados) y pulsa ▶ Medir. Cada medida del láser pasa sola al siguiente lado. Toca un globo para saltar a ese lado.',hueco:'Modo ESCALERA / HUECO: dibuja con el dedo el polígono dentro de la habitación · toca el hueco y luego uno de sus lados para medirlo, o una pared para dar la distancia (0 = pegado) · toca de nuevo el hueco para editarlo · mantén y arrastra para moverlo: se pega a las paredes cercanas',nodo:'Modo ＋NODO: toca un lado para añadir un vértice · arrastra un vértice para moverlo',quitar:'Modo －NODO: toca un vértice para quitarlo',pilar:'Modo PILAR: toca dentro de la habitación para colocarlo · toca un pilar y luego una pared para medir · toca de nuevo el pilar para editarlo · mantén y arrastra para moverlo',tramo:'Modo TABIQUE / ANTEPECHO: arrastra con el dedo para dibujar un tramo (se ajusta a 0°, 45°, 90° y a las paredes) · toca un tramo para editarlo y medirlo · arrástralo para moverlo · arrastra un extremo para alargarlo o acortarlo',phue:'Modo HUECO (H): toca un lado para abrir un hueco sin carpintería (paso libre en el muro) · toca el hueco para editar ancho, alto y distancias · mantén y arrastra para moverlo',pcext:'Modo CORREDERA EXTERIOR (PE): toca un lado para colocarla; las hojas deslizan sobre el cerramiento, sin embutirse · toca para editar hojas, persiana, ancho y alto · mantén y arrastra para moverla',pcorr:'Modo CORREDERA (PC): toca un lado para colocarla, se embute en el muro · toca para cambiar de lado · mantén y arrastra para moverla · mantén y suelta para editarla',pdoble:'Modo PUERTA DOBLE (PD): toca un lado para colocarla · toca para girarla · mantén y arrastra para moverla · mantén y suelta para editarla',pfijo:'Modo ENTRADA CON FIJOS (PF): toca un lado para colocarla (hoja + fijo a la izquierda) · toca para girarla · mantén y suelta para editarla y poner los fijos a uno o dos lados',pgar:'Modo PUERTA DE GARAJE SECCIONAL (PG): toca un lado para colocarla · mantén y arrastra para moverla · mantén y suelta para editarla',puerta:'Modo PUERTA: toca un lado para colocarla · toca la puerta para girarla · mantén y arrastra para moverla · mantén y suelta para editarla',armario:'Modo ARMARIO: toca un lado para colocarlo (fondo 60) · toca el armario para editarlo · mantén y arrastra para moverlo · se ajusta a ras de paredes en ángulo recto',ventana:'Modo VENTANA: toca un lado para colocarla · toca la ventana para editarla · mantén y arrastra para moverla',larga:'Medida TOTAL: toca dos lados paralelos opuestos, o dos NODOS de un mismo lado recto partido por nodos (mide de nodo a nodo; los tramos ya medidos se respetan y el resto se ajusta)',muro:'Modo MUROS: toca un lado para alternar muro / tabique',sanit:'Modo SANITARIOS: elige el aparato arriba y toca un lado para colocarlo · toca el aparato para editarlo · mantén y arrastra para moverlo · bañera y ducha se ajustan a la esquina',esp:'Modo ESPESOR: toca un lado para cambiar su espesor (cm)',det:'Modo DETALLE: toca un punto de la habitación para marcarlo con un número y hacer su foto · toca un marcador para añadir una nota o repetir la foto · arrastra un marcador para moverlo',nota:'Modo NOTAS: dibuja con el lápiz (o con el dedo si no usas lápiz) · pellizca para zoom · es una capa aparte, no cambia la geometría'};
 function croquizar(rid,linkTo,back){
   const p=PL();let room=null,isNew=false;
   if(rid){const r=p.rooms.find(x=>x.id===rid);room=JSON.parse(JSON.stringify(r));room.longs=room.longs||[];room.openings=room.openings||[];room.pilares=room.pilares||[];room.huecos=room.huecos||[];room.tramos=room.tramos||[];room.encs=room.encs||[];room.apar=room.apar||[]}else{isNew=true}
@@ -844,6 +868,7 @@ function croquizar(rid,linkTo,back){
   <div class="row"><select id="czcS"><option value="1">Sube en sentido horario</option><option value="-1">Sube en sentido antihorario</option></select></div><div class="mut" id="czcI"></div></div>
   <div id="czge1"><div class="row"><input id="czgn" type="text" inputmode="numeric" enterkeyhint="done" placeholder="Nº de peldaños"><select id="czgd"><option value="">Sin flecha</option><option value="N">Flecha ↑ (arriba)</option><option value="E">Flecha → (derecha)</option><option value="S">Flecha ↓ (abajo)</option><option value="W">Flecha ← (izquierda)</option></select><select id="czgs"><option value="s">Sube</option><option value="b">Baja</option></select></div>
   <div class="row"><input id="czga" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Ancho del tramo (cm)"><select id="czgl"><option value="m">Meseta en los giros</option><option value="c">Peldaños en los giros</option></select></div>
+  <div class="row"><select id="czgv"><option value="">Representación: completa</option><option value="c">Representación: subida con corte</option></select><input id="czgcp" type="text" inputmode="numeric" enterkeyhint="done" placeholder="Posición del corte (%)"></div>
   <div class="row"><button type="button" class="sec" id="czgr">✎ Dibujar recorrido</button><button type="button" class="sec" id="czgrc">⌒ Recorrido curvo</button><button type="button" class="sec" id="czgr0">Quitar recorrido</button></div><div class="mut" id="czgi"></div><div id="czgfl" style="margin-top:6px"></div></div>
   <div class="row"><input id="czgx" type="text" enterkeyhint="done" placeholder="Texto adicional (opcional)"></div>
   <div class="row"><button type="submit">Aceptar</button><button type="button" class="sec" id="czgq">Sin medidas</button><button type="button" class="red" id="czge">Eliminar</button><button type="button" class="sec" id="czgk">Cancelar</button></div></form></div>
@@ -891,7 +916,7 @@ function croquizar(rid,linkTo,back){
   ov.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>showG(b.dataset.g));
   function setFold(f){ov.classList.toggle('fold',f);q('#czfd').textContent=f?'▴':'▾';try{localStorage.setItem('planos_fold',f?'1':'0')}catch(_){}}
   q('#czfd').onclick=()=>setFold(!ov.classList.contains('fold'));
-  function setMode(m){cz.mode=cz.mode===m?'n':m;cz.longA=-1;cz.sel=-1;cz.pSel=-1;cz.hSel=-1;if(cz.mode==='seq'){if(!cz.seq){if(!cz.room||!cz.room.edges.length){cz.mode='n';toast('Dibuja primero la habitación');return}cz.seq={list:[],run:false,i:0}}}else if(cz.seq){cz.seq=null;clearTimeout(cz.seqT);if(cz.sqR)cz.sqR.style.display='none'}
+  function setMode(m){cz.mode=cz.mode===m?'n':m;cz.longA=-1;cz.longN=-1;cz.sel=-1;cz.pSel=-1;cz.hSel=-1;if(cz.mode==='seq'){if(!cz.seq){if(!cz.room||!cz.room.edges.length){cz.mode='n';toast('Dibuja primero la habitación');return}cz.seq={list:[],run:false,i:0}}}else if(cz.seq){cz.seq=null;clearTimeout(cz.seqT);if(cz.sqR)cz.sqR.style.display='none'}
     if(cz.mode==='shu'){if(!cz.shu){if(!cz.room||!cz.room.edges.length){cz.mode='n';toast('Dibuja primero la habitación');return}cz.shu={edge:-1,run:false,i:0}}}else if(cz.shu){cz.shu=null;clearTimeout(cz.seqT);if(cz.sqR)cz.sqR.style.display='none';if(cz.sheet)closeSheet()}
     if(cz.sqB){seqBar();if(cz.shu)shuBar()}
     [['nodo','#czmN'],['quitar','#czmQ'],['caracol','#czmCa'],['curva','#czmV'],['puerta','#czmP'],['pfijo','#czmF'],['pgar','#czmG'],['pcorr','#czmC'],['pcdob','#czmCD'],['pcext','#czmX'],['phue','#czmU'],['tramo','#czmR'],['pdoble','#czmD'],['pilar','#czmI'],['hueco','#czmH'],['ventana','#czmW'],['armario','#czmA'],['copia','#czmY'],['larga','#czmL'],['muro','#czmM'],['esp','#czmE'],['nota','#czmT'],['det','#czmK'],['sanit','#czmS'],['enc','#czmEn'],['apar','#czmAp'],['seq','#czmQs'],['shu','#czmQh'],['supr','#czmZ']].forEach(([k,id])=>{const b=q(id);b.style.background=cz.mode===k?'#fff':'';b.style.color=cz.mode===k?VTXT:''});q('#czNb').style.display=cz.mode==='nota'?'flex':'none';q('#czCb').style.display=cz.mode==='curva'?'flex':'none';if(cz.mode!=='curva'){cz.cvE=-1;cz.cvH=-1}else curvaBar();q('#czSb').style.display=cz.mode==='sanit'?'flex':'none';q('#czAb').style.display=cz.mode==='apar'?'flex':'none';if(GM[cz.mode])showG(GM[cz.mode]);draw()}
@@ -1012,7 +1037,7 @@ function croquizar(rid,linkTo,back){
         Z.forEach(q=>{ctx.beginPath();ctx.arc(q.x,q.y,3,0,7);ctx.fillStyle=sel?'#1565c0':'#4a3410';ctx.fill()})});
       if(c.hasScale&&!cz.room.nOff){const nd=(pts,col,wd)=>{ctx.beginPath();pts.forEach((z,i)=>{const s2=S2(z);i?ctx.lineTo(s2.x,s2.y):ctx.moveTo(s2.x,s2.y)});ctx.lineWidth=NW[wd];ctx.strokeStyle=NCOL[col];ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();ctx.lineCap='butt';ctx.lineJoin='miter'};
         (cz.room.notes||[]).forEach(nt=>nd(nt.p,nt.c,nt.w));if(cz.nSt&&!cz.nEr&&cz.nSt.pts.length>1)nd(cz.nSt.pts,cz.nCol,cz.nW)}
-      Q.forEach((p,i)=>{const big=cz.mode==='nodo'||(cz.drag&&cz.drag.v===i);ctx.beginPath();ctx.arc(p.x,p.y,big?8:5,0,7);ctx.fillStyle=(cz.drag&&cz.drag.v===i)?'#1565c0':'#5a0a33';ctx.fill();if(big){ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke()}});
+      Q.forEach((p,i)=>{const big=cz.mode==='nodo'||(cz.drag&&cz.drag.v===i)||(cz.mode==='larga'&&cz.longN===i);ctx.beginPath();ctx.arc(p.x,p.y,big?8:5,0,7);ctx.fillStyle=((cz.drag&&cz.drag.v===i)||(cz.mode==='larga'&&cz.longN===i))?'#1565c0':'#5a0a33';ctx.fill();if(big){ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke()}});
       info(c)}
     else{q('#czi').className='';q('#czi').textContent='Dibuja la habitación con el dedo'}
     if(cz.enSt&&cz.enSt.length>1){ctx.beginPath();cz.enSt.forEach((q0,i)=>{const z=S2(q0);i?ctx.lineTo(z.x,z.y):ctx.moveTo(z.x,z.y)});ctx.lineWidth=3;ctx.strokeStyle='#8a5a1e';ctx.stroke()}
@@ -1201,15 +1226,15 @@ function croquizar(rid,linkTo,back){
     let p0=1e18,q1=1e18,p1=-1e18,q2=-1e18;hc.P.forEach(z=>{p0=Math.min(p0,z.x);q1=Math.min(q1,z.y);p1=Math.max(p1,z.x);q2=Math.max(q2,z.y)});
     h.x=wc.x-(p0+p1)/2;h.y=wc.y-(q1+q2)/2;
     const sn=hueSnap(c,h,Math.max(6,16/k));h.x=sn.x;h.y=sn.y;h.cons=sn.cons;
-    if(!hueInside(c,hueGeo(c,h).Q)){toast('El polígono debe quedar dentro de la habitación');return}
+    if(!hueTouch(c,hueGeo(c,h).Q)){toast('El polígono debe quedar al menos en parte dentro de la habitación');return}
     pushUndo();(R.huecos=R.huecos||[]).push(h);cz.hSel=R.huecos.length-1;cz.dirty=true;
     toast('Dibujado · toca un lado para medirlo, una pared para dar la distancia, o toca el hueco para editarlo')}
   function hueDrop(hi){const R=cz.room,h=R.huecos[hi],c=compute(R),k=cz.tr.k*cz.view.z,sn=h.car?{x:h.x,y:h.y,cons:[]}:hueSnap(c,h,Math.max(6,16/k));h.x=sn.x;h.y=sn.y;h.cons=sn.cons;
-    if(!hueInside(c,hueGeo(c,h).Q)){h.x=cz.hPre.x;h.y=cz.hPre.y;h.cons=JSON.parse(cz.hPre.cons);toast('Debe quedar dentro de la habitación: vuelve a su sitio');return}
+    if(!hueTouch(c,hueGeo(c,h).Q)){h.x=cz.hPre.x;h.y=cz.hPre.y;h.cons=JSON.parse(cz.hPre.cons);toast('Debe quedar al menos en parte dentro de la habitación: vuelve a su sitio');return}
     if(sn.cons.length)toast('Pegado a '+(sn.cons.length===1?'una pared':sn.cons.length+' paredes'))}
   const hueSheetUI=()=>{const hc=cz.hueSheet!=null&&cz.room.huecos[cz.hueSheet]&&cz.room.huecos[cz.hueSheet].car;q('#czge1').style.display=(!hc&&q('#czgtp').value==='e')?'block':'none';q('#czgc').style.display=hc?'block':'none';q('#czgtp').style.display=hc?'none':''};
   q('#czgtp').onchange=hueSheetUI;
-  function openHueSheet(i){const h=cz.room.huecos[i];cz.hueSheet=i;cz.hSel=i;q('#czgtp').value=h.tipo==='e'?'e':'h';q('#czgn').value=h.pel||'';q('#czgd').value=h.dir||'';q('#czgs').value=h.sen==='b'?'b':'s';q('#czgx').value=h.txt||'';q('#czga').value=h.anc||'';q('#czgl').value=h.mes==='c'?'c':'m';hueSheetUI();
+  function openHueSheet(i){const h=cz.room.huecos[i];cz.hueSheet=i;cz.hSel=i;q('#czgtp').value=h.tipo==='e'?'e':'h';q('#czgn').value=h.pel||'';q('#czgd').value=h.dir||'';q('#czgs').value=h.sen==='b'?'b':'s';q('#czgv').value=h.vis==='c'?'c':'';q('#czgcp').value=h.cutp||'';q('#czgx').value=h.txt||'';q('#czga').value=h.anc||'';q('#czgl').value=h.mes==='c'?'c':'m';hueSheetUI();
     const fv=(cm)=>unit==='cm'?String(Math.round(cm*10)/10).replace('.',','):String(Math.round(cm)/100).replace('.',',');
     if(h.car){q('#czcD').value=fv(h.car.R*2);q('#czcP').value=fv(h.car.rp*2);q('#czcN').value=h.car.n;q('#czcT').value=h.car.tot||360;q('#czcA').value=Math.round(h.car.a0||0);q('#czcS').value=h.car.dir===-1?'-1':'1';q('#czgs').value=h.sen==='b'?'b':'s';q('#czcD').placeholder='Diámetro exterior ('+unit+')';q('#czcP').placeholder='Diámetro del poste ('+unit+')'}
     {let g2=null;try{g2=hueGeo(compute(cz.room),h)}catch(_){}const st=g2&&g2.st;q('#czgi').textContent=st?st.nt+(st.nt===1?' tramo':' tramos')+(st.hu?' · huella media '+Math.round(st.hu)+' cm'+((st.hu<22||st.hu>34)?' ⚠ revisa':''):'')+' · ancho de tramo '+Math.round(st.w)+' cm':'Sin recorrido: se usa la flecha simple.';q('#czgr0').style.display=h.rec?'':'none'}
@@ -1245,7 +1270,7 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
     function applyHue(){const i=cz.hueSheet;if(i==null)return;if(cz.room.huecos[i].car){applyCar(i);return}const R=cz.room,h=R.huecos[i],pre=JSON.stringify(R),pn=String(q('#czgn').value).trim();
     if(pn&&!/^\d{1,3}$/.test(pn)){toast('Nº de peldaños no válido');return}
     const av=String(q('#czga').value).trim().replace(',','.');if(av&&!(+av>=30&&+av<=400)){toast('Ancho de tramo no válido (30 a 400 cm)');return}
-    h.tipo=q('#czgtp').value;h.pel=h.tipo==='e'?pn:'';h.anc=(h.tipo==='e'&&av)?Math.round(+av):undefined;h.mes=q('#czgl').value==='c'?'c':'m';if(h.tipo!=='e'){h.rec=undefined;h.pf=undefined}h.dir=h.tipo==='e'?q('#czgd').value:'';h.sen=q('#czgs').value;h.txt=q('#czgx').value.trim();
+    h.tipo=q('#czgtp').value;h.pel=h.tipo==='e'?pn:'';h.anc=(h.tipo==='e'&&av)?Math.round(+av):undefined;h.mes=q('#czgl').value==='c'?'c':'m';if(h.tipo!=='e'){h.rec=undefined;h.pf=undefined}h.dir=h.tipo==='e'?q('#czgd').value:'';h.sen=q('#czgs').value;h.vis=q('#czgv').value==='c'?'c':undefined;{const cp=parseFloat(String(q('#czgcp').value).replace(',','.'));h.cutp=(h.vis==='c'&&cp>=15&&cp<=95)?Math.round(cp):undefined}h.txt=q('#czgx').value.trim();
     cz.undo.push(pre);if(cz.undo.length>60)cz.undo.shift();updUndo();cz.dirty=true;closeHueSheet()}
   q('#czgr').onclick=()=>{const i=cz.hueSheet;if(i==null)return;if(q('#czgtp').value!=='e'){toast('El recorrido es solo para escaleras');return}applyHue();if(cz.hueSheet!=null)return;cz.recH=i;cz.recArc=false;cz.mode='n';setMode('rec');toast('Dibuja con el dedo el recorrido de la escalera, desde el arranque hasta el final')};
   q('#czgrc').onclick=()=>{const i=cz.hueSheet;if(i==null)return;if(q('#czgtp').value!=='e'){toast('El recorrido es solo para escaleras');return}applyHue();if(cz.hueSheet!=null)return;cz.recH=i;cz.recArc=true;cz.mode='n';setMode('rec');toast('Dibuja un solo trazo, del arranque al final, con la curva que quieras: se ajustará a un arco de círculo')};
@@ -1553,7 +1578,7 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
         if(b4>=0){openSheet({kind:'hdist',hi:cz.hSel,edge:b4});return}
         cz.hSel=-1;return}
       if(hi>=0){cz.hSel=hi;return}
-      toast('Dibuja con el dedo el polígono dentro de la habitación');return}
+      toast('Dibuja con el dedo el polígono del hueco (puede sobresalir de la habitación)');return}
     if(md==='n'&&(cz.room.huecos||[]).length){const hi=hueHitIdx(p,true);if(hi>=0){let dm=1e9;for(let i=0;i<c.n;i++)dm=Math.min(dm,eDistS(c,i,p));if(dm>14){openHueSheet(hi);return}}}
     if(md==='pilar'){if(!c.hasScale){toast('Primero mide algún lado para tener escala');return}
       const hi=pilHitIdx(p);if(hi>=0){if(cz.pSel===hi)openPilSheet(hi);else cz.pSel=hi;return}
@@ -1583,6 +1608,14 @@ function carSetR(c,h,Rn){const cen0=hueGeo(c,h).cen,s=Rn*Math.SQRT2;h.edges.forE
     if(md==='nodo'){if(best<0)return;const a=Q[best],b=Q[(best+1)%c.n],dx=b.x-a.x,dy=b.y-a.y;let t=((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1);t=Math.max(.08,Math.min(.92,t));splitEdge(best,t);return}
     if(md==='muro'){if(best<0)return;pushUndo();const e=cz.room.edges[best];e.tipo=e.tipo==='muro'?'tab':'muro';delete e.esp;cz.dirty=true;toast('Lado '+(best+1)+': '+(e.tipo==='muro'?'muro ':'tabique ')+espOf(e)+' cm');return}
     if(md==='esp'){if(best<0)return;cz.sel=best;openSheet({kind:'esp',idx:best});return}
+    if(md==='larga'&&hv>=0&&cz.longA<0){
+      if(cz.longN==null||cz.longN<0){cz.longN=hv;toast('Nodo '+(hv+1)+' marcado: toca el otro nodo del mismo lado recto');draw();return}
+      if(hv===cz.longN){cz.longN=-1;draw();return}
+      const a=cz.longN,b=hv,E=cz.room.edges,n=E.length;cz.longN=-1;
+      const cc=colChain(E,a,(b-1+n)%n)||colChain(E,b,(a-1+n)%n);
+      if(cc){openSheet({kind:'long',idx:-1,a:cc.a,b:cc.b,col:true,chain:cc.chain});return}
+      if((a+1)%n===b||(b+1)%n===a){const e=(a+1)%n===b?a:b;cz.sel=e;openSheet({kind:'edge',idx:e});return}
+      toast('Esos nodos no están en un mismo lado recto. Toca dos nodos alineados de un mismo lado, o dos lados paralelos.');draw();return}
     if(md==='larga'){if(best<0)return;
       if(cz.longA<0){cz.longA=best;return}
       if(best===cz.longA){cz.longA=-1;return}
@@ -3438,7 +3471,7 @@ function descTxt(c){const a=[];if(c.hueA>0)a.push((c.hueA/1e4).toFixed(2).replac
 function polyArea(P){let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p.x*q.y-q.x*p.y}return Math.abs(a)/2}
 function conjG(rm){const P=rm.P,n=P.length,lens=P.map((q,i)=>dist(q,P[(i+1)%n])),arcs=rm.edges.map(e=>e.arc||0),aB=polyArea(P)+arcSegSum(P,arcs),alen=lens.map((l,i)=>{const ai=arcInfo(l,arcs[i]);return ai?ai.len:l});
   return {r:{nombre:rm.nombre,edges:rm.edges,openings:rm.openings||[],pilares:rm.pilares||[],huecos:rm.huecos||[],tramos:rm.tramos||[],encs:rm.encs||[],apar:rm.apar||[],link:null},
-    c:{P,n,hasScale:true,known:true,est:P.map(()=>false),lens,arcs,alen,area:Math.max(0,aB-(rm.huecos||[]).reduce((a,h)=>a+hueGeo(null,h).area,0)-(rm.pilares||[]).reduce((a,pl)=>{try{return a+pilIn(P,pilPoly({P,n},pl))}catch(_){return a}},0)-lowRegions(P,rm.tramos,aB)),areaB:aB,hueA:(rm.huecos||[]).reduce((a,h)=>a+hueGeo(null,h).area,0),perim:alen.reduce((a,b)=>a+b,0),err:0},tt:rm.edges.map(espOf)}}
+    c:{P,n,hasScale:true,known:true,est:P.map(()=>false),lens,arcs,alen,area:Math.max(0,aB-(rm.huecos||[]).reduce((a,h)=>a+hueAreaIn(P,arcs,h),0)-(rm.pilares||[]).reduce((a,pl)=>{try{return a+pilIn(P,pilPoly({P,n},pl))}catch(_){return a}},0)-lowRegions(P,rm.tramos,aB)),areaB:aB,hueA:(rm.huecos||[]).reduce((a,h)=>a+hueAreaIn(P,arcs,h),0),perim:alen.reduce((a,b)=>a+b,0),err:0},tt:rm.edges.map(espOf)}}
 function huecosPlanta(p){const a=[],b=[],hh=[];p.rooms.forEach(r=>{(r.openings||[]).forEach(o=>{if(r.link&&r.link.m==='door'&&r.link.ob===o.id)return;a.push(o)});(r.pilares||[]).forEach(x=>b.push(x));(r.huecos||[]).forEach(x=>hh.push(x))});
   return [cntOps(a,opLabelMap(p.rooms)),cntPil(b),cntHue(hh)].filter(Boolean).join(' · ')}
 function ptDistPoly(q,P){let d=1e9;for(let i=0;i<P.length;i++)d=Math.min(d,ptSegDist(q,P[i],P[(i+1)%P.length]));return d}
@@ -3487,7 +3520,7 @@ function fundirCalc(p,tol){
     return ids.map(id=>{const w=W[id],r=w.r,phi=Math.atan2(w.T.s,w.T.c),g0=lay.G[id];
       return {id,nombre:nm(id),uso:r.uso,P:w.P,edges:r.edges.map((e,i)=>({tipo:w.tp[i],esp:w.tt[i],arc:e.arc||0})),
         openings:(r.openings||[]).map(o=>Object.assign(JSON.parse(JSON.stringify(o)),(r.link&&r.link.m==='door'&&r.link.ob===o.id)?{dup:true}:{})),
-        pilares:(r.pilares||[]).map(pl=>{const q=solvePil(g0.c,pl),c=xf(w.T,{x:q.cx,y:q.cy});return {id:pl.id,x:c.x,y:c.y,w:pl.w,h:pl.h,rd:pl.rd,rot:(pl.rot||0)+phi,cons:[]}}),huecos:(r.huecos||[]).map(h=>{const q=hueGeo(g0.c,h);return {id:h.id,tipo:h.tipo,pel:h.pel,dir:h.dir,sen:h.sen,txt:h.txt,pts:q.pts.map(z=>xf(w.T,z)),arcs:q.arcs,rcArc:h.rcArc,car:h.car?Object.assign({},h.car,{a0:(+h.car.a0||0)+phi*180/Math.PI}):undefined,arr:q.arr?q.arr.map(z=>xf(w.T,z)):null,rec:q.st?q.st.path.map(z=>xf(w.T,z)):null,anc:h.anc,mes:h.mes}}),tramos:(r.tramos||[]).map(t=>({id:t.id,tipo:t.tipo,esp:t.esp,alt:t.alt,nv:t.nv,txt:t.txt,a:xf(w.T,t.a),b:xf(w.T,t.b)})),encs:(r.encs||[]).map(e=>({id:e.id,w:e.w,pts:e.pts.map(z=>xf(w.T,z))})),apar:(r.apar||[]).map(a=>{const z=xf(w.T,{x:a.x,y:a.y});return {id:a.id,t:a.t,w:a.w,d:a.d,txt:a.txt,x:z.x,y:z.y,a:(a.a||0)+phi}})}})};
+        pilares:(r.pilares||[]).map(pl=>{const q=solvePil(g0.c,pl),c=xf(w.T,{x:q.cx,y:q.cy});return {id:pl.id,x:c.x,y:c.y,w:pl.w,h:pl.h,rd:pl.rd,rot:(pl.rot||0)+phi,cons:[]}}),huecos:(r.huecos||[]).map(h=>{const q=hueGeo(g0.c,h);return {id:h.id,tipo:h.tipo,pel:h.pel,dir:h.dir,sen:h.sen,txt:h.txt,pts:q.pts.map(z=>xf(w.T,z)),arcs:q.arcs,rcArc:h.rcArc,car:h.car?Object.assign({},h.car,{a0:(+h.car.a0||0)+phi*180/Math.PI}):undefined,arr:q.arr?q.arr.map(z=>xf(w.T,z)):null,rec:q.st?q.st.path.map(z=>xf(w.T,z)):null,anc:h.anc,mes:h.mes,vis:h.vis,cutp:h.cutp,dir:h.dir}}),tramos:(r.tramos||[]).map(t=>({id:t.id,tipo:t.tipo,esp:t.esp,alt:t.alt,nv:t.nv,txt:t.txt,a:xf(w.T,t.a),b:xf(w.T,t.b)})),encs:(r.encs||[]).map(e=>({id:e.id,w:e.w,pts:e.pts.map(z=>xf(w.T,z))})),apar:(r.apar||[]).map(a=>{const z=xf(w.T,{x:a.x,y:a.y});return {id:a.id,t:a.t,w:a.w,d:a.d,txt:a.txt,x:z.x,y:z.y,a:(a.a||0)+phi}})}})};
   let notesOut=[];
   const hasNotes=ids.some(id=>{const r=lay.G[id].r;return !r.nOff&&(r.notes||[]).length});
   const build2=sel=>{const rooms=build(sel),W=mkW();notesOut=[];
@@ -4240,7 +4273,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
   const shG=cj.cotas!=='hab',shH=cj.cotas==='hab'||cj.cotas==='ambas',mg=shG?64:0,colOn=!!cj.color,usedU=[],legU=colOn?USOS.filter(u=>gs.some(x=>usoOf(x.rm,p)===u)):[],legR=(()=>{const R=[[]];let w=0;legU.forEach(u=>{const ew=14+u[4].length*4.8+14;if(w+ew>515&&R[R.length-1].length){R.push([]);w=0}R[R.length-1].push(u);w+=ew});return legU.length?R:[]})(),aw=515-mg,ah=582-mg-(legR.length?legR.length*14+8:0),fits=n=>(maxx-minx)*cmpt/n<=aw&&(maxy-miny)*cmpt/n<=ah;let N=500;
   const fx=+S.fmt.escala;if(fx&&fits(fx))N=fx;else for(const n of [20,25,50,75,100,125,150,200,250,300,400,500,750,1000]){if(fits(n)){N=n;break}}
   T(l3+'    Escala 1:'+N+' (A4)',40,756,10,false);
-  {const gi=gs.filter(x=>!isExt(x.rm)),ge=gs.filter(x=>isExt(x.rm)),stA=x=>(x.rm.huecos||[]).reduce((b,h)=>b+(h.tipo==='e'?m2r(hueGeo(null,h).area):0),0),u=rd2(gi.reduce((a,x)=>a+m2r(x.g.c.area),0)),es=rd2(gi.reduce((a,x)=>a+stA(x),0)),xs=rd2(ge.reduce((a,x)=>a+m2r(x.g.c.area)+stA(x),0));T('Superficie útil total: '+fm2(u)+' m²'+(es>0?' + escaleras '+fm2(es)+' m² = '+fm2(rd2(u+es))+' m²':'')+'   Habitaciones: '+gi.length+(ge.length?'   Exteriores: '+fm2(xs)+' m² ('+ge.length+')':''),40,742,10,false)}
+  {const gi=gs.filter(x=>!isExt(x.rm)),ge=gs.filter(x=>isExt(x.rm)),stA=x=>(x.rm.huecos||[]).reduce((b,h)=>b+(h.tipo==='e'?m2r(hueAreaIn(x.g.c.P,x.g.c.arcs,h)):0),0),u=rd2(gi.reduce((a,x)=>a+m2r(x.g.c.area),0)),es=rd2(gi.reduce((a,x)=>a+stA(x),0)),xs=rd2(ge.reduce((a,x)=>a+m2r(x.g.c.area)+stA(x),0));T('Superficie útil total: '+fm2(u)+' m²'+(es>0?' + escaleras '+fm2(es)+' m² = '+fm2(rd2(u+es))+' m²':'')+'   Habitaciones: '+gi.length+(ge.length?'   Exteriores: '+fm2(xs)+' m² ('+ge.length+')':''),40,742,10,false)}
   o+='0.79 0.28 0.5 RG 1 w 40 734 m 555 734 l S\n';
   const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=120+mg/2+(ah-(maxy-miny)*k)/2,X=z=>ox+(z.x-minx)*k,Y=z=>H-(oy+(z.y-miny)*k);
   const pl=pts=>pts.map((z,i)=>`${X(z).toFixed(1)} ${Y(z).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
