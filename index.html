@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.11.2',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.12.0',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -824,9 +824,9 @@ function vPlanta(){const e=C(),p=PL();
   ${supLinea(p)}
   ${p.rooms.map((r,i)=>{const c=compute(r);const t=c.hasScale?(c.known?(c.area/1e4).toFixed(2).replace('.',',')+' m² · cierre '+c.err.toFixed(1).replace('.',',')+' cm'+(c.errM!=null&&c.errM<c.err-.5?' (solo lo medido: '+c.errM.toFixed(1).replace('.',',')+' cm)':''):'medidas incompletas'):'sin medir';
     return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}${r.anc?' · <b>⚓ ANCLA</b>'+(dvSides(r).length?' ⚠ lados derivados del boceto: '+dvSides(r).map(i=>i+1).join(', '):''):''}${exTipo(r)?' · exterior ('+esc(exTipo(r).toLowerCase())+')':''}${cntAll(r,opLabelMap(p.rooms))?' · '+cntAll(r,opLabelMap(p.rooms)):''}</div>
-    <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="rafaga('${r.id}')" title="Fotos">📷</button>${(r.fotos||[]).length?`<button class="sec" onclick="galeria('${r.id}')">🖼 ${r.fotos.length}</button>`:''}<button class="sec" onclick="abrirEnlace('${r.id}')">🔗</button><button class="sec" onclick="anclaRec('${r.id}')" title="Ancla: este recinto manda">${r.anc?'⚓✔':'⚓'}</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button><button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
+    <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="rafaga('${r.id}')" title="Fotos">📷</button>${(r.fotos||[]).length?`<button class="sec" onclick="galeria('${r.id}')">🖼 ${r.fotos.length}</button>`:''}<button class="sec" onclick="abrirEnlace('${r.id}')">🔗</button><button class="sec" onclick="anclaRec('${r.id}')" title="Ancla: este recinto manda">${r.anc?'⚓✔':'⚓'}</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button>${(r.hist||[]).length?`<button class="sec" onclick="verHist('${r.id}')">↶ Cambios de la conjunta (${r.hist.length})</button>`:''}<button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
   ${fichasCard(p)}
-  <div class="card"><h3>Planta conjunta</h3>${huecosPlanta(p)?`<div class="mut">Huecos de la planta (los compartidos cuentan una vez): ${huecosPlanta(p)}</div>`:''}<button class="big" style="margin-top:6px" onclick="fundirUI(PL())">🧩 Fundir planta</button>${(p.conjs||[]).map(cj=>`<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(cj.nombre)}</b><div class="mut">${fmtF(cj.fecha)} · ${cj.rooms.length} hab. · ${cj.pdf===false?'no va':'va'} en el PDF</div><button onclick="verConj('${cj.id}')">Abrir</button><button class="sec" onclick="rehacerConj('${cj.id}')">Rehacer</button><button class="sec" onclick="coordConj('${cj.id}')">🧭 Coordinar</button>${cj.bak?`<button class="sec" onclick="restaurarConj('${cj.id}')">↶ Deshacer coordinación</button>`:''}<button class="sec" onclick="dxfConj('${cj.id}')">📐 DXF</button>${(cj.parc&&parcOK(C()))?`<button class="sec" onclick="dxfConj('${cj.id}',true)">📐 DXF geo</button>`:''}<button class="sec" onclick="pdfConj('${cj.id}')">PDF ${cj.pdf===false?'✗':'✓'}</button><button class="sec" onclick="colorConj('${cj.id}')">🎨 ${cj.color?'Color: sí':'Color: no'}</button><button class="sec" onclick="cotasConj('${cj.id}')">📏 ${cj.cotas==='hab'?'Cotas: hab.':(cj.cotas==='ambas'?'Cotas: ambas':'Cotas: generales')}</button><button class="sec" onclick="renConj('${cj.id}')">✎</button><button class="red" onclick="delConj('${cj.id}')">✕</button></div>`).join('')}</div>
+  <div class="card"><h3>Planta conjunta</h3>${huecosPlanta(p)?`<div class="mut">Huecos de la planta (los compartidos cuentan una vez): ${huecosPlanta(p)}</div>`:''}<button class="big" style="margin-top:6px" onclick="fundirUI(PL())">🧩 Fundir planta</button>${(p.conjs||[]).map(cj=>`<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(cj.nombre)}</b><div class="mut">${fmtF(cj.fecha)} · ${cj.rooms.length} hab. · ${cj.pdf===false?'no va':'va'} en el PDF</div><button onclick="verConj('${cj.id}')">Abrir</button><button class="sec" onclick="rehacerConj('${cj.id}')">Rehacer</button><button class="sec" onclick="pasarCj('${cj.id}')">⬅ Pasar a habitaciones</button><button class="sec" onclick="coordConj('${cj.id}')">🧭 Coordinar</button>${cj.bak?`<button class="sec" onclick="restaurarConj('${cj.id}')">↶ Deshacer coordinación</button>`:''}<button class="sec" onclick="dxfConj('${cj.id}')">📐 DXF</button>${(cj.parc&&parcOK(C()))?`<button class="sec" onclick="dxfConj('${cj.id}',true)">📐 DXF geo</button>`:''}<button class="sec" onclick="pdfConj('${cj.id}')">PDF ${cj.pdf===false?'✗':'✓'}</button><button class="sec" onclick="colorConj('${cj.id}')">🎨 ${cj.color?'Color: sí':'Color: no'}</button><button class="sec" onclick="cotasConj('${cj.id}')">📏 ${cj.cotas==='hab'?'Cotas: hab.':(cj.cotas==='ambas'?'Cotas: ambas':'Cotas: generales')}</button><button class="sec" onclick="renConj('${cj.id}')">✎</button><button class="red" onclick="delConj('${cj.id}')">✕</button></div>`).join('')}</div>
   <div class="card"><h3>Observaciones</h3><textarea id="obsl" data-t="k" data-k="obs">${esc(p.obs)}</textarea><button class="sec" onclick="dictar('obsl')">🎤 Dictar</button></div>
   <div class="card"><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF de esta planta</button></div>
   <div class="bar"><button class="big" onclick="go('plantas','${e.id}')">✔ Hecho</button></div>`}
@@ -2686,6 +2686,39 @@ function gdAnchorT(p,G){const T={};if(!p.guia||!(p.guia.N||[]).length||!(p.guia.
       let mx=0;P.forEach((q,i)=>{mx=Math.max(mx,Math.hypot(c*q.x-s*q.y+t.tx-V[i].x,s*q.x+c*q.y+t.ty-V[i].y))});
       if(mx<=30)T[r.id]=t})}catch(e){console.error(e)}finally{gd=sv}
   return T}
+
+
+// ===== Pasar cambios de la conjunta a las habitaciones (v3.12.0) =====
+function cjDiffs(p,cj){const out=[],skip=[];cj.rooms.forEach(rm=>{const r=p.rooms.find(x=>x.id===rm.id);if(!r)return;if(r.edges.length!==rm.edges.length){skip.push(r.nombre||rm.nombre||'?');return}
+  rm.edges.forEach((e,i)=>{const re=r.edges[i];
+    if(e.esp!=null&&re.esp!=null&&Math.abs(e.esp-re.esp)>.05)out.push({id:r.id,i,k:'esp',a:re.esp,b:e.esp});
+    if(e.tipo&&re.tipo&&e.tipo!==re.tipo)out.push({id:r.id,i,k:'tipo',a:re.tipo,b:e.tipo})})});return {out,skip}}
+const hfv=(k,v)=>k==='esp'?String(Math.round(v*10)/10).replace('.',',')+' cm':(v==='muro'?'muro':'tabique'),hlab=k=>k==='esp'?'espesor':'tipo';
+function pasarCj(id){
+  const p=PL(),cj=(p.conjs||[]).find(x=>x.id===id);if(!cj)return;const {out,skip}=cjDiffs(p,cj);
+  if(!out.length){alert('Los espesores y tipos de la conjunta coinciden con los de las habitaciones.'+(skip.length?'\n(No comparadas por haber cambiado sus lados: '+skip.join(', ')+')':''));return}
+  const nm=r=>r.nombre||'Habitación '+(p.rooms.indexOf(r)+1),by={};out.forEach((d,ix)=>{d.ix=ix;(by[d.id]=by[d.id]||[]).push(d)});
+  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:#0007;z-index:80;overflow:auto;padding:14px';document.body.appendChild(ov);
+  ov.innerHTML='<div class="card"><h3>⬅ Pasar la conjunta a las habitaciones</h3><p class="mut">Solo se copian espesores y tipo (muro/tabique) de cada lado. Tus medidas no se tocan. Los valores anteriores («en bruto») quedan guardados en cada habitación, en «↶ Cambios de la conjunta», y se pueden recuperar.</p>'+
+    Object.keys(by).map(rid=>{const r=p.rooms.find(x=>x.id===rid);return '<h3>'+(r.anc?'⚓ ':'')+esc(nm(r))+'</h3>'+by[rid].map(d=>'<label class="chk"><input type="checkbox" data-i="'+d.ix+'" checked><span>Lado '+(d.i+1)+' · '+hlab(d.k)+': '+hfv(d.k,d.a)+' → <b>'+hfv(d.k,d.b)+'</b></span></label>').join('')}).join('')+
+    (skip.length?'<p class="mut">⚠ Sin comparar (han cambiado sus lados): '+esc(skip.join(', '))+'</p>':'')+
+    '<button id="pcok">Pasar a las habitaciones</button><button class="sec" id="pcx">Cancelar</button></div>';
+  ov.querySelector('#pcx').onclick=()=>ov.remove();
+  ov.querySelector('#pcok').onclick=()=>{const sel=new Set();ov.querySelectorAll('[data-i]').forEach(b=>{if(b.checked)sel.add(+b.dataset.i)});if(!sel.size){ov.remove();return}
+    const snap={};p.rooms.forEach(r=>{snap[r.id]={esp:r.edges.map(e=>e.esp),tipo:r.edges.map(e=>e.tipo)}});
+    const touched=new Set();out.forEach(d=>{if(!sel.has(d.ix))return;const r=p.rooms.find(x=>x.id===d.id);r.edges[d.i][d.k]=d.b;touched.add(r.id)});
+    touched.forEach(rid=>{const r=p.rooms.find(x=>x.id===rid);try{gdEspSync(p,{edges:snap[rid].esp.map(v=>({esp:v}))},r)}catch(e){console.error(e)}});
+    let n=0;p.rooms.forEach(r=>{const s=snap[r.id];r.edges.forEach((e,i)=>{['esp','tipo'].forEach(k=>{if(e[k]!==s[k][i]){(r.hist=r.hist||[]).push({f:hoy(),i,k,a:s[k][i],b:e[k],o:cj.nombre});n++}})})});
+    save();if(psRL){psRL=false;guiaRelink(p)}ov.remove();render();toast('⬅ '+n+' cambio(s) pasados a las habitaciones')}}
+function verHist(id){const p=PL(),r=p.rooms.find(x=>x.id===id);if(!r||!(r.hist||[]).length)return;
+  const ch={};r.hist.forEach(h=>{const key=h.i+'|'+h.k;(ch[key]=ch[key]||[]).push(h)});const keys=Object.keys(ch);
+  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:#0007;z-index:80;overflow:auto;padding:14px';document.body.appendChild(ov);
+  ov.innerHTML='<div class="card"><h3>↶ Cambios de la conjunta · '+esc(r.nombre||'Habitación')+'</h3><p class="mut">Valor en bruto (el que tenía la habitación) y valor actual de cada lado cambiado.</p>'+
+    keys.map((key,j)=>{const a=ch[key],f=a[0],l=a[a.length-1],cur=r.edges[f.i]?r.edges[f.i][f.k]:null;return '<div class="card" style="margin:6px 0"><b>Lado '+(f.i+1)+' · '+hlab(f.k)+'</b><div class="mut">En bruto: '+hfv(f.k,f.a)+' · actual: '+hfv(f.k,cur)+'<br>'+esc(l.o||'')+' · '+esc(fmtF(l.f))+'</div><button class="sec" data-r="'+j+'">↶ Volver a bruto</button></div>'}).join('')+
+    '<button id="vhall">↶ Volver todo a bruto</button><button class="sec" id="vhx">Cerrar</button></div>';
+  const rev=ks=>{const old={edges:r.edges.map(e=>({esp:e.esp}))};ks.forEach(key=>{const f=ch[key][0];if(r.edges[f.i])r.edges[f.i][f.k]=f.a});r.hist=r.hist.filter(h=>!ks.includes(h.i+'|'+h.k));try{gdEspSync(p,old,r)}catch(e){console.error(e)}save();if(psRL){psRL=false;guiaRelink(p)}ov.remove();render();toast('↶ Valores en bruto recuperados')};
+  ov.querySelector('#vhx').onclick=()=>ov.remove();ov.querySelector('#vhall').onclick=()=>{if(confirm('¿Volver todos los lados de «'+(r.nombre||'esta habitación')+'» a sus valores en bruto?'))rev(keys)};
+  ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>rev([keys[+b.dataset.r]]))}
 
 // ===== Ancla y orden de cierre (v3.11.0) =====
 const tolAnc=()=>{const v=parseFloat(String(S.fmt.tolAnc).replace(',','.'));return v>0?v:1};
