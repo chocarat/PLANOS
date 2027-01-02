@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.15.11',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.15.12',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -4715,12 +4715,12 @@ function tablaPage(e,p0,ch,idx,tot,imgs,k){
   let y=702;
   ch.forEach(it=>{
     if(it.h!==undefined){T(it.h,40,y-8,9,true);T(it.sum,300,y-8,8,false);y-=14;o+='0.7 G 0.4 w 40 '+(y+2).toFixed(1)+' m 555 '+(y+2).toFixed(1)+' l S\n';y-=10;return}
-    const r=it.r,v=r.vt;
-    T(r.lab,X[0],y-6,8,true);T(TIPON[r.pre]+(r.ar?' (fondo '+mG(r.d)+')':'')+(r.nh?' ('+r.nh+' h.)':'')+(r.hjC?' (hojas '+r.hjC+')':'')+(r.hj?' ('+r.hj+')':''),X[1],y-6,8,false);T(mG(r.w),X[2],y-6,8,false);
+    const r=it.r,v=r.vt,two=!!r.hjC;
+    T(r.lab,X[0],y-6,8,true);const tbase=TIPON[r.pre]+(r.ar?' (fondo '+mG(r.d)+')':'')+(r.nh?' ('+r.nh+' h.)':'')+(r.hj?' ('+r.hj+')':'');T(tbase,X[1],y-6,8,false);if(two)T('(hojas '+r.hjC+')',X[1],y-15,8,false);T(mG(r.w),X[2],y-6,8,false);
     T(r.alt!=null?mG(r.alt):'-',X[3],y-6,8,false);T(v&&r.alf!=null?mG(r.alf):'-',X[4],y-6,8,false);
     T(r.per==null?'-':(r.per?'Sí':'No'),X[5],y-6,8,false);T(String(r.n),X[6],y-6,8,true);
     it.ln.forEach((l,i)=>T(l,X[7],y-6-i*9,8,false));
-    const hh=Math.max(1,it.ln.length)*9+5;y-=hh;o+='0.88 G 0.3 w 40 '+(y+2).toFixed(1)+' m 555 '+(y+2).toFixed(1)+' l S\n'});
+    const hh=Math.max(1,it.ln.length)*9+5+(two?9:0);y-=hh;o+='0.88 G 0.3 w 40 '+(y+2).toFixed(1)+' m 555 '+(y+2).toFixed(1)+' l S\n'});
   o+='0 g\n';
   T('Medidas en metros. Códigos iguales a los de los planos. Los huecos compartidos entre habitaciones cuentan una vez.',40,96,7,false);T('Alto = alto del hueco; antepecho = altura del alféizar. Ref. V1.1, V1.2: varía alto, antepecho o nº de hojas; p = con persiana. PE = corredera exterior (h. = hojas).',40,87,7,false);
   if(st.firmante)T(st.firmante,40,64,8,false);
