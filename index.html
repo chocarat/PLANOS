@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.15.3',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.15.5',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -870,7 +870,7 @@ function croquizar(rid,linkTo,back){
   <div class="row"><input id="czpr" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Giro (°)"><button type="button" class="sec" data-r="45">+45°</button><button type="button" class="sec" data-r="90">+90°</button></div>
   <div class="row"><button type="submit">Aceptar</button><button type="button" class="sec" id="czpq">Sin medidas</button><button type="button" class="red" id="czpe">Eliminar</button><button type="button" class="sec" id="czpk">Cancelar</button></div></form></div>
   <div id="czo"><h3 id="czot">Hueco</h3><form id="czof" autocomplete="off"><div class="row"><input id="czow" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Ancho de hoja (m)"></div>
-  <div class="row" id="czar" style="display:none"><input id="czafo" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Fondo (m)"><label class="chk" style="border:0;margin:0;flex:1"><input type="checkbox" id="czaem" style="flex:none;padding:0">Empotrado</label><input id="czatl" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Tabique (cm)"></div><div class="row" id="czsnr" style="display:none"><select id="czsn" style="font-size:18px;flex:1;padding:9px"><option value="wc">WC</option><option value="bide">Bidé</option><option value="lav">Lavabo</option><option value="ban">Bañera</option><option value="du">Plato de ducha</option></select></div><div class="row" id="czvf" style="display:none"><input id="czoalt" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Alto (m)"><select id="czonh" style="display:none;font-size:18px;flex:1;padding:9px"><option value="2">2 hojas</option><option value="3">3 hojas</option><option value="4">4 hojas</option><option value="5">5 hojas</option><option value="6">6 hojas</option></select><select id="czonh2" style="display:none;font-size:18px;flex:1;padding:9px"><option value="1">1 hoja</option><option value="2">2 hojas</option><option value="3">3 hojas</option><option value="4">4 hojas</option></select><input id="czoalf" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Antepecho (m)"><label class="chk" style="border:0;margin:0;flex:1"><input type="checkbox" id="czoper" style="flex:none;padding:0">Persiana</label></div><div class="row" id="czos"><select id="czosub"><option value="abatible">Abatible (P)</option><option value="fijos">Entrada con fijos (PF)</option><option value="corredera">Corredera (PC)</option><option value="cdoble">Corredera doble (PCD)</option><option value="cext">Corredera exterior (PE)</option><option value="hueco">Hueco sin carpintería (H)</option><option value="doble">Doble (PD)</option><option value="secc">Garaje seccional (PG)</option></select></div><div class="row" id="czfx" style="display:none"><input id="czfl" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Fijo izq. (m)"><input id="czfr" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Fijo der. (m)"><button type="button" class="sec" id="czfsw" title="Voltear el fijo (izquierda/derecha)" aria-label="Voltear fijo">⇋ Voltear</button></div><div class="row" id="czdh" style="display:none"><input id="czdh1" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Hoja 1 (m)"><input id="czdh2" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Hoja 2 (m)"></div>
+  <div class="row" id="czar" style="display:none"><input id="czafo" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Fondo (m)"><label class="chk" style="border:0;margin:0;flex:1"><input type="checkbox" id="czaem" style="flex:none;padding:0">Empotrado</label><input id="czatl" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Tabique (cm)"></div><div class="row" id="czsnr" style="display:none"><select id="czsn" style="font-size:18px;flex:1;padding:9px"><option value="wc">WC</option><option value="bide">Bidé</option><option value="lav">Lavabo</option><option value="ban">Bañera</option><option value="du">Plato de ducha</option></select></div><div class="row" id="czvf" style="display:none"><input id="czoalt" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Alto (m)"><select id="czonh" style="display:none;font-size:18px;flex:1;padding:9px"><option value="2">2 hojas</option><option value="3">3 hojas</option><option value="4">4 hojas</option><option value="5">5 hojas</option><option value="6">6 hojas</option></select><input id="czonh2" type="text" inputmode="numeric" style="display:none;font-size:18px;flex:1;padding:9px" placeholder="Hojas lado 2"><input id="czoalf" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Antepecho (m)"><label class="chk" style="border:0;margin:0;flex:1"><input type="checkbox" id="czoper" style="flex:none;padding:0">Persiana</label></div><div class="row" id="czos"><select id="czosub"><option value="abatible">Abatible (P)</option><option value="fijos">Entrada con fijos (PF)</option><option value="corredera">Corredera (PC)</option><option value="cdoble">Corredera doble (PCD)</option><option value="cext">Corredera exterior (PE)</option><option value="hueco">Hueco sin carpintería (H)</option><option value="doble">Doble (PD)</option><option value="secc">Garaje seccional (PG)</option></select></div><div class="row" id="czfx" style="display:none"><input id="czfl" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Fijo izq. (m)"><input id="czfr" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Fijo der. (m)"><button type="button" class="sec" id="czfsw" title="Voltear el fijo (izquierda/derecha)" aria-label="Voltear fijo">⇋ Voltear</button></div><div class="row" id="czdh" style="display:none"><input id="czdh1" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Hoja 1 (m)"><input id="czdh2" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Hoja 2 (m)"></div>
   <div class="row" id="czoc"><button type="button" class="sec" data-w="0,62">0,62</button><button type="button" class="sec" data-w="0,72">0,72</button><button type="button" class="sec" data-w="0,82">0,82</button><button type="button" class="sec" data-w="0,92">0,92</button></div>
   <div class="row"><input id="czod1" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Dist. inicio (m)"><input id="czod2" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Dist. fin (m)"></div>
   <div class="row"><button type="submit" id="czoy">Aceptar</button><button type="button" class="red" id="czoe">Eliminar</button><button type="button" class="sec" id="czosw" style="display:none">⟲ Girar</button><button type="button" class="sec" id="czok2">Cancelar</button></div></form></div>
@@ -1138,7 +1138,7 @@ function croquizar(rid,linkTo,back){
     if(!A||!B){toast('Ventana en esquina incompleta');return}
     cz.opSheet=i;q('#czot').textContent=opLab(A,lmap())+' · Ventana en esquina · lados '+(A.edge+1)+' y '+(B.edge+1);
     q('#czow').placeholder='Medida total (m)';q('#czow').value=m2(o.tot);
-    q('#czod1').placeholder='Lado '+(A.edge+1)+' (m)';q('#czod1').value=m2(A.w);q('#czod2').placeholder='Lado '+(B.edge+1)+' (m)';q('#czod2').value=m2(B.w);q('#czonh').parentNode.style.display='flex';q('#czonh2').style.display='';q('#czonh').value=String(Math.max(1,Math.min(6,Math.round(+A.hj||2))));q('#czonh2').value=String(Math.max(1,Math.min(4,Math.round(+B.hj||2))))
+    q('#czod1').placeholder='Lado '+(A.edge+1)+' (m)';q('#czod1').value=m2(A.w);q('#czod2').placeholder='Lado '+(B.edge+1)+' (m)';q('#czod2').value=m2(B.w);q('#czonh').parentNode.style.display='flex';q('#czonh2').style.display='';q('#czonh').innerHTML='<option value="1">1 hoja</option><option value="2">2 hojas</option><option value="3">3 hojas</option><option value="4">4 hojas</option>';q('#czonh').title='Hojas lado '+(A.edge+1);q('#czonh2').placeholder='Hojas lado '+(B.edge+1);q('#czonh').value=String(Math.max(1,Math.min(4,Math.round(+A.hj||2))));q('#czonh2').value=String(Math.max(1,Math.min(4,Math.round(+B.hj||2))))
     cz.opOrig={w:q('#czow').value,d1:q('#czod1').value,d2:q('#czod2').value};
     q('#czos').style.display='none';q('#czoc').style.display='none';fillVf(A);q('#czo').style.display='block';setTimeout(()=>{q('#czod1').focus();q('#czod1').select()},50)}
   function applyCor(i){const R=cz.room,o=R.openings[i],A=R.openings.find(x=>x.cid===o.cid&&x.cs==='e'),B=R.openings.find(x=>x.cid===o.cid&&x.cs==='s');if(!A||!B)return;
@@ -4138,7 +4138,10 @@ async function dxfTodas(){
     const nmE=String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_');
     const name='PLANOS_'+nmE+'_TODAS.dxf';
     const ok=DIR?await permisoDir():false;
-    if(DIR&&ok){try{const ruta=await guardarEnCarpeta(blob,name,e);alert('✔ DXF con '+cols.length+' plantas guardado en: '+ruta);return}catch(er){alert('No se pudo guardar en la carpeta ('+(er.message||er)+'). Se descargará.')}}
+    if(DIR&&ok){try{const sub=S.fmt.subcarpeta&&(e.nombre||'').trim();let d=DIR;if(sub)d=await DIR.getDirectoryHandle(e.nombre.trim().replace(/[\\/:*?"<>|]+/g,'_'),{create:true});
+      const fh=await d.getFileHandle(name,{create:true}),wr=await fh.createWritable(),ab=await blob.arrayBuffer(),CH=32768;
+      for(let i=0;i<ab.byteLength;i+=CH)await wr.write(new Uint8Array(ab,i,Math.min(CH,ab.byteLength-i)));
+      await wr.close();alert('✔ DXF con '+cols.length+' plantas guardado ('+Math.round(ab.byteLength/1024)+' KB)');return}catch(er){alert('No se pudo guardar en la carpeta ('+(er.message||er)+'). Se descargará.')}}
     dl(blob,name)}catch(err){alert('Error al generar el DXF: '+(err&&err.message||err))}}
 function verConj(id){const p=PL(),cj=(p.conjs||[]).find(x=>x.id===id);if(!cj)return;
   abrirVisor({titulo:cj.nombre,p,conj:cj,dims:true,build:()=>cj.rooms.map(rm=>({id:rm.id,g:conjG(rm),T:ID_T})),
@@ -4240,18 +4243,39 @@ function abrirVisor(cfg){
   const unify=(list,t)=>{const mu=list.some(s=>{const e=rmOf(s.id).edges[s.i];return e.tipo==='muro'});list.forEach(s=>{const e=rmOf(s.id).edges[s.i];e.esp=Math.round(t*10)/10;if(mu)e.tipo='muro'})};
   const avgDir=(G,d0)=>{let sx=0,sy=0;G.forEach(g=>{const s=(g.d.x*d0.x+g.d.y*d0.y)>=0?1:-1;sx+=g.d.x*s*g.L;sy+=g.d.y*s*g.L});const l=Math.hypot(sx,sy)||1;return {x:sx/l,y:sy/l}};
   const resCommit=()=>{save();build();draw()};
-  function resAlinear(fuera){if(rsel.length<2){toast('Toca al menos dos lados que deban quedar en línea');return}
+  function resAlinear(fuera){
+    if(rsel.length<2){toast('Toca al menos dos lados que deban quedar en línea');return}
     const G=rsel.map(s=>eGeo(s.id,s.i)),g0=G[0];
-    if(G.some(g=>g.arc)){toast('Hay lados curvos: no se pueden alinear');return}
-    if(G.some(g=>g.no.x*g0.no.x+g.no.y*g0.no.y<.98||Math.abs(g.d.x*g0.d.y-g.d.y*g0.d.x)>.12)){toast('Deben ser lados casi paralelos y mirar hacia el mismo lado de la pared');return}
-    const sg=fuera?-1:1,rel=g=>(g.m.x-g0.m.x)*g0.no.x+(g.m.y-g0.m.y)*g0.no.y,off=G.map(g=>rel(g)+sg*g.t/2),mn=Math.min(...off),mx=Math.max(...off);
-    if(mx-mn>80){toast('Están a más de 80 cm entre sí: no parece el mismo muro');return}
-    const avg=off.reduce((a,b)=>a+b,0)/off.length,dAvg=avgDir(G,g0.d);
-    const place=(F,skip)=>{pushU();G.forEach((g,k)=>{if(k===skip)return;const v=F-sg*g.t/2;setEdge(g.id,g.i,{x:g0.m.x+g0.no.x*v,y:g0.m.y+g0.no.y*v},dAvg)});rsel=[];updRs();resCommit()};
-    const lab=g=>esc(nmOf(g.id))+' · lado '+(g.i+1);
-    const btns=[{t:'Promedio (mueve hasta '+cmT(Math.max(...off.map(o=>o-avg)))+')',f:()=>place(avg,-1)}];
-    G.forEach((g,k)=>btns.push({t:'Manda '+lab(g),sec:1,f:()=>place(off[k],k)}));btns.push({t:'Cancelar',sec:1});
-    rsheet((fuera?'Alinear por el exterior · ':'Alinear ')+G.length+' lados','<p class="mut">Desfase entre ellos: '+cmT(mx-mn)+'. Se alinean las <b>caras '+(fuera?'exteriores':'interiores')+'</b>'+(fuera?' (cada lado conserva su espesor: útil con recintos de distinto grosor)':'')+'; las medidas de las fichas no cambian.</p>',btns)}
+    if(G.some(g=>g.arc)){toast('No se pueden alinear lados curvos');return}
+    if(G.some(g=>g.no.x*g0.no.x+g.no.y*g0.no.y<.98||Math.abs(g.d.x*g0.d.y-g.d.y*g0.d.x)>.12)){toast('Selecciona lados casi paralelos y orientados hacia el mismo exterior');return}
+    const face=g=>({x:g.m.x+(fuera?g.no.x*g.t:0),y:g.m.y+(fuera?g.no.y*g.t:0)});
+    const apply=(ref)=>{
+      const td=ref?ref.d:g0.d,N={x:td.y*polySg(rmOf(g0.id).P),y:-td.x*polySg(rmOf(g0.id).P)};
+      const dot=q=>q.x*N.x+q.y*N.y,F=ref?dot(face(ref)):G.reduce((s,g)=>s+dot(face(g)),0)/G.length;
+      const changes=new Map();let conflict=false;
+      G.forEach(g=>{
+        if(ref&&g.id===ref.id&&g.i===ref.i)return;
+        const rm=rmOf(g.id),n=rm.P.length,inds=new Set([g.i]),todo=[g.i];
+        while(todo.length){const k=todo.pop();[(k+n-1)%n,(k+1)%n].forEach(h=>{
+          if(inds.has(h))return;
+          const a=rm.P[h],b=rm.P[(h+1)%n],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
+          const e=rm.edges[h]||{};
+          if(L>1e-8&&!e.arc&&Math.abs((dx*g.d.y-dy*g.d.x)/L)<1e-5&&Math.abs(((a.x-g.A.x)*g.no.x+(a.y-g.A.y)*g.no.y))<.05){inds.add(h);todo.push(h)}
+        })}
+        const vs=new Set();inds.forEach(k=>{vs.add(k);vs.add((k+1)%n)});
+        const shift=F-dot(face(g));
+        vs.forEach(k=>{const key=g.id+':'+k,p=rm.P[k],q={x:p.x+N.x*shift,y:p.y+N.y*shift};
+          if(changes.has(key)){const old=changes.get(key).q;if(Math.hypot(old.x-q.x,old.y-q.y)>.05)conflict=true}
+          else changes.set(key,{rm,k,q});
+        });
+      });
+      if(conflict){toast('Alineación incompatible: selecciona un solo tramo por cara');return}
+      pushU();changes.forEach(o=>{o.rm.P[o.k]=o.q});rsel=[];updRs();resCommit();
+    };
+    const buttons=[{t:'Promedio',f:()=>apply(null)}];
+    G.forEach(g=>buttons.push({t:'Manda '+esc(nmOf(g.id))+' · lado '+(g.i+1),sec:1,f:()=>apply(g)}));buttons.push({t:'Cancelar',sec:1});
+    rsheet('Alinear por el '+(fuera?'exterior':'interior'),'<p>Se desplazan los tramos sin girarlos. Los nodos intermedios de un tramo recto se desplazan juntos; cada lado conserva su espesor. El tramo que manda permanece inmóvil.</p>',buttons);
+  }
   function resUnir(z){const cand=edgesNear(z,32).slice(0,10).map(c=>eGeo(c.id,c.i)).filter(g=>!g.arc);let best=null;
     for(let a=0;a<cand.length;a++)for(let b=a+1;b<cand.length;b++){const A=cand[a],B=cand[b];if(A.id===B.id)continue;if(A.no.x*B.no.x+A.no.y*B.no.y>-.98)continue;
       const t0=(B.A.x-A.A.x)*A.d.x+(B.A.y-A.A.y)*A.d.y,t1=(B.B.x-A.A.x)*A.d.x+(B.B.y-A.A.y)*A.d.y,ov=Math.min(A.L,Math.max(t0,t1))-Math.max(0,Math.min(t0,t1));if(ov<10)continue;
@@ -4759,10 +4783,10 @@ function portadaResumen(e,x0,y0,w){
   const fm=v=>fm2(v)+' m2',rows=[];let tU=0,tE=0,tX=0,nOk=0;
   (e.plantas||[]).forEach(p=>{if(!p.rooms.length)return;const q=supPlanta(p);if(q.ok){tU+=q.util;tE+=q.esc;nOk++}tX+=q.xs||0;rows.push({n:p.nombre||'Planta',q})});
   if(!rows.length)return {o:'',h:0};
-  const cx=[x0+w-225,x0+w-155,x0+w-70,x0+w],rh=13;let y=y0;
+  const cx=[x0+w-215,x0+w-148,x0+w-68,x0+w],rh=13;let y=y0;
   T('Cuadro resumen de superficies',x0,y,10,true);y-=6;o+='0.79 0.28 0.5 RG 0.5 w '+x0+' '+y+' m '+(x0+w)+' '+y+' l S\n0 G\n';y-=10;
   T('Planta',x0,y,8,true);T('Util',cx[0],y,8,true,true);T('Escaleras',cx[1],y,8,true,true);T('Exterior',cx[2],y,8,true,true);T('Util + esc.',cx[3],y,8,true,true);y-=rh;
-  rows.forEach(r=>{const q=r.q,lim=w<400?20:34,nm=r.n.length>lim?r.n.slice(0,lim-1)+'.':r.n;T(nm,x0,y,8,false);
+  rows.forEach(r=>{const q=r.q,lim=w<400?15:34,nm=r.n.length>lim?r.n.slice(0,lim-1)+'.':r.n;T(nm,x0,y,8,false);
     T(q.ok?fm(q.util):'sin medir',cx[0],y,8,false,true);T(q.esc>0?fm(q.esc):'-',cx[1],y,8,false,true);T(q.xs>0?fm(q.xs):'-',cx[2],y,8,false,true);T(q.ok?fm(rd2(q.util+q.esc)):'-',cx[3],y,8,false,true);y-=rh});
   if(rows.length>1&&nOk){o+='0.5 G 0.4 w '+x0+' '+(y+rh-3)+' m '+(x0+w)+' '+(y+rh-3)+' l S\n0 G\n';T('TOTAL',x0,y,8,true);T(fm(rd2(tU)),cx[0],y,8,true,true);T(tE>0?fm(rd2(tE)):'-',cx[1],y,8,true,true);T(tX>0?fm(rd2(tX)):'-',cx[2],y,8,true,true);T(fm(rd2(tU+tE)),cx[3],y,8,true,true);y-=rh}
   {let tl=0;(e.plantas||[]).forEach(p=>{if(p.rooms.length)tl+=supPlanta(p).low||0});if(tl>0){T('Superficie con altura libre menor de 2,00 m, no computada (ya descontada): '+fm(rd2(tl)),x0,y-1,7,false);y-=10}}
