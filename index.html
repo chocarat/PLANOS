@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.14.3',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.15.0',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -2847,7 +2847,7 @@ function sanDraw(ctx,sh,path){ctx.lineWidth=1.2;sh.forEach(s=>{path(s.p,s.c);if(
 function sanPdf(sh,pl){let o='0.2 0.05 0.12 rg 0 0 0 RG 0.35 w\n';sh.forEach(s=>{o+=(s.f?'1 g\n':'')+pl(s.p)+(s.c?(s.f?'h B\n':'h S\n'):'S\n')});return o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG\n'}
 
 // ===== Encimeras y aparatos de cocina (v3.5.0) =====
-const APD={fr1:{n:'Fregadero 1 seno',w:60,d:50,k:'f'},fr2:{n:'Fregadero 2 senos',w:100,d:50,k:'f'},horn:{n:'Hornilla',w:60,d:50,k:'h'},nev:{n:'Nevera',w:60,d:60,s:'Nev'},hno:{n:'Horno',w:60,d:60,s:'Hno',b:1},lvv:{n:'Lavavajillas',w:60,d:60,s:'LvVj',b:1},lvd:{n:'Lavadora',w:60,d:60,s:'Lav',b:1},sec:{n:'Secadora',w:60,d:60,s:'Sec',b:1},pil:{n:'Pileta lavadero',w:60,d:40,k:'f',s:'Pil'},coche:{n:'Coche',w:180,d:450,m:'coche',ns:1,s:'Coche'},
+const APD={fr1:{n:'Fregadero 1 seno',w:60,d:50,k:'f'},fr2:{n:'Fregadero 2 senos',w:100,d:50,k:'f'},horn:{n:'Hornilla',w:60,d:50,k:'h'},nev:{n:'Nevera',w:60,d:60,s:'Nev'},hno:{n:'Horno',w:60,d:60,s:'Hno',b:1},lvv:{n:'Lavavajillas',w:60,d:60,s:'LvVj',b:1},lvd:{n:'Lavadora',w:60,d:60,s:'Lav',b:1},sec:{n:'Secadora',w:60,d:60,s:'Sec',b:1},pil:{n:'Pileta lavadero',w:45,d:65,k:'f',m:'pil',s:'Pil'},coche:{n:'Coche',w:180,d:450,m:'coche',ns:1,s:'Coche'},
   camaS:{n:'Cama individual',w:90,d:190,m:'cama'},camaD:{n:'Cama doble',w:150,d:190,m:'cama'},mesi:{n:'Mesilla',w:40,d:40,m:'mesi'},apa:{n:'Aparador / mueble',w:120,d:40,m:'apa'},sofa:{n:'Sofá',w:225,d:90,m:'sofa',n0:3},mesaC:{n:'Mesa de comedor',w:140,d:80,m:'mesa',ns:1},mesaR:{n:'Mesa redonda',w:100,d:100,m:'mesaR',ns:1},escr:{n:'Mesa de trabajo',w:140,d:70,m:'escr'},cafe:{n:'Mesa de centro',w:100,d:50,m:'cafe',ns:1}};
 const ENC_W=60,encW=(e,i)=>(+e.w[i]>0)?+e.w[i]:ENC_W;
 function lnInt(p,dp,q,dq){const cr=dp.x*dq.y-dp.y*dq.x;if(Math.abs(cr)<1e-3)return null;const t=((q.x-p.x)*dq.y-(q.y-p.y)*dq.x)/cr;return {x:p.x+dp.x*t,y:p.y+dp.y*t}}
@@ -2908,9 +2908,23 @@ function aparGeo(a){const d0=APD[a.t]||APD.nev,w=a.w,d=a.d,ca=Math.cos(a.a||0),s
       for(let i=0;i<nn;i++){const ph=i/nn*2*Math.PI-Math.PI/2,cs=Math.cos(ph),sn=Math.sin(ph),cx=(R0+CD/2-8)*cs,cy=(R0+CD/2-8)*sn,tg={x:-sn,y:cs},rd={x:cs,y:sn};
         const pt2=(u,v)=>P(cx+tg.x*u+rd.x*v,cy+tg.y*u+rd.y*v);S.push({p:[[-CW/2,-CD/2],[CW/2,-CD/2],[CW/2,CD/2],[-CW/2,CD/2]].map(([u,v])=>pt2(u,v)),c:1,f:'#fff'});S.push({p:[pt2(-CW/2+4,CD/2-5),pt2(CW/2-4,CD/2-5)],c:0})}
       mi=S.length;S.push({p:ell(0,0,R0,R0,40),c:1,f:'#f5efe4'})}
-    else if(d0.m==='coche'){S.push({p:rr(-w/2,-d/2,w/2,d/2,Math.min(30,w/5)),c:1,f:'#f3f3f3'});S.push({p:rr(-w/2+14,-d/2+105,w/2-14,d/2-90,16),c:1});ln(-w/2+14,-d/2+140,w/2-14,-d/2+140);ln(-w/2+14,d/2-125,w/2-14,d/2-125);ln(0,-d/2+6,0,-d/2+30);
-      [[-1,-d/2+60],[1,-d/2+60],[-1,d/2-75],[1,d/2-75]].forEach(([sd,t])=>S.push({p:rc(sd*w/2-5,t-26,sd*w/2+5,t+26),c:1,f:'#ddd'}))}
+    else if(d0.m==='coche'){const cr=Math.min(42,w/2.6),w4=Math.min(26,d/8);
+      S.push({p:rr(-w/2,-d/2,w/2,d/2,cr),c:1,f:'#f6f6f6'});
+      S.push({p:rr(-w/2+12,-d/2+118,w/2-12,d/2-108,26),c:1,f:'#fff'});
+      S.push({p:[[-w/2+13,-d/2+122],[0,-d/2+132],[w/2-13,-d/2+122]],c:0});
+      S.push({p:[[-w/2+13,d/2-112],[0,d/2-122],[w/2-13,d/2-112]],c:0});
+      S.push({p:[[-w/2+16,-d/2+205],[-w/2+16,d/2-190]],c:0});
+      S.push({p:[[w/2-16,-d/2+205],[w/2-16,d/2-190]],c:0});
+      S.push({p:rc(-w/2-4,-d/2+128,-w/2+8,-d/2+156),c:1,f:'#fff'});S.push({p:rc(w/2-8,-d/2+128,w/2+4,-d/2+156),c:1,f:'#fff'});
+      [[-1,-d/2+w4],[1,-d/2+w4],[-1,d/2-w4],[1,d/2-w4]].forEach(([sd,t])=>S.push({p:rr(sd*w/2-w4/2,t-w4/2,sd*w/2+w4/2,t+w4/2,6),c:1,f:'#e6e6e6'}))}
     else if(d0.m==='escr'){if(a.sl)chair(-22,d/2-10,22,d/2+35,[-18,d/2+30,18,d/2+30]);mi=S.length;S.push({p:rc(-w/2,-d/2,w/2,d/2),c:1,f:'#f5efe4'});ln(-w/2+3,-d/2+5,w/2-3,-d/2+5)}}
+  else if(d0.m==='pil'){const fr=Math.round(d*.3),b0=-w/2+4,b1=w/2-4;
+    S.push({p:rc(-w/2,-d/2,w/2,d/2),c:1,f:'#f6f6f6'});
+    const sq=Math.min(w-16,(d-fr-14));S.push({p:rc(-sq/2,-d/2+7,-sq/2+sq,-d/2+7+sq),c:1,f:'#fff'});
+    S.push({p:ell(-sq/2+sq/2,-d/2+7+sq/2,4,4,24),c:1,f:'#eee'});
+    const y0=d/2-fr-2;for(let i=0;i<=5;i++){const y=y0+i*(fr-4)/5;S.push({p:[[b0+2,y],[b1-2,y]],c:0})}
+    S.push({p:[[b0+2,y0-2],[b1-2,y0-2]],c:0});
+    S.push({p:rc(-5,-d/2+2,5,-d/2+7),c:1,f:'#ddd'});S.push({p:[[0,-d/2+2],[0,-d/2-4]],c:0})}
   else S.push({p:rr(-w/2,-d/2,w/2,d/2,2),c:1,f:d0.b?null:'#eef2f5',dash:d0.b?1:0});
   return {S,lab:a.txt||d0.s||'',c:{x:a.x,y:a.y},mb:d0.m?1:0,mi}}
 function aparCv(ctx,a,S2,k,sel){const g=aparGeo(a);ctx.save();ctx.lineWidth=1.3;ctx.strokeStyle=sel?'#1565c0':'#1c4a6e';
