@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.15.2',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.15.3',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -4113,23 +4113,26 @@ async function dxfTodas(){
   if(cols.length===1){return dxfConj(cols[0].cj.id,false)}
   if(!confirm('DXF con '+cols.length+' plantas conjuntas en el mismo fichero, una al lado de la otra. ¿Continuar?'))return;
   try{
-    const bloqs=[],ins=[];let dx=0,r0=null;
-    for(const o of cols){
-      view.hid=o.pl.id;const r=await dxfBuild(o.cj.id,false,true);if(!r0)r0=r;
+    const sh=(o,dx)=>({x:o.x+dx,y:o.y}),rooms=[];let dx=0;
+    cols.forEach(o=>{
       const pts=[];o.cj.rooms.forEach(rr=>rr.P.forEach(z=>pts.push(z)));
-      const xs=pts.map(z=>z.x),ys=pts.map(z=>z.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-      const nm='P_CONJ_'+o.n;
-      bloqs.push(['0','BLOCK','8','0','2',nm,'70','0','10','0.0','20','0.0','30','0.0','3',nm].concat(r.ents,['0','ENDBLK','8','0']));
+      const x0=Math.min(...pts.map(z=>z.x)),x1=Math.max(...pts.map(z=>z.x)),y0=Math.min(...pts.map(z=>z.y)),y1=Math.max(...pts.map(z=>z.y));
       const ox=dx-x0,oy=-((y0+y1)/2);
-      ins.push(['0','INSERT','8','0','2',nm,'10',ox.toFixed(4),'20',oy.toFixed(4),'30','0.0']);
-      const lx=(ox+x0+(x1-x0)/2).toFixed(4),ly=(oy+y1+60).toFixed(4);
-      ins.push(['0','TEXT','8','Textos','10',lx,'20',ly,'30','0','40','0.30','1',String((o.cj.nombre||('Planta '+o.n))+' · '+(o.pl.nombre||'')).normalize('NFC').replace(/[^\x20-\xff]/g,''),'50','0','72','1','11',lx,'21',ly,'31','0']);
+      o.cj.rooms.forEach(rr=>{const r=JSON.parse(JSON.stringify(rr));
+        r.P=r.P.map(z=>sh(z,ox+0));r.P=r.P.map(z=>({x:z.x,y:z.y+oy}));
+        const mv=q=>{q.x+=ox;q.y+=oy};
+        (r.apar||[]).forEach(mv);(r.pilares||[]).forEach(mv);
+        (r.tramos||[]).forEach(t=>{mv(t.a);mv(t.b)});
+        (r.encs||[]).forEach(en=>{if(en.x!=null)mv(en);if(en.a)mv(en.a);if(en.b)mv(en.b)});
+        rooms.push(r)});
       dx+=(x1-x0)+300;
-    }
-    view.hid=h0;
-    const headTxt=r0.head.join('\n'),cut=headTxt.lastIndexOf('0\nENDSEC');
-    const pre=headTxt.slice(0,cut),mid=headTxt.slice(cut);
-    const txt=pre+bloqs.map(b=>'\n'+b.join('\n')).join('')+'\n'+mid+'\n'+ins.map(b=>b.join('\n')).join('\n')+'\n0\nENDSEC\n0\nEOF\n';
+    });
+    const p=PL();if(!p)return;
+    const tmp={id:'tmpTODAS',nombre:'PLANTA CONJUNTA · TODAS',fecha:new Date().toISOString(),rooms,pdf:false};
+    p.conjs=(p.conjs||[]).concat([tmp]);save();
+    const r=await dxfBuild(tmp.id,false,true);
+    p.conjs=p.conjs.filter(c=>c.id!=='tmpTODAS');save();
+    let txt=r.head.join('\n')+'\n'+r.ents.join('\n')+'\n0\nENDSEC\n0\nEOF\n';
     const bytes=new Uint8Array(txt.length);for(let i=0;i<txt.length;i++){const cc=txt.charCodeAt(i);bytes[i]=cc<256?cc:63}
     const blob=new Blob([bytes],{type:'application/dxf'});
     const nmE=String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_');
