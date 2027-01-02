@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.15.10',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.15.11',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -414,11 +414,12 @@ function stairCv(ctx,st,T,sc){const k=sc||1;ctx.save();ctx.lineCap='round';ctx.l
   if(st.cut){const dr=(arr,col,lw,dash)=>{ctx.save();ctx.setLineDash(dash||[]);ctx.strokeStyle=col;ctx.lineWidth=lw*k;ctx.beginPath();arr.forEach(sg=>{const a=T(sg[0]),b=T(sg[1]);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)});ctx.stroke();ctx.restore()};
     dr(st.cut.dout,'#fff',4);dr(st.cut.dout,'#8a5a1e',1.4,[6,4]);dr(st.cut.dedge,'rgba(138,90,30,.5)',1,[4,3]);dr(st.cut.line,'#5a0a33',1.6)}
   if(st.post&&st.post.r>0){const c0=T(st.post.c),c1=T({x:st.post.c.x+st.post.r,y:st.post.c.y}),rr=Math.hypot(c1.x-c0.x,c1.y-c0.y);ctx.beginPath();ctx.arc(c0.x,c0.y,rr,0,7);ctx.fillStyle='#3d3d3d';ctx.fill();ctx.lineWidth=1*k;ctx.strokeStyle='#000';ctx.stroke()}ctx.restore()}
-function stairPdf(st,X,Y){const f=n=>n.toFixed(1),sg=(arr,col,w)=>{let o=col+' RG '+w+' w\n';arr.forEach(s=>{o+=`${f(X(s[0]))} ${f(Y(s[0]))} m ${f(X(s[1]))} ${f(Y(s[1]))} l S\n`});return o};
+function stairPdf(st,X,Y){const f=n=>n.toFixed(1),ok=q=>q&&Number.isFinite(X(q))&&Number.isFinite(Y(q)),sg=(arr,col,w)=>{let o=col+' RG '+w+' w\n';(arr||[]).forEach(s=>{if(!ok(s&&s[0])||!ok(s&&s[1]))return;o+=`${f(X(s[0]))} ${f(Y(s[0]))} m ${f(X(s[1]))} ${f(Y(s[1]))} l S\n`});return o};
   let o=sg(st.edges,'0.78 0.66 0.48',0.4)+sg(st.steps,'0.45 0.3 0.1',0.5);
-  o+='0.55 0.35 0.1 RG 0.55 0.35 0.1 rg 1 w\n'+st.path.map((q,i)=>`${f(X(q))} ${f(Y(q))} ${i?'l':'m'}`).join('\n')+'\nS\n';
-  if(st.head)o+=st.head.map((q,i)=>`${f(X(q))} ${f(Y(q))} ${i?'l':'m'}`).join('\n')+'\nh f\n';
-  if(st.cut){const sg2=(arr,col,w,dash)=>{let s=(dash?'['+dash+'] 0 d\n':'')+col+' RG '+w+' w\n';arr.forEach(q=>{s+=`${f(X(q[0]))} ${f(Y(q[0]))} m ${f(X(q[1]))} ${f(Y(q[1]))} l S\n`});return s+(dash?'[] 0 d\n':'')};
+  const fpath=(a,close)=>{a=(a||[]).filter(ok);if(a.length<2)return '';const s=a.map((q,i)=>`${f(X(q))} ${f(Y(q))} ${i?'l':'m'}`).join('\n')+'\n';return close?s+'h f\n':s+'S\n'};
+  o+='0.55 0.35 0.1 RG 0.55 0.35 0.1 rg 1 w\n'+fpath(st.path,false);
+  if(st.head)o+=fpath(st.head,true);
+  if(st.cut){const sg2=(arr,col,w,dash)=>{let s=(dash?'['+dash+'] 0 d\n':'')+col+' RG '+w+' w\n';(arr||[]).forEach(q=>{if(!ok(q&&q[0])||!ok(q&&q[1]))return;s+=`${f(X(q[0]))} ${f(Y(q[0]))} m ${f(X(q[1]))} ${f(Y(q[1]))} l S\n`});return s+(dash?'[] 0 d\n':'')};
     o+=sg2(st.cut.dout,'1 1 1',2.4)+sg2(st.cut.dout,'0.55 0.35 0.1',0.6,'3 2')+sg2(st.cut.dedge,'0.78 0.66 0.48',0.4,'2 2')+sg2(st.cut.line,'0.35 0.04 0.2',0.8)}
   if(st.post&&st.post.r>0){const cx=X(st.post.c),cy=Y(st.post.c),r=Math.abs(X({x:st.post.c.x+st.post.r,y:st.post.c.y})-cx),z=.5523*r;o+='0.24 g 0 G 0.5 w\n'+`${f(cx+r)} ${f(cy)} m ${f(cx+r)} ${f(cy+z)} ${f(cx+z)} ${f(cy+r)} ${f(cx)} ${f(cy+r)} c ${f(cx-z)} ${f(cy+r)} ${f(cx-r)} ${f(cy+z)} ${f(cx-r)} ${f(cy)} c ${f(cx-r)} ${f(cy-z)} ${f(cx-z)} ${f(cy-r)} ${f(cx)} ${f(cy-r)} c ${f(cx+z)} ${f(cy-r)} ${f(cx+r)} ${f(cy-z)} ${f(cx+r)} ${f(cy)} c h B\n`}
   return o}
@@ -2936,7 +2937,7 @@ function aparCv(ctx,a,S2,k,sel){const g=aparGeo(a);ctx.save();ctx.lineWidth=1.3;
   ctx.setLineDash([]);if(sel){ctx.lineWidth=2.5;ctx.beginPath();g.S[g.mi||0].p.map(S2).forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.stroke()}
   if(g.lab){const m=S2(g.c);ctx.font='bold '+Math.max(8,Math.min(13,Math.min(a.w,a.d)*k*.3))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(g.lab,m.x,m.y);ctx.fillStyle='#1c4a6e';ctx.fillText(g.lab,m.x,m.y)}ctx.restore()}
 function aparPdf(list,X,Y,pl){const f=n=>n.toFixed(1),txt=[];let o='';
-  list.forEach(a=>{const g=aparGeo(a);o+='0 0 0 RG 0.35 w\n';g.S.forEach(s=>{const path=s.p.map((z,i)=>`${f(X(z))} ${f(Y(z))} ${i?'l':'m'}`).join('\n')+'\n';if(s.dash)o+='[2 1.5] 0 d\n';
+  list.forEach(a=>{const g=aparGeo(a);o+='0 0 0 RG 0.35 w\n';g.S.forEach(s=>{const pp=(s.p||[]).filter(z=>Number.isFinite(X(z))&&Number.isFinite(Y(z)));if(pp.length<2)return;const path=pp.map((z,i)=>`${f(X(z))} ${f(Y(z))} ${i?'l':'m'}`).join('\n')+'\n';if(s.dash)o+='[2 1.5] 0 d\n';
       o+=(s.f?'1 g\n':'')+path+(s.c?(s.f?'h B\n':'h S\n'):'S\n');if(s.dash)o+='[] 0 d\n'});
     if(g.lab&&!pl)txt.push([g.lab,X(g.c),Y(g.c)-2.2,5.5,false,true])});
   return {s:o+'0.2 0.05 0.12 rg 0.2 0.05 0.12 RG 1 w\n',txt}}
@@ -4576,7 +4577,7 @@ function usoDlg(cur,cb){const m=document.createElement('div');m.style.cssText='p
   document.body.appendChild(m);m.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const v=b.dataset.u;m.remove();cb(v===''?undefined:v)});m.querySelector('#usoc').onclick=()=>m.remove()}
 function conjPage(e,p,cj,idx,tot,imgs){
   const W=595,H=842,cmpt=28.3465;let o='';
-  const T=(txt,x,y,size,bold,center)=>{const w=center?txt.length*size*0.5/2:0;o+=`BT /${bold?'F2':'F1'} ${size} Tf ${(x-w).toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
+  const T=(txt,x,y,size,bold,center)=>{if(!Number.isFinite(x)||!Number.isFinite(y))return;const w=center?txt.length*size*0.5/2:0;o+=`BT /${bold?'F2':'F1'} ${size} Tf ${(x-w).toFixed(1)} ${y.toFixed(1)} Td (${latin(txt)}) Tj ET\n`};
   const st=S.studio||{},lh=28;let xl=40,xr=555;
   imgs.forEach(im=>{const w=lh*im.w/im.h;if(im.side==='L'){o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xl} 802 cm /${im.name} Do Q\n`;xl+=w+10}});
   imgs.filter(im=>im.side==='R').reverse().forEach(im=>{const w=lh*im.w/im.h;xr-=w;o+=`q ${w.toFixed(1)} 0 0 ${lh} ${xr.toFixed(1)} 802 cm /${im.name} Do Q\n`;xr-=10});
@@ -4592,7 +4593,7 @@ function conjPage(e,p,cj,idx,tot,imgs){
   {const gi=gs.filter(x=>!isExt(x.rm)),ge=gs.filter(x=>isExt(x.rm)),stA=x=>(x.rm.huecos||[]).reduce((b,h)=>b+(h.tipo==='e'?m2r(hueAreaIn(x.g.c.P,x.g.c.arcs,h)):0),0),u=rd2(gi.reduce((a,x)=>a+m2r(x.g.c.area),0)),es=rd2(gi.reduce((a,x)=>a+stA(x),0)),xs=rd2(ge.reduce((a,x)=>a+m2r(x.g.c.area)+stA(x),0));T('Superficie útil total: '+fm2(u)+' m²'+(es>0?' + escaleras '+fm2(es)+' m² = '+fm2(rd2(u+es))+' m²':'')+'   Habitaciones: '+gi.length+(ge.length?'   Exteriores: '+fm2(xs)+' m² ('+ge.length+')':''),40,742,10,false)}
   o+='0.79 0.28 0.5 RG 1 w 40 734 m 555 734 l S\n';
   const k=cmpt/N,ox=(W-(maxx-minx)*k)/2,oy=120+mg/2+(ah-(maxy-miny)*k)/2,X=z=>ox+(z.x-minx)*k,Y=z=>H-(oy+(z.y-miny)*k);
-  const pl=pts=>pts.map((z,i)=>`${X(z).toFixed(1)} ${Y(z).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n';
+  const pl=pts=>{pts=(pts||[]).filter(z=>Number.isFinite(X(z))&&Number.isFinite(Y(z)));if(pts.length<2)return '';return pts.map((z,i)=>`${X(z).toFixed(1)} ${Y(z).toFixed(1)} ${i?'l':'m'}`).join('\n')+'\n'};
   gs.forEach(x=>{const u=colOn?usoOf(x.rm,p):null,fc=u?usoRg(u[2])+' rg':'1 g';if(u&&!usedU.includes(u))usedU.push(u);o+=fc+'\n'+pl(x.Q)+'h f\n'+(isExt(x.rm)?gridPdf(x.Q,X,Y,40,'0.82'):'')});
   const mkCot=o.length;
   gs.forEach(x=>{const n=x.P.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(!(x.g.tt[i]>0))continue;o+='0.5 g'+'\n'+pl(bandPts(x.P,x.S,x.E,x.g.c.arcs,i,polySg(x.P)))+'h f\n'}});
