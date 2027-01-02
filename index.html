@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.15.9',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.15.10',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -4682,11 +4682,11 @@ function conjPage(e,p,cj,idx,tot,imgs){
 const TIPON={AR:'Armario',P:'Puerta abatible',PC:'Puerta corredera',PCD:'Puerta corredera doble',PE:'Corredera exterior',PD:'Puerta doble',PF:'Puerta de entrada con fijos laterales',PG:'Puerta de garaje seccional',H:'Hueco sin carpintería',V:'Ventana',VE:'Ventana en esquina'};
 function carpData(plantas){const out=[];
   plantas.forEach(p=>{const map=opLabelMap(p.rooms),g={};let nP=0,nV=0,nA=0,nH=0;
-    p.rooms.forEach((r,ri)=>{(r.openings||[]).forEach(o=>{if(o.tipo==='armario'&&o.sn)return;if(o.cid&&o.cs!=='e')return;
+    p.rooms.forEach((r,ri)=>{(r.openings||[]).forEach(o=>{if(o.tipo==='armario'&&o.sn)return;if(o.cid&&o.cs!=='e')return;const cw=o.tipo==='ventana'&&!!o.cid,cwB=cw?(r.openings||[]).find(x=>x.cid===o.cid&&x.cs==='s'):null,cwH=cw&&cwB?String(Math.max(1,Math.round(+o.hj||2)))+'+'+String(Math.max(1,Math.round(+cwB.hj||2))):null;
       if(r.link&&r.link.m==='door'&&r.link.ob===o.id)return;
       const pre=opPre(o);if(!TIPON[pre])return;const lab=opLab(o,map),vt=o.tipo==='ventana';
-      const ar=o.tipo==='armario',cx=o.sub==='cext',dh=o.sub==='doble'&&o.w1>0?o.w1:0,k=[lab,vt?o.alt:'',vt?opAlf(o):'',(vt||cx)?o.per:'',ar?o.d:'',cx?o.nh||2:'',dh].join('|');
-      const x=g[k]=g[k]||{lab,pre,w:Math.round(o.tot||o.w),alt:o.tipo==='armario'?null:opAlt(o),alf:vt?opAlf(o):null,per:vt?o.per:(cx?!!o.per:null),nh:cx?(o.nh||2):null,hj:dh?mG(dh)+'+'+mG(o.w-dh):null,vt,ar,d:ar?(o.d||60):null,n:0,hab:[]};
+      const ar=o.tipo==='armario',cx=o.sub==='cext',dh=o.sub==='doble'&&o.w1>0?o.w1:0,k=[lab,vt?o.alt:'',vt?opAlf(o):'',(vt||cx)?o.per:'',ar?o.d:'',cx?o.nh||2:'',dh,cwH].join('|');
+      const x=g[k]=g[k]||{lab,pre,w:Math.round(o.tot||o.w),alt:o.tipo==='armario'?null:opAlt(o),alf:vt?opAlf(o):null,per:vt?o.per:(cx?!!o.per:null),nh:cx?(o.nh||2):null,hj:dh?mG(dh)+'+'+mG(o.w-dh):null,hjC:cwH,vt,ar,d:ar?(o.d||60):null,n:0,hab:[]};
       x.n++;const nm=r.nombre||('Hab. '+(ri+1));if(x.hab.indexOf(nm)<0)x.hab.push(nm);if(vt)nV++;else if(ar)nA++;else if(o.sub==='hueco')nH++;else nP++})});
     const key=l=>{const m=l.match(/^([A-Z]+)(\d+)(?:\.(\d+))?p?$/);return m?OPRE.indexOf(m[1])*1000+(+m[2])+(m[3]?+m[3]/100:0)+(/p$/.test(l)?.001:0):9999};
     const rows=Object.keys(g).map(k=>g[k]).sort((a,b)=>key(a.lab)-key(b.lab)||(a.alt||0)-(b.alt||0)||(a.alf||0)-(b.alf||0));
@@ -4715,7 +4715,7 @@ function tablaPage(e,p0,ch,idx,tot,imgs,k){
   ch.forEach(it=>{
     if(it.h!==undefined){T(it.h,40,y-8,9,true);T(it.sum,300,y-8,8,false);y-=14;o+='0.7 G 0.4 w 40 '+(y+2).toFixed(1)+' m 555 '+(y+2).toFixed(1)+' l S\n';y-=10;return}
     const r=it.r,v=r.vt;
-    T(r.lab,X[0],y-6,8,true);T(TIPON[r.pre]+(r.ar?' (fondo '+mG(r.d)+')':'')+(r.nh?' ('+r.nh+' h.)':'')+(r.hj?' ('+r.hj+')':''),X[1],y-6,8,false);T(mG(r.w),X[2],y-6,8,false);
+    T(r.lab,X[0],y-6,8,true);T(TIPON[r.pre]+(r.ar?' (fondo '+mG(r.d)+')':'')+(r.nh?' ('+r.nh+' h.)':'')+(r.hjC?' (hojas '+r.hjC+')':'')+(r.hj?' ('+r.hj+')':''),X[1],y-6,8,false);T(mG(r.w),X[2],y-6,8,false);
     T(r.alt!=null?mG(r.alt):'-',X[3],y-6,8,false);T(v&&r.alf!=null?mG(r.alf):'-',X[4],y-6,8,false);
     T(r.per==null?'-':(r.per?'Sí':'No'),X[5],y-6,8,false);T(String(r.n),X[6],y-6,8,true);
     it.ln.forEach((l,i)=>T(l,X[7],y-6-i*9,8,false));
