@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.15.8',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.15.9',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -4210,24 +4210,61 @@ function abrirVisor(cfg){
   function resAlinearExt(G){
     const A=G[0],B=G[1];
     if(Math.abs(A.d.x*B.d.y-A.d.y*B.d.x)>.12||A.no.x*B.no.x+A.no.y*B.no.y<.98){toast('Los dos tramos deben ser casi paralelos y mirar al mismo exterior');return}
-    if(A.id===B.id&&(A.i===B.i||(A.i+1)%rmOf(A.id).P.length===B.i||(B.i+1)%rmOf(B.id).P.length===A.i)){toast('Los tramos comparten un vértice: alinear por fuera necesita un tabique entre ambos que absorba el desplazamiento');return}
+    if(A.id===B.id&&A.i===B.i){toast('Has seleccionado el mismo tramo dos veces');return}
     const face=g=>({x:g.m.x+g.no.x*g.t,y:g.m.y+g.no.y*g.t});
     const calc=(gm,gs)=>{let N={...gm.no};if(N.x*gs.no.x+N.y*gs.no.y<0)N={x:-N.x,y:-N.y};const d=(face(gm).x*N.x+face(gm).y*N.y)-(face(gs).x*N.x+face(gs).y*N.y);return {N,d}};
+    const shiftShared=(gm,gs,N,d)=>{
+      const rm=rmOf(gs.id),n=rm.P.length,si=gs.i,ei=(si+1)%n,gi=gm.i,gi2=(gi+1)%n;
+      if(gs.id!==gm.id)return false;
+      const shStart=(si===gi||si===gi2),shEnd=(ei===gi||ei===gi2);
+      if(!shStart&&!shEnd)return false;
+      if(!rm.edges||rm.edges.length<n)return false;
+      const P0=rm.P,E0=rm.edges;
+      const V={x:N.x*d,y:N.y*d};
+      let newP=[],newE=[],eIns;
+      if(shStart){
+        for(let i=0;i<n;i++){
+          if(i===si){newP.push({...P0[i]});newP.push({x:P0[i].x+V.x,y:P0[i].y+V.y})}
+          else if(i===ei)newP.push({x:P0[i].x+V.x,y:P0[i].y+V.y});
+          else newP.push({...P0[i]});
+        }
+        eIns=si;
+        newE=E0.slice(0,si).concat([{esp:(E0[gi]&&E0[gi].esp)||gm.t,tipo:'muro'}],E0.slice(si));
+      }else{
+        for(let i=0;i<n;i++){
+          if(i===ei){newP.push({x:P0[i].x+V.x,y:P0[i].y+V.y});newP.push({...P0[i]})}
+          else if(i===si)newP.push({x:P0[i].x+V.x,y:P0[i].y+V.y});
+          else newP.push({...P0[i]});
+        }
+        eIns=si+1;
+        newE=E0.slice(0,si+1).concat([{esp:(E0[gi]&&E0[gi].esp)||gm.t,tipo:'muro'}],E0.slice(si+1));
+      }
+      const remap=k=>k>=eIns?k+1:k;
+      (rm.openings||[]).forEach(o=>{if(o.edge!=null)o.edge=remap(o.edge)});
+      (rm.pilares||[]).forEach(o=>{if(o.edge!=null)o.edge=remap(o.edge)});
+      (rm.tramos||[]).forEach(o=>{if(o.edge!=null)o.edge=remap(o.edge)});
+      rm.P=newP;rm.edges=newE;
+      return true;
+    };
     const apply=gm=>{
       const gs=gm===A?B:A,{N,d}=calc(gm,gs);
       if(Math.abs(d)<.05){toast('Las caras exteriores ya están alineadas');return}
-      const rm=rmOf(gs.id),n=rm.P.length,a=gs.i,b=(gs.i+1)%n;
-      const shared=[gm.id===gs.id&&(gm.i===a||gm.i===b||(gm.i+1)%n===a||(gm.i+1)%n===b)];
-      if(gm.id===gs.id&&(gm.i===a||gm.i===b||(gm.i+1)%n===a||(gm.i+1)%n===b)){toast('Los tramos comparten vértice y no se puede mover uno sin mover el otro');return}
+      if(gm.id===gs.id&&(gm.i===gs.i)){toast('Has seleccionado el mismo tramo');return}
       pushU();
-      rm.P[a]={x:rm.P[a].x+N.x*d,y:rm.P[a].y+N.y*d};
-      rm.P[b]={x:rm.P[b].x+N.x*d,y:rm.P[b].y+N.y*d};
+      let jog=false;
+      if(gm.id===gs.id)jog=shiftShared(gm,gs,N,d);
+      if(!jog){
+        const rm=rmOf(gs.id),n=rm.P.length,a=gs.i,b=(gs.i+1)%n;
+        rm.P[a]={x:rm.P[a].x+N.x*d,y:rm.P[a].y+N.y*d};
+        rm.P[b]={x:rm.P[b].x+N.x*d,y:rm.P[b].y+N.y*d};
+      }
       rsel=[];updRs();resCommit();
-      toast('Alineado por fuera · desplazamiento '+cmT(d)+' · manda '+nmOf(gm.id)+' · lado '+(gm.i+1));
+      toast('Alineado por fuera · desplazamiento '+cmT(d)+' · manda '+nmOf(gm.id)+' · lado '+(gm.i+1)+(jog?' · tabique de unión creado':''));
     };
     const btns=[{t:'Manda '+esc(nmOf(A.id))+' · lado '+(A.i+1),f:()=>apply(A)},{t:'Manda '+esc(nmOf(B.id))+' · lado '+(B.i+1),f:()=>apply(B)},{t:'Cancelar',sec:1}];
     const d0=calc(A,B).d;
-    rsheet('Alinear por el exterior','<p>Dos tramos concatenados con escalón exterior. El tramo que manda no se mueve. El otro se desplaza en bloque <b>'+cmT(d0)+'</b> para que las caras exteriores queden en línea; los tabiques que llegan a sus extremos se estiran o acortan. La superficie cambia.</p>',btns);
+    const share=A.id===B.id&&(A.i===B.i||(A.i+1)%rmOf(A.id).P.length===B.i||(B.i+1)%rmOf(B.id).P.length===A.i);
+    rsheet('Alinear por el exterior','<p>Dos tramos concatenados con escalón exterior. El tramo que manda no se mueve. El otro se desplaza en bloque <b>'+cmT(d0)+'</b> para que las caras exteriores queden en línea; los tabiques que llegan a sus extremos se estiran o acortan. La superficie cambia.'+(share?' Si los tramos comparten vértice, se creará un pequeño tabique de unión en la esquina.':'')+'</p>',btns);
   }
   function resAlinear(fuera){
     if(rsel.length<2){toast('Toca al menos dos lados que deban quedar en línea');return}
