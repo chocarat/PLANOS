@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.15.7',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.15.8',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -4206,11 +4206,35 @@ function abrirVisor(cfg){
   const unify=(list,t)=>{const mu=list.some(s=>{const e=rmOf(s.id).edges[s.i];return e.tipo==='muro'});list.forEach(s=>{const e=rmOf(s.id).edges[s.i];e.esp=Math.round(t*10)/10;if(mu)e.tipo='muro'})};
   const avgDir=(G,d0)=>{let sx=0,sy=0;G.forEach(g=>{const s=(g.d.x*d0.x+g.d.y*d0.y)>=0?1:-1;sx+=g.d.x*s*g.L;sy+=g.d.y*s*g.L});const l=Math.hypot(sx,sy)||1;return {x:sx/l,y:sy/l}};
   const resCommit=()=>{save();build();draw()};
+  
+  function resAlinearExt(G){
+    const A=G[0],B=G[1];
+    if(Math.abs(A.d.x*B.d.y-A.d.y*B.d.x)>.12||A.no.x*B.no.x+A.no.y*B.no.y<.98){toast('Los dos tramos deben ser casi paralelos y mirar al mismo exterior');return}
+    if(A.id===B.id&&(A.i===B.i||(A.i+1)%rmOf(A.id).P.length===B.i||(B.i+1)%rmOf(B.id).P.length===A.i)){toast('Los tramos comparten un vértice: alinear por fuera necesita un tabique entre ambos que absorba el desplazamiento');return}
+    const face=g=>({x:g.m.x+g.no.x*g.t,y:g.m.y+g.no.y*g.t});
+    const calc=(gm,gs)=>{let N={...gm.no};if(N.x*gs.no.x+N.y*gs.no.y<0)N={x:-N.x,y:-N.y};const d=(face(gm).x*N.x+face(gm).y*N.y)-(face(gs).x*N.x+face(gs).y*N.y);return {N,d}};
+    const apply=gm=>{
+      const gs=gm===A?B:A,{N,d}=calc(gm,gs);
+      if(Math.abs(d)<.05){toast('Las caras exteriores ya están alineadas');return}
+      const rm=rmOf(gs.id),n=rm.P.length,a=gs.i,b=(gs.i+1)%n;
+      const shared=[gm.id===gs.id&&(gm.i===a||gm.i===b||(gm.i+1)%n===a||(gm.i+1)%n===b)];
+      if(gm.id===gs.id&&(gm.i===a||gm.i===b||(gm.i+1)%n===a||(gm.i+1)%n===b)){toast('Los tramos comparten vértice y no se puede mover uno sin mover el otro');return}
+      pushU();
+      rm.P[a]={x:rm.P[a].x+N.x*d,y:rm.P[a].y+N.y*d};
+      rm.P[b]={x:rm.P[b].x+N.x*d,y:rm.P[b].y+N.y*d};
+      rsel=[];updRs();resCommit();
+      toast('Alineado por fuera · desplazamiento '+cmT(d)+' · manda '+nmOf(gm.id)+' · lado '+(gm.i+1));
+    };
+    const btns=[{t:'Manda '+esc(nmOf(A.id))+' · lado '+(A.i+1),f:()=>apply(A)},{t:'Manda '+esc(nmOf(B.id))+' · lado '+(B.i+1),f:()=>apply(B)},{t:'Cancelar',sec:1}];
+    const d0=calc(A,B).d;
+    rsheet('Alinear por el exterior','<p>Dos tramos concatenados con escalón exterior. El tramo que manda no se mueve. El otro se desplaza en bloque <b>'+cmT(d0)+'</b> para que las caras exteriores queden en línea; los tabiques que llegan a sus extremos se estiran o acortan. La superficie cambia.</p>',btns);
+  }
   function resAlinear(fuera){
     if(rsel.length<2){toast('Toca al menos dos lados que deban quedar en línea');return}
     const G=rsel.map(s=>eGeo(s.id,s.i)),g0=G[0];
     if(G.some(g=>g.arc)){toast('No se pueden alinear lados curvos');return}
     if(G.some(g=>g.no.x*g0.no.x+g.no.y*g0.no.y<.98||Math.abs(g.d.x*g0.d.y-g.d.y*g0.d.x)>.12)){toast('Selecciona lados casi paralelos y orientados hacia el mismo exterior');return}
+    if(fuera&&G.length===2){resAlinearExt(G);return}
     const face=g=>({x:g.m.x+(fuera?g.no.x*g.t:0),y:g.m.y+(fuera?g.no.y*g.t:0)});
     const apply=(ref)=>{
       const td=ref?ref.d:g0.d,N={x:td.y*polySg(rmOf(g0.id).P),y:-td.x*polySg(rmOf(g0.id).P)};
