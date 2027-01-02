@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.15.5',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.15.6',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -835,7 +835,7 @@ function vPlanta(){const e=C(),p=PL();
     return `<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(r.nombre)||'Habitación '+(i+1)}</b><div class="mut">${r.edges.length} lados · ${t}${r.anc?' · <b>⚓ ANCLA</b>'+(dvSides(r).length?' ⚠ lados derivados del boceto: '+dvSides(r).map(i=>i+1).join(', '):''):''}${exTipo(r)?' · exterior ('+esc(exTipo(r).toLowerCase())+')':''}${cntAll(r,opLabelMap(p.rooms))?' · '+cntAll(r,opLabelMap(p.rooms)):''}</div>
     <button onclick="croquizar('${r.id}')">Editar</button><button class="sec" onclick="rafaga('${r.id}')" title="Fotos">📷</button>${(r.fotos||[]).length?`<button class="sec" onclick="galeria('${r.id}')">🖼 ${r.fotos.length}</button>`:''}<button class="sec" onclick="abrirEnlace('${r.id}')">🔗</button><button class="sec" onclick="anclaRec('${r.id}')" title="Ancla: este recinto manda">${r.anc?'⚓✔':'⚓'}</button><button class="sec" onclick="moveHab(${i},-1)">↑</button><button class="sec" onclick="moveHab(${i},1)">↓</button>${((r.hist||[]).length||(r.bak||[]).length||r.pos)?`<button class="sec" onclick="verHist('${r.id}')">↶ Cambios de la conjunta (${(r.hist||[]).length+(r.bak||[]).length+(r.pos?1:0)})</button>`:''}<button class="red" onclick="delHab('${r.id}')">✕</button></div>`}).join('')}</div>
   ${fichasCard(p)}
-  <div class="card"><h3>Planta conjunta</h3>${huecosPlanta(p)?`<div class="mut">Huecos de la planta (los compartidos cuentan una vez): ${huecosPlanta(p)}</div>`:''}<button class="big" style="margin-top:6px" onclick="fundirUI(PL())">🧩 Fundir planta</button>${(p.conjs||[]).map(cj=>`<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(cj.nombre)}</b><div class="mut">${fmtF(cj.fecha)} · ${cj.rooms.length} hab. · ${cj.pdf===false?'no va':'va'} en el PDF</div><button onclick="verConj('${cj.id}')">Abrir</button><button class="sec" onclick="renConj('${cj.id}')">✏ Nombre</button><button class="sec" onclick="rehacerConj('${cj.id}')">Rehacer</button><button class="sec" onclick="pasarCj('${cj.id}')">⬅ Pasar a habitaciones</button><button class="sec" onclick="coordConj('${cj.id}')">🧭 Coordinar</button>${cj.bak?`<button class="sec" onclick="restaurarConj('${cj.id}')">↶ Deshacer coordinación</button>`:''}<button class="sec" onclick="dxfConj('${cj.id}')">📐 DXF</button><button class="sec" onclick="dxfTodas()">📐 DXF todas</button>${(cj.parc&&parcOK(C()))?`<button class="sec" onclick="dxfConj('${cj.id}',true)">📐 DXF geo</button>`:''}<button class="sec" onclick="pdfConj('${cj.id}')">PDF ${cj.pdf===false?'✗':'✓'}</button><button class="sec" onclick="colorConj('${cj.id}')">🎨 ${cj.color?'Color: sí':'Color: no'}</button><button class="sec" onclick="cotasConj('${cj.id}')">📏 ${cj.cotas==='hab'?'Cotas: hab.':(cj.cotas==='ambas'?'Cotas: ambas':'Cotas: generales')}</button><button class="sec" onclick="renConj('${cj.id}')">✎</button><button class="red" onclick="delConj('${cj.id}')">✕</button></div>`).join('')}</div>
+  <div class="card"><h3>Planta conjunta</h3>${huecosPlanta(p)?`<div class="mut">Huecos de la planta (los compartidos cuentan una vez): ${huecosPlanta(p)}</div>`:''}<button class="big" style="margin-top:6px" onclick="fundirUI(PL())">🧩 Fundir planta</button>${(p.conjs||[]).map(cj=>`<div class="card" style="margin:8px 0;border-left:4px solid ${VERDE}"><b>${esc(cj.nombre)}</b><div class="mut">${fmtF(cj.fecha)} · ${cj.rooms.length} hab. · ${cj.pdf===false?'no va':'va'} en el PDF</div><button onclick="verConj('${cj.id}')">Abrir</button><button class="sec" onclick="renConj('${cj.id}')">✏ Nombre</button><button class="sec" onclick="rehacerConj('${cj.id}')">Rehacer</button><button class="sec" onclick="pasarCj('${cj.id}')">⬅ Pasar a habitaciones</button><button class="sec" onclick="coordConj('${cj.id}')">🧭 Coordinar</button>${cj.bak?`<button class="sec" onclick="restaurarConj('${cj.id}')">↶ Deshacer coordinación</button>`:''}<button class="sec" onclick="dxfConj('${cj.id}')">📐 DXF</button>${(cj.parc&&parcOK(C()))?`<button class="sec" onclick="dxfConj('${cj.id}',true)">📐 DXF geo</button>`:''}<button class="sec" onclick="pdfConj('${cj.id}')">PDF ${cj.pdf===false?'✗':'✓'}</button><button class="sec" onclick="colorConj('${cj.id}')">🎨 ${cj.color?'Color: sí':'Color: no'}</button><button class="sec" onclick="cotasConj('${cj.id}')">📏 ${cj.cotas==='hab'?'Cotas: hab.':(cj.cotas==='ambas'?'Cotas: ambas':'Cotas: generales')}</button><button class="sec" onclick="renConj('${cj.id}')">✎</button><button class="red" onclick="delConj('${cj.id}')">✕</button></div>`).join('')}</div>
   <div class="card"><h3>Observaciones</h3><textarea id="obsl" data-t="k" data-k="obs">${esc(p.obs)}</textarea><button class="sec" onclick="dictar('obsl')">🎤 Dictar</button></div>
   <div class="card"><button class="sec" onclick="generarPDF('${e.id}',this,'${p.id}')">📄 PDF de esta planta</button></div>
   <div class="bar"><button class="big" onclick="go('plantas','${e.id}')">✔ Hecho</button></div>`}
@@ -4106,43 +4106,6 @@ async function dxfBuild(id,geo,noDl){
   if(DIR&&ok){try{const ruta=await guardarEnCarpeta(blob,name,e);alert('✔ DXF guardado en: '+ruta);return}catch(er){alert('No se pudo guardar en la carpeta ('+(er.message||er)+'). Se descargará.')}}
   dl(blob,name)}catch(err){alert('Error al generar el DXF: '+(err&&err.message||err))}}
 async function dxfConj(id,geo){return dxfBuild(id,geo,false)}
-async function dxfTodas(){
-  const e=C(),cols=[];let n=0;const h0=view.hid;
-  (e.plantas||[]).forEach(pp=>(pp.conjs||[]).forEach(cj=>{if(cj.rooms.length)cols.push({cj,pl:pp,n:++n})}));
-  if(!cols.length){alert('No hay plantas conjuntas con recintos.');return}
-  if(cols.length===1){return dxfConj(cols[0].cj.id,false)}
-  if(!confirm('DXF con '+cols.length+' plantas conjuntas en el mismo fichero, una al lado de la otra. ¿Continuar?'))return;
-  try{
-    const sh=(o,dx)=>({x:o.x+dx,y:o.y}),rooms=[];let dx=0;
-    cols.forEach(o=>{
-      const pts=[];o.cj.rooms.forEach(rr=>rr.P.forEach(z=>pts.push(z)));
-      const x0=Math.min(...pts.map(z=>z.x)),x1=Math.max(...pts.map(z=>z.x)),y0=Math.min(...pts.map(z=>z.y)),y1=Math.max(...pts.map(z=>z.y));
-      const ox=dx-x0,oy=-((y0+y1)/2);
-      o.cj.rooms.forEach(rr=>{const r=JSON.parse(JSON.stringify(rr));
-        r.P=r.P.map(z=>sh(z,ox+0));r.P=r.P.map(z=>({x:z.x,y:z.y+oy}));
-        const mv=q=>{q.x+=ox;q.y+=oy};
-        (r.apar||[]).forEach(mv);(r.pilares||[]).forEach(mv);
-        (r.tramos||[]).forEach(t=>{mv(t.a);mv(t.b)});
-        (r.encs||[]).forEach(en=>{if(en.x!=null)mv(en);if(en.a)mv(en.a);if(en.b)mv(en.b)});
-        rooms.push(r)});
-      dx+=(x1-x0)+300;
-    });
-    const p=PL();if(!p)return;
-    const tmp={id:'tmpTODAS',nombre:'PLANTA CONJUNTA · TODAS',fecha:new Date().toISOString(),rooms,pdf:false};
-    p.conjs=(p.conjs||[]).concat([tmp]);save();
-    const r=await dxfBuild(tmp.id,false,true);
-    p.conjs=p.conjs.filter(c=>c.id!=='tmpTODAS');save();
-    let txt=r.head.join('\n')+'\n'+r.ents.join('\n')+'\n0\nENDSEC\n0\nEOF\n';
-    const bytes=new Uint8Array(txt.length);for(let i=0;i<txt.length;i++){const cc=txt.charCodeAt(i);bytes[i]=cc<256?cc:63}
-    const blob=new Blob([bytes],{type:'application/dxf'});
-    const nmE=String(e.nombre||'expediente').replace(/[^\w.-]+/g,'_');
-    const name='PLANOS_'+nmE+'_TODAS.dxf';
-    const ok=DIR?await permisoDir():false;
-    if(DIR&&ok){try{const sub=S.fmt.subcarpeta&&(e.nombre||'').trim();let d=DIR;if(sub)d=await DIR.getDirectoryHandle(e.nombre.trim().replace(/[\\/:*?"<>|]+/g,'_'),{create:true});
-      const fh=await d.getFileHandle(name,{create:true}),wr=await fh.createWritable(),ab=await blob.arrayBuffer(),CH=32768;
-      for(let i=0;i<ab.byteLength;i+=CH)await wr.write(new Uint8Array(ab,i,Math.min(CH,ab.byteLength-i)));
-      await wr.close();alert('✔ DXF con '+cols.length+' plantas guardado ('+Math.round(ab.byteLength/1024)+' KB)');return}catch(er){alert('No se pudo guardar en la carpeta ('+(er.message||er)+'). Se descargará.')}}
-    dl(blob,name)}catch(err){alert('Error al generar el DXF: '+(err&&err.message||err))}}
 function verConj(id){const p=PL(),cj=(p.conjs||[]).find(x=>x.id===id);if(!cj)return;
   abrirVisor({titulo:cj.nombre,p,conj:cj,dims:true,build:()=>cj.rooms.map(rm=>({id:rm.id,g:conjG(rm),T:ID_T})),
     nm:(g)=>g.r.nombre||'',info:()=>'Planta conjunta · independiente de las fichas · «✥ Nodos» arrastra vértices · «▮ Espesor» toca una pared'})}
@@ -4783,12 +4746,12 @@ function portadaResumen(e,x0,y0,w){
   const fm=v=>fm2(v)+' m2',rows=[];let tU=0,tE=0,tX=0,nOk=0;
   (e.plantas||[]).forEach(p=>{if(!p.rooms.length)return;const q=supPlanta(p);if(q.ok){tU+=q.util;tE+=q.esc;nOk++}tX+=q.xs||0;rows.push({n:p.nombre||'Planta',q})});
   if(!rows.length)return {o:'',h:0};
-  const cx=[x0+w-215,x0+w-148,x0+w-68,x0+w],rh=13;let y=y0;
+  const cx=[x0+w*.55,0,x0+w*.77,x0+w],rh=13;let y=y0;
   T('Cuadro resumen de superficies',x0,y,10,true);y-=6;o+='0.79 0.28 0.5 RG 0.5 w '+x0+' '+y+' m '+(x0+w)+' '+y+' l S\n0 G\n';y-=10;
-  T('Planta',x0,y,8,true);T('Util',cx[0],y,8,true,true);T('Escaleras',cx[1],y,8,true,true);T('Exterior',cx[2],y,8,true,true);T('Util + esc.',cx[3],y,8,true,true);y-=rh;
-  rows.forEach(r=>{const q=r.q,lim=w<400?15:34,nm=r.n.length>lim?r.n.slice(0,lim-1)+'.':r.n;T(nm,x0,y,8,false);
-    T(q.ok?fm(q.util):'sin medir',cx[0],y,8,false,true);T(q.esc>0?fm(q.esc):'-',cx[1],y,8,false,true);T(q.xs>0?fm(q.xs):'-',cx[2],y,8,false,true);T(q.ok?fm(rd2(q.util+q.esc)):'-',cx[3],y,8,false,true);y-=rh});
-  if(rows.length>1&&nOk){o+='0.5 G 0.4 w '+x0+' '+(y+rh-3)+' m '+(x0+w)+' '+(y+rh-3)+' l S\n0 G\n';T('TOTAL',x0,y,8,true);T(fm(rd2(tU)),cx[0],y,8,true,true);T(tE>0?fm(rd2(tE)):'-',cx[1],y,8,true,true);T(tX>0?fm(rd2(tX)):'-',cx[2],y,8,true,true);T(fm(rd2(tU+tE)),cx[3],y,8,true,true);y-=rh}
+  T('Planta',x0,y,8,true);T('Util',cx[0],y,8,true,true);T('Exterior',cx[2],y,8,true,true);T('Util + esc.',cx[3],y,8,true,true);y-=rh;
+  rows.forEach(r=>{const q=r.q;let nm=String(r.n);const nameW=w*.32;while(nm.length>1&&txtW(nm,8,false)>nameW)nm=nm.slice(0,-1);if(nm!==String(r.n))nm=nm.slice(0,-1)+'.';T(nm,x0,y,8,false);
+    T(q.ok?fm(q.util):'sin medir',cx[0],y,8,false,true);T(q.xs>0?fm(q.xs):'-',cx[2],y,8,false,true);T(q.ok?fm(rd2(q.util+q.esc)):'-',cx[3],y,8,false,true);y-=rh});
+  if(rows.length>1&&nOk){o+='0.5 G 0.4 w '+x0+' '+(y+rh-3)+' m '+(x0+w)+' '+(y+rh-3)+' l S\n0 G\n';T('TOTAL',x0,y,8,true);T(fm(rd2(tU)),cx[0],y,8,true,true);T(tX>0?fm(rd2(tX)):'-',cx[2],y,8,true,true);T(fm(rd2(tU+tE)),cx[3],y,8,true,true);y-=rh}
   {let tl=0;(e.plantas||[]).forEach(p=>{if(p.rooms.length)tl+=supPlanta(p).low||0});if(tl>0){T('Superficie con altura libre menor de 2,00 m, no computada (ya descontada): '+fm(rd2(tl)),x0,y-1,7,false);y-=10}}
   T('Superficies provisionales del levantamiento. Documento de trabajo, no es material final.',x0,y-1,7,false);y-=10;
   return {o,h:y0-y+4}}
