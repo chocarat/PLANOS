@@ -46,7 +46,7 @@ h3{margin:6px 0}.mut{color:#666;font-size:14px}
 <header class="top"><h1 id="tt">PLANOS</h1><button class="sec" onclick="go('home')">Inicio</button><button class="sec" onclick="abrirGuia()" title="Ayuda" aria-label="Ayuda">?</button><button class="sec" onclick="go('ajustes')">⚙</button></header>
 <main id="app"></main>
 <script>
-const VERSION='3.15.6',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
+const VERSION='3.15.7',FECHA_V='30/12/2026',AUTOR='Javier Peña Alcalde',VERDE='#c9487f',VTXT='#c9487f';
 
 const SNAP_STEP=Math.PI/4, SNAP_TOL=14*Math.PI/180, MERGE_TOL=8*Math.PI/180;
 const mG=x=>(x/100).toFixed(2).replace('.',',');
@@ -1171,7 +1171,7 @@ function croquizar(rid,linkTo,back){
     if(!opOk(R.openings,o.edge,{w,tipo:'armario'},pos,L0a,o)){toast('Se solapa con otro armario');return}
     o.w=Math.round(w*10)/10;o.pos=Math.round(pos*10)/10;o.d=Math.round(dp*10)/10;if(o.sn&&SANN[q('#czsn').value])o.sn=q('#czsn').value;o.emp=o.sn?false:q('#czaem').checked;o.tl=tl;
     cz.undo.push(pre);if(cz.undo.length>60)cz.undo.shift();updUndo();cz.dirty=true;closeOpSheet()}
-  function fillVf(o){const d=S.fmt.vd||{},vn=o.tipo==='ventana',pu=o.tipo==='puerta',cx=pu&&o.sub==='cext';q('#czvf').style.display=(vn||pu)?'flex':'none';q('#czoalf').style.display=vn?'':'none';q('#czonh').style.display=cx?'':'none';q('#czonh2').style.display=cx?'':'none';q('#czoper').parentNode.style.display=(vn||cx)?'':'none';q('#czoalt').placeholder=pu?(o.sub==='hueco'?'Alto del hueco (m)':'Alto de puerta (m)'):'Alto (m)';
+  function fillVf(o){const d=S.fmt.vd||{},vn=o.tipo==='ventana',pu=o.tipo==='puerta',cx=pu&&o.sub==='cext',cw=vn&&!!o.cid;q('#czvf').style.display=(vn||pu)?'flex':'none';q('#czoalf').style.display=vn?'':'none';q('#czonh').style.display=(cx||cw)?'':'none';q('#czonh2').style.display=(cx||cw)?'':'none';q('#czoper').parentNode.style.display=(vn||cx)?'':'none';q('#czoalt').placeholder=pu?(o.sub==='hueco'?'Alto del hueco (m)':'Alto de puerta (m)'):'Alto (m)';
     if(pu){q('#czoalt').value=m2(opAlt(o));if(cx){q('#czonh').value=String(o.nh||2);q('#czoper').checked=!!o.per}return}if(!vn)return;const g=(k)=>o[k]!=null?o[k]:d[k];q('#czoalt').value=g('alt')!=null?m2(g('alt')):'';q('#czoalf').value=g('alf')!=null?m2(g('alf')):m2(antepDef());q('#czoper').checked=!!g('per')}
   function readVf(o,grp){const a=parseM(q('#czoalt').value),f=parseM(q('#czoalf').value),pe=q('#czoper').checked;grp.forEach(x=>{if(a!=null)x.alt=a;else delete x.alt;if(f!=null)x.alf=f;else delete x.alf;x.per=pe});S.fmt.vd=Object.assign({},S.fmt.vd,{alt:a,alf:f,per:pe})}
   function openOpSheet(i,focus){q('#czsnr').style.display='none';q('#czdh').style.display='none';q('#czar').style.display='none';q('#czvf').style.display='none';q('#czosw').style.display='none';if(cz.room.openings[i].tipo==='armario'){openArSheet(i);return}if(cz.room.openings[i].cid){openCorSheet(i);return}q('#czod1').placeholder='Dist. inicio (m)';q('#czod2').placeholder='Dist. fin (m)';const R=cz.room,o=R.openings[i],c=compute(R),g=opSegs(c,R.edges.map(espOf),o);if(!g){toast('El hueco no cabe en el lado');return}
